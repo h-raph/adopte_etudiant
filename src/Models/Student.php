@@ -2,55 +2,39 @@
 
 declare(strict_types=1);
 
-class Etudiant
+class Student
 {
-    private ?int $id = null;
-    private string $prenom = '';
     private string $nom = '';
-    private int $age = 0;
+    private string $prenom = '';
+    private string $email = '';
+    private string $dateNaissance = '';
     private string $ville = '';
     private string $formation = '';
-    private string $niveau = '';
-    private string $specialite = '';
+    private int $niveau = 0;
+    private int $marketing = 0;
+    private int $design = 0;
+    private int $developpement = 0;
     private string $recherche = '';
     private string $description = '';
     private ?string $photo = null;
     private bool $disponible = false;
 
-    public function __construct(?int $id = null, string $prenom = '', string $nom = '', int $age = 0, string $ville = '', string $formation = '', string $niveau = '', string $specialite = '', string $recherche = '', string $description = '', ?string $photo = null, bool $disponible = false)
+    public function __construct(string $nom = '', string $prenom = '', string $email = '', string $dateNaissance = '', string $ville = '', string $formation = '', int $niveau = 0, int $marketing = 0, int $design = 0, int $developpement = 0, string $recherche = '', string $description = '', ?string $photo = null, bool $disponible = false)
     {
-        $this->id = $id;
-        $this->prenom = $prenom;
         $this->nom = $nom;
-        $this->age = $age;
+        $this->prenom = $prenom;
+        $this->email = $email;
+        $this->dateNaissance = $dateNaissance;
         $this->ville = $ville;
         $this->formation = $formation;
         $this->niveau = $niveau;
-        $this->specialite = $specialite;
+        $this->marketing = $marketing;
+        $this->design = $design;
+        $this->developpement = $developpement;
         $this->recherche = $recherche;
         $this->description = $description;
         $this->photo = $photo;
         $this->disponible = $disponible;
-    }
-
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
-
-    public function setId(?int $id): void
-    {
-        $this->id = $id;
-    }
-
-    public function getPrenom(): string
-    {
-        return $this->prenom;
-    }
-
-    public function setPrenom(string $prenom): void
-    {
-        $this->prenom = $prenom;
     }
 
     public function getNom(): string
@@ -63,14 +47,34 @@ class Etudiant
         $this->nom = $nom;
     }
 
-    public function getAge(): int
+    public function getPrenom(): string
     {
-        return $this->age;
+        return $this->prenom;
     }
 
-    public function setAge(int $age): void
+    public function setPrenom(string $prenom): void
     {
-        $this->age = $age;
+        $this->prenom = $prenom;
+    }
+
+    public function getEmail(): string
+    {
+        return $this->email;
+    }
+
+    public function setEmail(string $email): void
+    {
+        $this->email = $email;
+    }
+
+    public function getDateNaissance(): string
+    {
+        return $this->dateNaissance;
+    }
+
+    public function setDateNaissance(string $dateNaissance): void
+    {
+        $this->dateNaissance = $dateNaissance;
     }
 
     public function getVille(): string
@@ -93,24 +97,44 @@ class Etudiant
         $this->formation = $formation;
     }
 
-    public function getNiveau(): string
+    public function getNiveau(): int
     {
         return $this->niveau;
     }
 
-    public function setNiveau(string $niveau): void
+    public function setNiveau(int $niveau): void
     {
         $this->niveau = $niveau;
     }
 
-    public function getSpecialite(): string
+    public function getMarketing(): int
     {
-        return $this->specialite;
+        return $this->marketing;
     }
 
-    public function setSpecialite(string $specialite): void
+    public function setMarketing(int $marketing): void
     {
-        $this->specialite = $specialite;
+        $this->marketing = $marketing;
+    }
+
+    public function getDesign(): int
+    {
+        return $this->design;
+    }
+
+    public function setDesign(int $design): void
+    {
+        $this->design = $design;
+    }
+
+    public function getDeveloppement(): int
+    {
+        return $this->developpement;
+    }
+
+    public function setDeveloppement(int $developpement): void
+    {
+        $this->developpement = $developpement;
     }
 
     public function getRecherche(): string
