@@ -1,0 +1,8 @@
+// ==========================================================================
+// STATE — états temporaires, ajoutés / retirés par PHP ou JavaScript.
+// !important est accepté ici (règle SMACSS) : un état doit toujours gagner.
+// ==========================================================================
+
+.is-hidden {
+    display: none !important;
+}

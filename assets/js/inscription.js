@@ -7,12 +7,12 @@ const textesRole = document.querySelectorAll('[data-role-texte]');
 function afficherRole(role) {
     groupes.forEach((groupe) => {
         const actif = groupe.dataset.role === role;
-        groupe.hidden = !actif;
+        groupe.classList.toggle('is-hidden', !actif); // état SMACSS
         groupe.disabled = !actif;
     });
 
     textesRole.forEach((texte) => {
-        texte.hidden = texte.dataset.roleTexte !== role;
+        texte.classList.toggle('is-hidden', texte.dataset.roleTexte !== role);
     });
 }
 

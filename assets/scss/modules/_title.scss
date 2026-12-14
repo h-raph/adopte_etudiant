@@ -1,0 +1,7 @@
+// MODULE — titre de page
+.title {
+    margin-top: 0;
+    // clamp(min, idéal, max) : grandit avec l'écran sans media query
+    font-size: clamp(1.5rem, 5vw, 2rem);
+    line-height: 1.2;
+}

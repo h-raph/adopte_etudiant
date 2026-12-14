@@ -1,0 +1,163 @@
+// ==========================================================================
+// MODULE — formulaires (connexion, inscription)
+// Mobile : pleine largeur, champs sur une colonne, bouton d'envoi pleine largeur.
+// Tablette+ : carte blanche, champs par deux, bouton à sa taille naturelle.
+// ==========================================================================
+@use '../abstracts' as *;
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    @include a-partir-de('tablette') {
+        max-width: $largeur-form;
+        padding: 1.5rem;
+        background: var(--couleur-carte);
+        border: 1px solid var(--couleur-bordure);
+        border-radius: $rayon-12px;
+    }
+
+    // Sous-classe : formulaire d'inscription, plus large
+    &-large {
+        @include a-partir-de('tablette') {
+            max-width: $largeur-form-large;
+        }
+    }
+
+    .button {
+        width: 100%;
+
+        @include a-partir-de('tablette') {
+            width: auto;
+            align-self: flex-start;
+        }
+    }
+
+    // ---------- Un champ : label + input / select / textarea ----------
+    &-field {
+        display: flex;
+        flex-direction: column;
+        gap: .35rem;
+
+        label {
+            font-size: .95rem;
+            font-weight: 600;
+        }
+
+        small {
+            font-weight: 400;
+            color: var(--couleur-texte-doux);
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            min-height: $hauteur-tactile;
+            padding: .6rem .75rem;
+            font: inherit;
+            font-size: 1rem; // 16px minimum : évite le zoom automatique sur iPhone
+            color: inherit;
+            background: var(--couleur-carte);
+            border: 1px solid var(--couleur-champ);
+            border-radius: $rayon-8px;
+
+            &:focus {
+                @include focus-visible(1px);
+                border-color: transparent;
+            }
+        }
+
+        textarea {
+            resize: vertical;
+        }
+    }
+
+    // ---------- Case à cocher ----------
+    &-check {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        min-height: $hauteur-tactile;
+        font-size: .95rem;
+
+        input {
+            width: 1.15rem;
+            height: 1.15rem;
+        }
+    }
+
+    // ---------- Ligne de champs : 1 colonne, puis 2 à partir de la tablette ----------
+    &-row {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+
+        @include a-partir-de('tablette') {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    // ---------- Groupe encadré (profil étudiant / entreprise) ----------
+    &-group {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1rem;
+        border: 1px solid var(--couleur-bordure);
+        border-radius: 10px;
+
+        legend {
+            padding: 0 .35rem;
+            font-weight: 700;
+        }
+    }
+
+    // ---------- Choix du rôle : deux grandes cases faciles à toucher ----------
+    &-roles {
+        display: flex;
+        gap: .75rem;
+        padding: 0;
+        border: 0;
+
+        legend {
+            padding: 0;
+            margin-bottom: .5rem;
+            font-weight: 700;
+        }
+    }
+
+    &-role {
+        flex: 1;
+        cursor: pointer;
+
+        // Le vrai bouton radio est caché visuellement mais reste utilisable au clavier
+        input {
+            position: absolute;
+            opacity: 0;
+        }
+
+        span {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 3rem;
+            padding: .5rem;
+            font-weight: 600;
+            text-align: center;
+            border: 2px solid var(--couleur-champ);
+            border-radius: 10px;
+        }
+
+        input:checked + span {
+            color: var(--couleur-primaire);
+            background: var(--couleur-primaire-clair);
+            border-color: var(--couleur-primaire);
+        }
+
+        input:focus-visible + span {
+            @include focus-visible;
+        }
+    }
+}

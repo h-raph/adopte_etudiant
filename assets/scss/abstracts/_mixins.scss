@@ -1,0 +1,20 @@
+@use 'sass:map';
+@use 'variables' as *;
+
+// Mobile first : les styles hors mixin visent le mobile,
+// @include a-partir-de('tablette') { … } ajoute les règles pour les écrans plus larges.
+@mixin a-partir-de($nom) {
+    @if not map.has-key($breakpoints, $nom) {
+        @error "Breakpoint inconnu : #{$nom}. Choix possibles : #{map.keys($breakpoints)}";
+    }
+
+    @media (min-width: map.get($breakpoints, $nom)) {
+        @content;
+    }
+}
+
+// Contour visible au clavier, commun aux boutons, champs et cases du formulaire
+@mixin focus-visible($decalage: 2px) {
+    outline: 2px solid var(--couleur-primaire);
+    outline-offset: $decalage;
+}

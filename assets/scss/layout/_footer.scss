@@ -1,0 +1,13 @@
+// ==========================================================================
+// LAYOUT — pied de page
+// ==========================================================================
+@use '../abstracts' as *;
+
+.l-footer {
+    padding-block: .5rem;
+    text-align: center;
+    font-size: .9rem;
+    color: var(--couleur-texte-doux);
+    background: var(--couleur-carte);
+    border-top: 1px solid var(--couleur-bordure);
+}

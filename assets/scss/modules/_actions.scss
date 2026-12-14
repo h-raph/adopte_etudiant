@@ -1,0 +1,14 @@
+// MODULE — groupe de boutons : empilés sur mobile, côte à côte ensuite
+@use '../abstracts' as *;
+
+.actions {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    align-items: flex-start;
+
+    @include a-partir-de('tablette') {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+}

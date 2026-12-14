@@ -1,0 +1,36 @@
+// ==========================================================================
+// MODULE — messages (erreurs de formulaire, message flash)
+// <p class="message message-success">  /  <ul class="message message-error">
+// ==========================================================================
+@use '../abstracts' as *;
+
+.message {
+    padding: .75rem 1rem;
+    border: 1px solid transparent;
+    border-radius: $rayon-8px;
+
+    @include a-partir-de('tablette') {
+        max-width: $largeur-form;
+    }
+
+    // Une liste d'erreurs garde ses puces et peut être aussi large que le grand formulaire
+    @at-root ul#{&} {
+        padding-left: 2rem;
+
+        @include a-partir-de('tablette') {
+            max-width: $largeur-form-large;
+        }
+    }
+
+    &-error {
+        color: $couleur-erreur;
+        background: $couleur-erreur-fond;
+        border-color: $couleur-erreur-bordure;
+    }
+
+    &-success {
+        color: $couleur-succes;
+        background: $couleur-succes-fond;
+        border-color: $couleur-succes-bordure;
+    }
+}

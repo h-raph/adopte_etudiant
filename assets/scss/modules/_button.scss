@@ -1,0 +1,34 @@
+// ==========================================================================
+// MODULE — boutons
+// <a class="button">, <button class="button button-ghost">, <button class="button button-small">
+// ==========================================================================
+@use '../abstracts' as *;
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: $hauteur-tactile;
+    padding: .7rem 1.4rem;
+    font: inherit;
+    font-size: medium;
+    font-weight: 600;
+    color: #fff;
+    border-radius: $rayon-8px;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+
+    &:focus-visible {
+        @include focus-visible;
+    }
+
+    &--find {
+        background-color: $couleur-bleu;
+    }
+
+    &--explore {
+        background-color: $couleur-blanc;
+        color: $couleur-bleu;
+    }
+}

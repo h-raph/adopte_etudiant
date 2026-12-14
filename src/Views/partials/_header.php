@@ -1,22 +1,33 @@
 <?php use function App\Helpers\utilisateurConnecte; ?>
 <?php $connecte = utilisateurConnecte(); ?>
 <header class="header">
-    <div class="container header__inner">
-        <a class="header__logo" href="?url=accueil">Adopte un étudiant</a>
+    <div class="header-inner">
+        <a class="logo" href="?url=accueil">PÉPITE</a>
 
-        <nav class="header__nav">
+        <!-- Bouton burger : ouvre / ferme le menu (géré par assets/js/menu.js) -->
+        <button class="burger" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Ouvrir le menu">
+            <span class="burger-barre"></span>
+            <span class="burger-barre"></span>
+            <span class="burger-barre"></span>
+        </button>
+    </div>
+
+    <nav class="nav" id="menu-principal" aria-label="Menu principal">
+        <ul class="nav-liste">
             <?php if ($connecte): ?>
-                <span class="header__user">
+                <li class="nav-user">
                     <?= e($connecte['pseudo']) ?>
                     <span class="badge"><?= $connecte['role'] === 'entreprise' ? 'Entreprise' : 'Étudiant' ?></span>
-                </span>
-                <form action="?url=deconnexion" method="post">
-                    <button class="button button--small" type="submit">Se déconnecter</button>
-                </form>
+                </li>
+                <li>
+                    <form action="?url=deconnexion" method="post">
+                        <button class="nav-lien nav-lien-accent" type="submit">Se déconnecter</button>
+                    </form>
+                </li>
             <?php else: ?>
-                <a href="?url=connexion">Connexion</a>
-                <a class="button button--small" href="?url=inscription">Inscription</a>
+                <li><a class="nav-lien" href="?url=connexion">Connexion</a></li>
+                <li><a class="nav-lien nav-lien-accent" href="?url=inscription">Inscription</a></li>
             <?php endif; ?>
-        </nav>
-    </div>
+        </ul>
+    </nav>
 </header>
