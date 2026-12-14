@@ -1,0 +1,130 @@
+// ==========================================================================
+// MODULES — logo, bouton burger et menu (placés dans le layout .header)
+// ==========================================================================
+@use 'sass:color';
+@use '../abstracts' as *;
+
+// ---------- Logo ----------
+.logo {
+    font-size: 1.15rem;
+    letter-spacing: .05em;
+    color: $couleur-blanc;
+    text-decoration: none;
+}
+
+// ---------- Bouton burger (3 barres qui se transforment en croix) ----------
+.burger {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: $hauteur-tactile;
+    height: $hauteur-tactile;
+    margin-right: -.6rem; // aligne visuellement les barres sur le bord du contenu
+    padding: .6rem;
+    background: none;
+    border: 0;
+    border-radius: $rayon-8px;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: 2px solid $couleur-blanc;
+        outline-offset: 2px;
+    }
+
+    &-barre {
+        display: block;
+        width: 100%;
+        height: 2px;
+        background: $couleur-blanc;
+        border-radius: 2px;
+        transition: transform .25s ease, opacity .2s ease;
+    }
+}
+
+// Menu ouvert : la barre du haut et celle du bas pivotent, celle du milieu disparaît
+.header.is-open .burger-barre {
+    &:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    &:nth-child(2) { opacity: 0; }
+    &:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+}
+
+// ---------- Menu déroulant ----------
+.nav {
+    display: none; // affiché par .header.is-open (voir layout/_header.scss)
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: $couleur-bleu;
+    border-top: 1px solid rgba($couleur-blanc, .15);
+    box-shadow: 0 12px 24px rgba($couleur-noir, .25);
+    animation: nav-ouverture .2s ease-out;
+
+    &-liste {
+        display: flex;
+        flex-direction: column;
+        gap: .75rem;
+        width: min(100% - 2rem, #{$largeur-max});
+        margin: 0 auto;
+        padding: 1rem 0 1.25rem;
+        list-style: none;
+
+        // Sur grand écran, le menu s'aligne à droite sous le burger
+        @include a-partir-de('tablette') {
+            align-items: flex-end;
+        }
+    }
+
+    form {
+        margin: 0;
+    }
+
+    &-user {
+        font-weight: 600;
+    }
+
+    // Lien du menu (un <a> ou un <button> pour la déconnexion)
+    &-lien {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: $hauteur-tactile;
+        padding: .5rem 1.25rem;
+        font: inherit;
+        color: $couleur-blanc;
+        text-decoration: none;
+        background: transparent;
+        border: 1px solid rgba($couleur-blanc, .6);
+        border-radius: 999px;
+        cursor: pointer;
+
+        @include a-partir-de('tablette') {
+            min-width: 12rem;
+        }
+
+        &:hover {
+            background: rgba($couleur-blanc, .1);
+        }
+
+        &:focus-visible {
+            outline: 2px solid $couleur-blanc;
+            outline-offset: 2px;
+        }
+
+        // Variante mise en avant (Inscription / Se déconnecter)
+        &-accent {
+            background: $couleur-rose;
+            border-color: $couleur-rose;
+
+            &:hover {
+                background: color.adjust($couleur-rose, $lightness: -8%);
+            }
+        }
+    }
+}
+
+@keyframes nav-ouverture {
+    from { opacity: 0; transform: translateY(-.5rem); }
+    to { opacity: 1; transform: translateY(0); }
+}

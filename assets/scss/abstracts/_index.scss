@@ -1,0 +1,3 @@
+// Regroupe les abstracts : dans un partial, il suffit de  @use '../abstracts' as *;
+@forward 'variables';
+@forward 'mixins';

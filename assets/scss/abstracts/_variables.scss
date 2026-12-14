@@ -1,0 +1,41 @@
+// ---------- Couleurs (valeurs de départ du thème, voir theme/_theme.scss) ----------
+$couleur-noir: #080708;
+$couleur-rose: #E02A88;
+$couleur-bleu: #1C4E6D;
+$couleur-turquoise: #50B9A8;
+$couleur-blanc: #F5F5F5;
+$couleur-creme: #F7EDE2;
+
+$couleur-erreur: #a12626;
+$couleur-erreur-fond: #fdecec;
+$couleur-erreur-bordure: #f5c2c2;
+$couleur-succes: #1d6b3c;
+$couleur-succes-fond: #e9f8ef;
+$couleur-succes-bordure: #bfe7cf;
+
+// ---------- Polices ----------
+$font- : 'Futura, PT';
+
+// ---------- Typographie ----------
+// « futura-pt » est le nom donné par Adobe Fonts (voir le <link> dans layout.php).
+// Tant que le projet Adobe n'est pas branché, le navigateur prend la police suivante :
+// Futura (installée sur Mac), puis Trebuchet MS (Windows), puis la police système.
+$police-principale: 'futura-pt', Futura, 'Trebuchet MS', system-ui, sans-serif;
+
+// Exile (Google Fonts, chargée dans layout.php) : police « pochoir » d'affichage,
+// à réserver aux titres. Une seule graisse existe (400).
+$police-titre: 'Exile', $police-principale;
+
+// ---------- Formes et tailles ----------
+$rayon-8px: 8px;
+$rayon-12px: 12px;
+$hauteur-tactile: 2.75rem; // 44px : taille minimale conseillée pour un doigt
+$largeur-max: 960px;
+$largeur-form: 420px;
+$largeur-form-large: 640px;
+
+// ---------- Breakpoints (mobile first : on ne les utilise qu'en min-width) ----------
+$breakpoints: (
+    'tablette': 640px,
+    'desktop': 1024px,
+);

@@ -1,0 +1,26 @@
+// ==========================================================================
+// LAYOUT — en-tête : logo à gauche, bouton burger à droite.
+// Le menu (module .nav) s'ouvre en panneau sous la barre.
+// ==========================================================================
+@use '../abstracts' as *;
+
+.header {
+    position: relative; // le menu se place par rapport au header
+    z-index: 10;
+    color: $couleur-blanc;
+    background: $couleur-bleu;
+
+    &-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: min(100% - 2rem, #{$largeur-max});
+        min-height: 3.5rem;
+        margin-inline: auto;
+    }
+
+    // État : menu ouvert (classe ajoutée par assets/js/menu.js)
+    &.is-open .nav {
+        display: block;
+    }
+}

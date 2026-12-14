@@ -1,0 +1,43 @@
+@use '../abstracts' as *;
+
+.steps {
+    width: min(100% - 2rem, #{$largeur-max});
+    margin-inline: auto;
+    margin-bottom: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+
+    &__title {
+        font-size: 1.8em;
+    }
+
+    & .step {
+        border-radius: $rayon-12px;
+        color: $couleur-blanc;
+        display: flex;
+        align-items: center;
+        padding: .05em 1em;
+        gap: 1em;
+
+        & h2 {
+            font-size: 4em;
+        }
+
+        & span {
+            font-size: 1.3em;
+        }
+
+        &--un {
+            background-color: $couleur-rose;
+        }
+
+        &--deux {
+            background-color: $couleur-turquoise;
+        }
+
+        &--trois {
+            background-color: $couleur-bleu;
+        }
+    }
+}
