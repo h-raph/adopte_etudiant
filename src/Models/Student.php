@@ -2,8 +2,17 @@
 
 declare(strict_types=1);
 
+namespace App\Models;
+
+/**
+ * Profil étudiant (table `students`).
+ * nom, prenom, pseudo et email viennent de la table `user` (jointure).
+ */
 class Student
 {
+    private ?int $id = null;
+    private ?int $userId = null;
+    private string $pseudo = '';
     private string $nom = '';
     private string $prenom = '';
     private string $email = '';
@@ -35,6 +44,46 @@ class Student
         $this->description = $description;
         $this->photo = $photo;
         $this->disponible = $disponible;
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function setId(?int $id): void
+    {
+        $this->id = $id;
+    }
+
+    public function getUserId(): ?int
+    {
+        return $this->userId;
+    }
+
+    public function setUserId(?int $userId): void
+    {
+        $this->userId = $userId;
+    }
+
+    public function getPseudo(): string
+    {
+        return $this->pseudo;
+    }
+
+    public function setPseudo(string $pseudo): void
+    {
+        $this->pseudo = $pseudo;
+    }
+
+    /** Libellé du niveau : 1 → B1 … 4 → M1, 5 → M2 */
+    public function getNiveauLabel(): string
+    {
+        return match ($this->niveau) {
+            1, 2, 3 => 'B' . $this->niveau,
+            4, 5 => 'M' . ($this->niveau - 3),
+            default => '?',
+        };
     }
 
     public function getNom(): string

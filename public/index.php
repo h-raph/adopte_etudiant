@@ -5,10 +5,8 @@ declare(strict_types=1);
 use App\Controllers\HomeController;
 use App\Controllers\UserController;
 
+// Charge les classes (PSR-4) et les fichiers de fonctions listés dans composer.json ("files")
 require_once __DIR__ . '/../vendor/autoload.php';
-// Fonctions (pas de classes) : l'autoload PSR-4 ne les charge pas
-require_once __DIR__ . '/../src/Helpers/functions.php';
-require_once __DIR__ . '/../src/Helpers/auth.php';
 
 session_start();
 

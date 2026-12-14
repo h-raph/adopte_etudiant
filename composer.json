@@ -11,10 +11,8 @@
         },
         "files": [
             "src/Helpers/Fonction.php",
-            "src/Helpers/Hydrate.php",
-            "src/Helpers/Redirect.php",
-            "src/Helpers/Render.php"
-
+            "src/Helpers/functions.php",
+            "src/Helpers/auth.php"
         ]
     }
 }

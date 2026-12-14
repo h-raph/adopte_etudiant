@@ -5,17 +5,42 @@ declare(strict_types=1);
 namespace App\Models;
 
 /**
- * Un compte utilisateur (table `utilisateurs`) : les recruteurs / entreprises
- * qui se connectent pour consulter les profils et gérer leurs favoris.
+ * Un compte (table `user`). Selon son rôle, il a en plus
+ * un profil dans `students` (étudiant) ou dans `entreprise`.
  */
 class User
 {
+    public const ROLE_ETUDIANT = 'etudiant';
+    public const ROLE_ENTREPRISE = 'entreprise';
+    public const ROLES = [self::ROLE_ETUDIANT, self::ROLE_ENTREPRISE];
+
     private ?int $id = null;
     private string $nom = '';
+    private string $prenom = '';
+    private string $pseudo = '';
     private string $email = '';
     // Hash du mot de passe (jamais le mot de passe en clair)
     private string $motDePasse = '';
-    private ?string $createdAt = null;
+    private string $role = self::ROLE_ETUDIANT;
+    private ?string $dateCreation = null;
+
+    public function getRoleLabel(): string
+    {
+        return match ($this->role) {
+            self::ROLE_ENTREPRISE => 'Entreprise',
+            default => 'Étudiant',
+        };
+    }
+
+    public function isEtudiant(): bool
+    {
+        return $this->role === self::ROLE_ETUDIANT;
+    }
+
+    public function isEntreprise(): bool
+    {
+        return $this->role === self::ROLE_ENTREPRISE;
+    }
 
     public function getId(): ?int
     {
@@ -36,6 +61,28 @@ class User
     public function setNom(string $nom): self
     {
         $this->nom = $nom;
+        return $this;
+    }
+
+    public function getPrenom(): string
+    {
+        return $this->prenom;
+    }
+
+    public function setPrenom(string $prenom): self
+    {
+        $this->prenom = $prenom;
+        return $this;
+    }
+
+    public function getPseudo(): string
+    {
+        return $this->pseudo;
+    }
+
+    public function setPseudo(string $pseudo): self
+    {
+        $this->pseudo = $pseudo;
         return $this;
     }
 
@@ -61,14 +108,25 @@ class User
         return $this;
     }
 
-    public function getCreatedAt(): ?string
+    public function getRole(): string
     {
-        return $this->createdAt;
+        return $this->role;
     }
 
-    public function setCreatedAt(?string $createdAt): self
+    public function setRole(string $role): self
     {
-        $this->createdAt = $createdAt;
+        $this->role = $role;
+        return $this;
+    }
+
+    public function getDateCreation(): ?string
+    {
+        return $this->dateCreation;
+    }
+
+    public function setDateCreation(?string $dateCreation): self
+    {
+        $this->dateCreation = $dateCreation;
         return $this;
     }
 }

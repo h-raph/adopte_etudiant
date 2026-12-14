@@ -1,13 +1,13 @@
 <h2 class="title">Connexion</h2>
 
 <?php if (isset($erreur)): ?>
-    <p class="error"><?= htmlspecialchars($erreur) ?></p>
+    <p class="error"><?= e($erreur) ?></p>
 <?php endif; ?>
 
 <form class="form" action="?url=connexion-verif" method="post">
     <div class="form__field">
-        <label for="email">Email</label>
-        <input type="email" name="email" id="email" value="<?= htmlspecialchars($email ?? '') ?>" autocomplete="email" required>
+        <label for="identifiant">Email ou pseudo</label>
+        <input type="text" name="identifiant" id="identifiant" value="<?= e($identifiant ?? '') ?>" autocomplete="username" required>
     </div>
 
     <div class="form__field">
