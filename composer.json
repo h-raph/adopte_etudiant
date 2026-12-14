@@ -10,6 +10,11 @@
             "App\\": "src/"
         },
         "files": [
+            "src/Helpers/Fonction.php",
+            "src/Helpers/Hydrate.php",
+            "src/Helpers/Redirect.php",
+            "src/Helpers/Render.php"
+
         ]
     }
 }
