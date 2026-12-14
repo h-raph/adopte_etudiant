@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+namespace App\Models;
+
+use PDO;
+
 require_once __DIR__ . '/config.php';
 
 class Database

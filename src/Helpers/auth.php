@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Helpers;
+
+use App\Models\User;
+
+/** Enregistre l'utilisateur en session après une connexion ou une inscription réussie. */
+function connecter(User $user): void
+{
+    // Nouvel identifiant de session : évite la fixation de session
+    session_regenerate_id(true);
+
+    $_SESSION['user'] = [
+        'id' => $user->getId(),
+        'nom' => $user->getNom(),
+        'email' => $user->getEmail(),
+    ];
+}
+
+function deconnecter(): void
+{
+    $_SESSION = [];
+
+    if (ini_get('session.use_cookies')) {
+        $params = session_get_cookie_params();
+        setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
+    }
+
+    session_destroy();
+}
+
+function estConnecte(): bool
+{
+    return isset($_SESSION['user']['id']);
+}
+
+/** Renvoie ['id' => …, 'nom' => …, 'email' => …] ou null si personne n'est connecté. */
+function utilisateurConnecte(): ?array
+{
+    return $_SESSION['user'] ?? null;
+}
+
+/** À appeler en haut d'une action réservée aux utilisateurs connectés. */
+function exigerConnexion(): void
+{
+    if (!estConnecte()) {
+        flash('Vous devez être connecté pour accéder à cette page.');
+        redirect('?url=connexion');
+    }
+}
+
+/** À appeler sur les pages connexion / inscription : inutile d'y aller si on est déjà connecté. */
+function exigerInvite(): void
+{
+    if (estConnecte()) {
+        redirect('?url=accueil');
+    }
+}
+
+/** Message affiché une seule fois sur la page suivante. */
+function flash(?string $message = null): ?string
+{
+    if ($message !== null) {
+        $_SESSION['flash'] = $message;
+        return null;
+    }
+
+    $message = $_SESSION['flash'] ?? null;
+    unset($_SESSION['flash']);
+
+    return $message;
+}
