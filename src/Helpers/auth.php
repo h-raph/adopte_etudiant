@@ -15,7 +15,10 @@ function connecter(User $user): void
     $_SESSION['user'] = [
         'id' => $user->getId(),
         'nom' => $user->getNom(),
+        'prenom' => $user->getPrenom(),
+        'pseudo' => $user->getPseudo(),
         'email' => $user->getEmail(),
+        'role' => $user->getRole(),
     ];
 }
 
@@ -36,7 +39,7 @@ function estConnecte(): bool
     return isset($_SESSION['user']['id']);
 }
 
-/** Renvoie ['id' => …, 'nom' => …, 'email' => …] ou null si personne n'est connecté. */
+/** Renvoie ['id', 'nom', 'prenom', 'pseudo', 'email', 'role'] ou null si personne n'est connecté. */
 function utilisateurConnecte(): ?array
 {
     return $_SESSION['user'] ?? null;
@@ -48,6 +51,18 @@ function exigerConnexion(): void
     if (!estConnecte()) {
         flash('Vous devez être connecté pour accéder à cette page.');
         redirect('?url=connexion');
+    }
+}
+
+/** Pour les pages réservées à un type de compte : exigerRole('entreprise') */
+function exigerRole(string $role): void
+{
+    exigerConnexion();
+
+    if (($_SESSION['user']['role'] ?? null) !== $role) {
+        http_response_code(403);
+        flash("Cette page n'est pas accessible avec votre type de compte.");
+        redirect('?url=accueil');
     }
 }
 

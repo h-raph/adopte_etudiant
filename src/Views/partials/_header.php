@@ -6,7 +6,10 @@
 
         <nav class="header__nav">
             <?php if ($connecte): ?>
-                <span class="header__user"><?= htmlspecialchars($connecte['nom']) ?></span>
+                <span class="header__user">
+                    <?= e($connecte['pseudo']) ?>
+                    <span class="badge"><?= $connecte['role'] === 'entreprise' ? 'Entreprise' : 'Étudiant' ?></span>
+                </span>
                 <form action="?url=deconnexion" method="post">
                     <button class="button button--small" type="submit">Se déconnecter</button>
                 </form>

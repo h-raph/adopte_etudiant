@@ -9,22 +9,21 @@ DROP TABLE IF EXISTS students;
 DROP TABLE IF EXISTS entreprise;
 DROP TABLE IF EXISTS user;
 
-
-
-
 CREATE TABLE user (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nom VARCHAR(100) NOT NULL,
     prenom VARCHAR(100) NOT NULL,
-    speudo VARCHAR(100) NOT NULL UNIQUE,
+    pseudo VARCHAR(100) NOT NULL UNIQUE,
     email VARCHAR(150) NOT NULL UNIQUE,
     mot_de_passe VARCHAR(255) NOT NULL,
+    /* type de compte : un étudiant a une ligne dans `students`, une entreprise dans `entreprise` */
+    role ENUM('etudiant', 'entreprise') NOT NULL,
     date_creation DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE students (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
+    user_id INT NOT NULL UNIQUE,
     date_naissance DATE NOT NULL,
     ville VARCHAR(100) NOT NULL,
     formation VARCHAR(100) NOT NULL,
@@ -48,46 +47,47 @@ CREATE TABLE students (
 
 CREATE TABLE skills (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    competence VARCHAR(50) NOT NULL
+    competence VARCHAR(50) NOT NULL UNIQUE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE attributions_skills (
-    id INT AUTO_INCREMENT PRIMARY KEY,
     student_id INT NOT NULL,
     skill_id INT NOT NULL,
+    PRIMARY KEY (student_id, skill_id),
     FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
     FOREIGN KEY (skill_id) REFERENCES skills(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE entreprise (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
+    user_id INT NOT NULL UNIQUE,
     adresse VARCHAR(255) NOT NULL,
     date_creation DATETIME DEFAULT CURRENT_TIMESTAMP,
-    siret VARCHAR(14) NOT NULL,
+    siret VARCHAR(14) NOT NULL UNIQUE,
     certifie TINYINT(1) NOT NULL DEFAULT 0,
     FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-INSERT INTO user (nom, prenom, speudo, email, mot_de_passe) VALUES
-('smith', 'john', 'MR.Goofy', 'johnsmith12@lamanu-student.fr', 'coucou'),
-('pignon', 'fabrice', 'Nova Agence', 'contact@nova_agence.fr', 'coucou'),
-('bernard', 'emma', 'EmmaDraw', 'emma.bernard@lamanu-student.fr', 'coucou'),
-('petit', 'nathan', 'DataNat', 'nathan.petit@lamanu-student.fr', 'coucou'),
-('robert', 'chloe', 'ChloeSocial', 'chloe.robert@lamanu-student.fr', 'coucou'),
-('richard', 'hugo', 'HugoCSS', 'hugo.richard@lamanu-student.fr', 'coucou'),
-('durand', 'lea', 'LeaDA', 'lea.durand@lamanu-student.fr', 'coucou'),
-('dubois', 'tom', 'TomMotion', 'tom.dubois@lamanu-student.fr', 'coucou'),
-('moreau', 'ines', 'InesSecu', 'ines.moreau@lamanu-student.fr', 'coucou'),
-('laurent', 'louis', 'Louis3D', 'louis.laurent@lamanu-student.fr', 'coucou'),
-('simon', 'jade', 'JadeCM', 'jade.simon@lamanu-student.fr', 'coucou'),
-('lefebvre', 'yanis', 'YanisDev', 'yanis.lefebvre@lamanu-student.fr', 'coucou'),
-('garnier', 'claire', 'Pixel Forge', 'contact@pixelforge.fr', 'coucou'),
-('roux', 'mehdi', 'Bleu Citron', 'rh@bleucitron.fr', 'coucou'),
-('faure', 'sophie', 'Atelier Brume', 'contact@atelierbrume.fr', 'coucou');
+/* Mot de passe de tous les comptes de test : coucou */
+INSERT INTO user (nom, prenom, pseudo, email, mot_de_passe, role) VALUES
+('smith', 'john', 'MR.Goofy', 'johnsmith12@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('pignon', 'fabrice', 'Nova Agence', 'contact@nova-agence.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
+('bernard', 'emma', 'EmmaDraw', 'emma.bernard@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('petit', 'nathan', 'DataNat', 'nathan.petit@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('robert', 'chloe', 'ChloeSocial', 'chloe.robert@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('richard', 'hugo', 'HugoCSS', 'hugo.richard@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('durand', 'lea', 'LeaDA', 'lea.durand@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('dubois', 'tom', 'TomMotion', 'tom.dubois@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('moreau', 'ines', 'InesSecu', 'ines.moreau@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('laurent', 'louis', 'Louis3D', 'louis.laurent@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('simon', 'jade', 'JadeCM', 'jade.simon@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('lefebvre', 'yanis', 'YanisDev', 'yanis.lefebvre@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('garnier', 'claire', 'Pixel Forge', 'contact@pixelforge.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
+('roux', 'mehdi', 'Bleu Citron', 'rh@bleucitron.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
+('faure', 'sophie', 'Atelier Brume', 'contact@atelierbrume.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise');
 
 INSERT INTO students (user_id, date_naissance, ville, formation, niveau, marketing, design, developpement, recherche, description, photo, disponible) VALUES
-(1, '2006-03-14', 'Lyon', 'Bachelor Développement Web', 2, 0, 1, 2, 'Alternance', 'Passionné de back-end, j''aime les projets PHP bien structurés.', 'lucas.jpg', 1),
+(1, '2006-03-14', 'Lyon', 'Bachelor Développement Web', 2, 0, 1, 2, 'Alternance', 'Passionné de back-end, j''aime les projets PHP bien structurés.', 'john.jpg', 1),
 (3, '2007-06-02', 'Paris', 'Bachelor Design Graphique', 1, 1, 2, 0, 'Stage', 'Je crée des identités visuelles et des maquettes Figma soignées.', 'emma.jpg', 1),
 (4, '2004-09-21', 'Bordeaux', 'Mastère Data', 4, 1, 0, 2, 'Alternance', 'Je transforme les données en tableaux de bord utiles.', 'nathan.jpg', 1),
 (5, '2005-01-30', 'Lille', 'Bachelor Marketing Digital', 3, 3, 1, 0, 'Stage', 'Réseaux sociaux, SEO et création de contenu sont mon terrain de jeu.', 'chloe.jpg', 1),
@@ -100,6 +100,7 @@ INSERT INTO students (user_id, date_naissance, ville, formation, niveau, marketi
 (12, '2005-12-01', 'Montpellier', 'Bachelor Développement Web', 3, 2, 1, 3, 'Alternance', 'Développeur full-stack qui aime aussi le growth hacking.', 'yanis.jpg', 1);
 
 INSERT INTO entreprise (user_id, adresse, siret, certifie) VALUES
+(2, '27 rue Oberkampf, 75011 Paris', '88123456700018', 0),
 (13, '12 rue de la République, 69002 Lyon', '81234567800012', 1),
 (14, '45 avenue Jean Jaurès, 75019 Paris', '79876543200034', 0),
 (15, '8 quai des Chartrons, 33000 Bordeaux', '84512378900056', 1);

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars(($titre ?? 'Accueil') . ' — Adopte un étudiant') ?></title>
+    <title><?= e(($titre ?? 'Accueil') . ' — Adopte un étudiant') ?></title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
 
     <main class="container">
         <?php if ($message = flash()): ?>
-            <p class="flash"><?= htmlspecialchars($message) ?></p>
+            <p class="flash"><?= e($message) ?></p>
         <?php endif; ?>
 
         <?= $content ?>

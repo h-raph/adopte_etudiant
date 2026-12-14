@@ -4,7 +4,10 @@
 <h2 class="title">Adopte un étudiant</h2>
 
 <?php if ($user): ?>
-    <p>Vous êtes connecté en tant que <strong><?= htmlspecialchars($user['nom']) ?></strong> (<?= htmlspecialchars($user['email']) ?>).</p>
+    <p>
+        Vous êtes connecté en tant que <strong><?= e($user['pseudo']) ?></strong>
+        (<?= e($user['prenom'] . ' ' . $user['nom']) ?>, compte <?= $user['role'] === 'entreprise' ? 'entreprise' : 'étudiant' ?>).
+    </p>
 <?php else: ?>
     <p>Trouvez le stagiaire, l'alternant ou le futur collaborateur qu'il vous faut.</p>
     <p>
