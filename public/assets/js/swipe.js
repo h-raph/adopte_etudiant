@@ -3,8 +3,6 @@ const choix = document.querySelector('[data-choix]');
 
 if (pile && choix) {
     const champId = choix.querySelector('[name="student_id"]');
-    const seuil = 100;
-
     let carteTenue = null;
     let departX = 0;
     let ecartX = 0;
@@ -24,6 +22,7 @@ if (pile && choix) {
         } else {
             choix.hidden = true;
         }
+
     };
 
     const envoyer = (carte, choixFait) => {
@@ -34,14 +33,27 @@ if (pile && choix) {
         fetch(choix.action, { method: 'POST', body: donnees, redirect: 'manual' });
     };
 
+    const grandEcran = window.matchMedia('(min-width: 1024px)');
+
+    const partieQuiBouge = (carte) => grandEcran.matches ? carte.querySelector('.profil__visuel') : carte;
+
     const partir = (carte, choixFait) => {
         const direction = choixFait === 'non' ? -1 : 1;
+        const cible = partieQuiBouge(carte);
 
         carte.classList.add('is-partie');
-        carte.style.transition = 'transform .35s ease, opacity .35s ease';
-        carte.style.transform = `translateX(${direction * 150}%) rotate(${direction * 25}deg)`;
-        carte.style.opacity = '0';
-        carte.addEventListener('transitionend', () => carte.remove(), { once: true });
+        cible.style.transition = 'transform .7s cubic-bezier(.4, 0, .2, 1), opacity .7s ease';
+        cible.style.transform = `translateX(${direction * 120}vw) rotate(${direction * 20}deg)`;
+        cible.style.opacity = '0';
+
+        if (cible !== carte) {
+            carte.querySelectorAll('.profil__infos, .profil__actions').forEach((bloc) => {
+                bloc.style.transition = 'opacity .3s ease';
+                bloc.style.opacity = '0';
+            });
+        }
+
+        setTimeout(() => carte.remove(), 750);
 
         envoyer(carte, choixFait);
         majFormulaire();
@@ -59,7 +71,11 @@ if (pile && choix) {
     pile.addEventListener('pointerdown', (event) => {
         const carte = carteDuDessus();
 
-        if (!carte || !carte.contains(event.target) || event.target.closest('[data-favori]')) {
+        if (!carte || !carte.contains(event.target) || event.target.closest('a, button, form')) {
+            return;
+        }
+
+        if (grandEcran.matches && !event.target.closest('.profil__visuel')) {
             return;
         }
 
@@ -69,7 +85,7 @@ if (pile && choix) {
         aBouge = false;
 
         carte.setPointerCapture(event.pointerId);
-        carte.style.transition = 'none';
+        partieQuiBouge(carte).style.transition = 'none';
     });
 
     pile.addEventListener('pointermove', (event) => {
@@ -83,7 +99,7 @@ if (pile && choix) {
             aBouge = true;
         }
 
-        carteTenue.style.transform = `translateX(${ecartX}px) rotate(${ecartX / 15}deg)`;
+        partieQuiBouge(carteTenue).style.transform = `translateX(${ecartX}px) rotate(${ecartX / 20}deg)`;
         carteTenue.classList.toggle('is-oui', ecartX > seuil);
         carteTenue.classList.toggle('is-non', ecartX < -seuil);
     });
@@ -102,8 +118,9 @@ if (pile && choix) {
             return;
         }
 
-        carte.style.transition = 'transform .25s ease';
-        carte.style.transform = '';
+        const cible = partieQuiBouge(carte);
+        cible.style.transition = 'transform .45s cubic-bezier(.2, .9, .3, 1.2)';
+        cible.style.transform = '';
 
         if (!aBouge) {
             carte.classList.toggle('is-ouverte');
@@ -114,7 +131,7 @@ if (pile && choix) {
         formulaire.addEventListener('submit', (event) => {
             event.preventDefault();
 
-            const coeur = formulaire.querySelector('.coeur');
+            const coeur = formulaire.querySelector('button');
             if (coeur.classList.contains('is-actif')) {
                 return;
             }

@@ -9,6 +9,6 @@ $cheminPhoto = __DIR__ . '/../../../public/assets/img/etudiants/' . $photo;
     <img class="profil__photo" src="assets/img/etudiants/<?= e($photo) ?>" alt="" draggable="false">
 <?php else: ?>
     <div class="profil__photo profil__photo--vide" aria-hidden="true">
-        <?= e(mb_strtoupper(mb_substr($student->getPrenom(), 0, 1) . mb_substr($student->getNom(), 0, 1))) ?>
+        <?= e(mb_strtoupper(mb_substr($student->getPseudo(), 0, 2))) ?>
     </div>
 <?php endif; ?>

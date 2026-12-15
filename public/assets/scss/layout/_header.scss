@@ -5,10 +5,48 @@
 @use '../abstracts' as *;
 
 .header {
-    position: relative; // le menu se place par rapport au header
+    position: sticky;
+    top: 0;
     z-index: 10;
     color: $couleur-blanc;
     background: $couleur-bleu;
+
+    &-onglets {
+        display: none;
+
+        @include a-partir-de('desktop') {
+            display: flex;
+            gap: .5rem;
+            margin-left: auto;
+            margin-right: 1.5rem;
+        }
+
+        &__lien {
+            padding: .5rem 1rem;
+            font-family: $police-principale;
+            font-size: .95rem;
+            font-weight: 600;
+            color: rgba($couleur-blanc, .75);
+            text-decoration: none;
+            border-radius: 999px;
+            transition: color .15s ease, background .15s ease;
+
+            &:hover {
+                color: $couleur-blanc;
+                background: rgba($couleur-blanc, .1);
+            }
+
+            &.is-actif {
+                color: $couleur-bleu;
+                background: $couleur-blanc;
+            }
+
+            &:focus-visible {
+                outline: 2px solid $couleur-blanc;
+                outline-offset: 2px;
+            }
+        }
+    }
 
     &-inner {
         display: flex;

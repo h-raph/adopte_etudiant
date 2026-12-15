@@ -14,15 +14,21 @@ use function App\Helpers\flash; ?>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exile&display=swap">
     <link rel="stylesheet" href="assets/css/style.css">
     <script src="assets/js/menu.js" defer></script>
+    <script src="assets/js/toast.js" defer></script>
 </head>
 <body>
     <?php require __DIR__ . '/partials/_header.php'; ?>
 
-    <main class="container main">
-        <?php if ($message = flash()): ?>
-            <p class="message message-success"><?= e($message) ?></p>
-        <?php endif; ?>
+    <?php if ($message = flash()): ?>
+        <div class="toast" role="status" data-toast>
+            <p class="toast__texte"><?= e($message) ?></p>
+            <button class="toast__fermer" type="button" aria-label="Fermer le message" data-fermer-toast>
+                <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+        </div>
+    <?php endif; ?>
 
+    <main class="container main">
         <?= $content ?>
     </main>
 

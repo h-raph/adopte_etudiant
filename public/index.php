@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Controllers\HomeController;
+use App\Controllers\MessageController;
 use App\Controllers\StudentController;
 use App\Controllers\UserController;
 
@@ -25,6 +26,12 @@ match ($url) {
     'etudiants' => (new StudentController())->index(),
     'swipe' => (new StudentController())->swipe(),
     'recommencer' => (new StudentController())->recommencer(),
+    'dislike-retirer' => (new StudentController())->retirerDislike(),
+
+    'messages' => (new MessageController())->index(),
+    'message-envoyer' => (new MessageController())->envoyer(),
+    'message-favori' => (new MessageController())->favori(),
+    'message-partager' => (new MessageController())->partager(),
 
     default => (new HomeController())->notFound(),
 };

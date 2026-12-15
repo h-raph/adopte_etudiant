@@ -8,23 +8,43 @@ $vue = 'grille';
     <?php require __DIR__ . '/_outils.php'; ?>
 
     <?php if ($students === []): ?>
-        <p class="profils__vide">Aucun profil ne correspond à ces filtres.</p>
+        <p class="profils__vide"><?= $seulementFavoris ? "Vous n'avez encore aucun favori. Ajoutez-en avec le cœur dans la vue swipe." : 'Aucun profil ne correspond à ces filtres.' ?></p>
     <?php else: ?>
         <div class="grille">
             <?php foreach ($students as $student): ?>
+                <?php $estDislike = in_array($student->getId(), $dislikes, true); ?>
+                <div class="grille__case<?= $estDislike ? ' is-dislike' : '' ?>">
                 <a class="profil profil--mini" href="?url=etudiants&id=<?= $student->getId() ?>&<?= e($requete) ?>">
                     <div class="profil__visuel">
                         <?php require __DIR__ . '/_photo.php'; ?>
+
+                        <?php if (in_array($student->getId(), $favoris, true)): ?>
+                            <span class="profil__badge-favori" aria-label="Favori">
+                                <svg width="11" height="10" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20.5S2 14.5 2 7.5A5 5 0 0 1 12 5a5 5 0 0 1 10 2.5c0 7-10 13-10 13z" fill="currentColor"/></svg>
+                            </span>
+                        <?php endif; ?>
                     </div>
 
                     <div class="profil__infos">
                         <h2 class="profil__nom">
                             <span class="profil__avatar" aria-hidden="true"></span>
-                            <?= e(ucfirst($student->getPrenom()) . ' ' . mb_strtoupper($student->getNom())) ?>
+                            <?= e($student->getPseudo()) ?>
                         </h2>
                         <p class="profil__formation"><?= e($student->getFormation()) ?> - <?= e($student->getNiveauLabel()) ?></p>
                     </div>
                 </a>
+
+                <?php if ($estDislike): ?>
+                    <form class="grille__retirer" action="?url=dislike-retirer" method="post">
+                        <input type="hidden" name="student_id" value="<?= $student->getId() ?>">
+                        <input type="hidden" name="retour" value="<?= e(http_build_query(array_filter(['favoris' => $seulementFavoris ? 1 : null, 'tous' => 1]) + $filtres)) ?>">
+                        <button type="submit" title="Ne plus masquer ce profil">
+                            <svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                            Passé · Annuler
+                        </button>
+                    </form>
+                <?php endif; ?>
+                </div>
             <?php endforeach; ?>
         </div>
     <?php endif; ?>
