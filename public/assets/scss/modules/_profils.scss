@@ -396,11 +396,15 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
         margin: 0;
         text-align: center;
 
+        color: color.adjust($couleur-noir, $lightness: 40%);
+
         p {
             margin: 0;
         }
+    }
 
-        color: color.adjust($couleur-noir, $lightness: 40%);
+    &:has(.profil--swipe:not(.is-partie)) &__vide {
+        visibility: hidden;
     }
 }
 

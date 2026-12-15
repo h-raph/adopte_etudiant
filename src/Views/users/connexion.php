@@ -1,3 +1,5 @@
+<?php use function App\Helpers\asset;
+use function App\Helpers\e; ?>
 <?php use function App\Helpers\e; ?>
 <section class="page-form page-form--etroit">
 <h2 class="title">Connexion</h2>
@@ -28,4 +30,4 @@
 <p class="form-lien">Pas encore de compte ? <a href="?url=inscription">Créer un compte</a></p>
 </section>
 
-<script src="assets/js/mot-de-passe.js"></script>
+<script src="<?= asset('assets/js/mot-de-passe.js') ?>"></script>

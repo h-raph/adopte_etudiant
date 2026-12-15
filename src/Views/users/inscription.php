@@ -1,4 +1,5 @@
 <?php
+use function App\Helpers\asset;
 use function App\Helpers\e;
 /**
  * @var array $saisie   valeurs déjà saisies (vide au premier affichage)
@@ -156,5 +157,5 @@ $val = fn (string $champ): string => e((string) ($saisie[$champ] ?? ''));
 <p class="form-lien">Déjà un compte ? <a href="?url=connexion">Se connecter</a></p>
 </section>
 
-<script src="assets/js/mot-de-passe.js"></script>
-<script src="assets/js/inscription.js"></script>
+<script src="<?= asset('assets/js/mot-de-passe.js') ?>"></script>
+<script src="<?= asset('assets/js/inscription.js') ?>"></script>

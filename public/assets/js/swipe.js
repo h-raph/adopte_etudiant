@@ -3,6 +3,8 @@ const choix = document.querySelector('[data-choix]');
 
 if (pile && choix) {
     const champId = choix.querySelector('[name="student_id"]');
+    const seuil = 100;
+
     let carteTenue = null;
     let departX = 0;
     let ecartX = 0;
@@ -22,7 +24,6 @@ if (pile && choix) {
         } else {
             choix.hidden = true;
         }
-
     };
 
     const envoyer = (carte, choixFait) => {
