@@ -1,5 +1,5 @@
+DROP DATABASE IF EXISTS adopte_un_etudiant;
 SET NAMES utf8mb4;
-
 CREATE DATABASE IF NOT EXISTS adopte_un_etudiant;
 USE adopte_un_etudiant;
 
