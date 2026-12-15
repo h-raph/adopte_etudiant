@@ -42,8 +42,14 @@
   border: none;
 }
 .button:focus-visible {
-  outline: 2px solid var(--couleur-primaire);
+  outline: 2px solid #1C4E6D;
   outline-offset: 2px;
+}
+.button--primary {
+  background-color: #E02A88;
+}
+.button--primary:hover {
+  background-color: rgb(77.093539055%, 11.2201864352%, 45.2426872388%);
 }
 .button--find {
   background-color: #1C4E6D;
@@ -56,15 +62,16 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.1rem;
+  color: #080708;
 }
 @media (min-width: 640px) {
   .form {
     max-width: 420px;
-    padding: 1.5rem;
-    background: var(--couleur-carte);
-    border: 1px solid var(--couleur-bordure);
+    padding: 2rem;
+    background: #F7EDE2;
     border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(28, 78, 109, 0.08);
   }
 }
 @media (min-width: 640px) {
@@ -74,6 +81,7 @@
 }
 .form .button {
   width: 100%;
+  margin-top: 0.25rem;
 }
 @media (min-width: 640px) {
   .form .button {
@@ -84,54 +92,70 @@
 .form-field {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.4rem;
 }
 .form-field label {
   font-size: 0.95rem;
   font-weight: 600;
+  color: #1C4E6D;
 }
 .form-field small {
   font-weight: 400;
-  color: var(--couleur-texte-doux);
+  color: rgba(8, 7, 8, 0.6);
 }
 .form-field input,
 .form-field select,
 .form-field textarea {
   width: 100%;
   min-height: 2.75rem;
-  padding: 0.6rem 0.75rem;
+  padding: 0.65rem 0.85rem;
   font: inherit;
   font-size: 1rem;
-  color: inherit;
-  background: var(--couleur-carte);
-  border: 1px solid var(--couleur-champ);
+  color: #080708;
+  background: #fff;
+  border: 1px solid rgba(28, 78, 109, 0.25);
   border-radius: 8px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.form-field input::placeholder,
+.form-field select::placeholder,
+.form-field textarea::placeholder {
+  color: rgba(8, 7, 8, 0.6);
+}
+.form-field input:hover,
+.form-field select:hover,
+.form-field textarea:hover {
+  border-color: rgba(28, 78, 109, 0.5);
 }
 .form-field input:focus,
 .form-field select:focus,
 .form-field textarea:focus {
-  outline: 2px solid var(--couleur-primaire);
-  outline-offset: 1px;
-  border-color: transparent;
+  outline: none;
+  border-color: #1C4E6D;
+  box-shadow: 0 0 0 3px rgba(28, 78, 109, 0.2);
 }
 .form-field textarea {
+  min-height: 7rem;
   resize: vertical;
 }
 .form-check {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
   min-height: 2.75rem;
   font-size: 0.95rem;
+  cursor: pointer;
 }
 .form-check input {
   width: 1.15rem;
   height: 1.15rem;
+  accent-color: #E02A88;
+  cursor: pointer;
 }
 .form-row {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1rem;
+  gap: 1.1rem;
 }
 @media (min-width: 640px) {
   .form-row {
@@ -141,14 +165,17 @@
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  padding: 1rem;
-  border: 1px solid var(--couleur-bordure);
-  border-radius: 10px;
+  gap: 1.1rem;
+  padding: 1.25rem 1rem 1rem;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(28, 78, 109, 0.25);
+  border-left: 4px solid #50B9A8;
+  border-radius: 8px;
 }
 .form-group legend {
-  padding: 0 0.35rem;
+  padding: 0 0.4rem;
   font-weight: 700;
+  color: #1C4E6D;
 }
 .form-roles {
   display: flex;
@@ -158,8 +185,9 @@
 }
 .form-roles legend {
   padding: 0;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.6rem;
   font-weight: 700;
+  color: #1C4E6D;
 }
 .form-role {
   flex: 1;
@@ -177,17 +205,32 @@
   padding: 0.5rem;
   font-weight: 600;
   text-align: center;
-  border: 2px solid var(--couleur-champ);
-  border-radius: 10px;
+  color: #1C4E6D;
+  background: #fff;
+  border: 2px solid rgba(28, 78, 109, 0.25);
+  border-radius: 8px;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.form-role:hover span {
+  border-color: #1C4E6D;
 }
 .form-role input:checked + span {
-  color: var(--couleur-primaire);
-  background: var(--couleur-primaire-clair);
-  border-color: var(--couleur-primaire);
+  color: #F5F5F5;
+  background: #1C4E6D;
+  border-color: #1C4E6D;
 }
 .form-role input:focus-visible + span {
-  outline: 2px solid var(--couleur-primaire);
+  outline: 2px solid #E02A88;
   outline-offset: 2px;
+}
+
+.form-lien {
+  margin-top: 1.25rem;
+  color: rgba(8, 7, 8, 0.6);
+}
+.form-lien a {
+  font-weight: 600;
+  color: #E02A88;
 }
 
 .hero {
@@ -203,16 +246,22 @@
   background-position: center;
   background-repeat: no-repeat;
 }
-@media (min-width: 640px) {
-  .hero {
-    min-height: 360px;
-    padding: 2rem;
-  }
-}
 .hero__title {
   margin: 0;
   font-size: clamp(1.75rem, 7vw, 2.75rem);
   line-height: 1.15;
+}
+@media (min-width: 640px) {
+  .hero {
+    min-height: 700px;
+    padding: 2rem;
+  }
+  .hero p {
+    font-size: 1.7em;
+  }
+  .hero .button {
+    font-size: 1.3em;
+  }
 }
 
 .message {
@@ -451,7 +500,7 @@ ul.message {
   cursor: pointer;
 }
 .outils__filtrer:focus-visible, .outils__vue:focus-visible {
-  outline: 2px solid var(--couleur-primaire);
+  outline: 2px solid #1C4E6D;
   outline-offset: 2px;
 }
 .outils__nombre {
@@ -589,7 +638,7 @@ ul.message {
   font-size: 2rem;
 }
 .profil--mini:focus-visible {
-  outline: 2px solid var(--couleur-primaire);
+  outline: 2px solid #1C4E6D;
   outline-offset: 2px;
 }
 
@@ -613,7 +662,7 @@ ul.message {
   fill: currentColor;
 }
 .coeur:focus-visible {
-  outline: 2px solid var(--couleur-primaire);
+  outline: 2px solid #1C4E6D;
   outline-offset: 2px;
 }
 
@@ -663,7 +712,7 @@ ul.message {
   transform: scale(1.08);
 }
 .choix__bouton:focus-visible {
-  outline: 2px solid var(--couleur-primaire);
+  outline: 2px solid #1C4E6D;
   outline-offset: 2px;
 }
 .choix__bouton--non {
@@ -749,7 +798,7 @@ ul.message {
   cursor: pointer;
 }
 .filtres__fermer:focus-visible {
-  outline: 2px solid var(--couleur-primaire);
+  outline: 2px solid #1C4E6D;
   outline-offset: 2px;
 }
 .filtres__groupe {
@@ -794,7 +843,7 @@ ul.message {
   cursor: pointer;
 }
 .filtres__recommencer:focus-visible {
-  outline: 2px solid var(--couleur-primaire);
+  outline: 2px solid #1C4E6D;
   outline-offset: 2px;
 }
 .filtres__appliquer {
@@ -810,7 +859,7 @@ ul.message {
   cursor: pointer;
 }
 .filtres__appliquer:focus-visible {
-  outline: 2px solid var(--couleur-primaire);
+  outline: 2px solid #1C4E6D;
   outline-offset: 2px;
 }
 
@@ -836,7 +885,7 @@ ul.message {
   background: #080708;
 }
 .puce input:focus-visible + span {
-  outline: 2px solid var(--couleur-primaire);
+  outline: 2px solid #1C4E6D;
   outline-offset: 2px;
 }
 
@@ -845,6 +894,73 @@ ul.message {
     transform: translateY(100%);
   }
 }
+.contact {
+  margin-top: 3rem;
+  padding: 2.5rem 1rem;
+  color: #F5F5F5;
+  text-align: center;
+  background: #1C4E6D;
+}
+.contact__title {
+  margin: 0 0 1.75rem;
+}
+.contact__liste {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  width: min(100%, 960px);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 640px) {
+  .contact__liste {
+    flex-direction: row;
+    justify-content: space-around;
+  }
+}
+.contact__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+.contact__icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 0.25rem;
+  padding: 0.55rem;
+  fill: none;
+  stroke: #F5F5F5;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  background: #E02A88;
+  border-radius: 50%;
+}
+.contact__label {
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.contact__lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #F5F5F5;
+  text-underline-offset: 0.2em;
+}
+.contact__lien:hover {
+  color: #50B9A8;
+}
+.contact__lien:focus-visible {
+  outline: 2px solid #F5F5F5;
+  outline-offset: 2px;
+}
+
 /* .container {
 
 } */
@@ -879,6 +995,20 @@ ul.message {
   display: block;
 }
 
+.page-form {
+  width: min(100% - 2rem, 640px);
+  margin-inline: auto;
+  padding-block: 1.5rem 2.5rem;
+}
+@media (min-width: 640px) {
+  .page-form {
+    padding-block: 2.5rem 3.5rem;
+  }
+}
+.page-form--etroit {
+  width: min(100% - 2rem, 420px);
+}
+
 *,
 *::before,
 *::after {
@@ -895,7 +1025,7 @@ body {
   line-height: 1.5;
 }
 
-a {
+a.logo {
   font-family: "Exile", "futura-pt", Futura, "Trebuchet MS", system-ui, sans-serif;
 }
 
@@ -908,3 +1038,5 @@ fieldset {
   min-width: 0;
   margin: 0;
 }
+
+/*# sourceMappingURL=style.css.map */

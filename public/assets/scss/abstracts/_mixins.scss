@@ -15,6 +15,6 @@
 
 // Contour visible au clavier, commun aux boutons, champs et cases du formulaire
 @mixin focus-visible($decalage: 2px) {
-    outline: 2px solid var(--couleur-primaire);
+    outline: 2px solid $couleur-bleu;
     outline-offset: $decalage;
 }

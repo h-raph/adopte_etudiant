@@ -14,14 +14,22 @@
     background-position: center;
     background-repeat: no-repeat;
 
-    @include a-partir-de('tablette') {
-        min-height: 360px;
-        padding: 2rem;
-    }
-
     &__title {
         margin: 0;
         font-size: clamp(1.75rem, 7vw, 2.75rem);
         line-height: 1.15;
+    }
+
+    @include a-partir-de('tablette') {
+        min-height: 700px;
+        padding: 2rem;
+
+        & p {
+            font-size: 1.7em;
+        }
+
+        & .button {
+            font-size: 1.3em;
+        }
     }
 }
