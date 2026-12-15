@@ -1,4 +1,5 @@
-<?php use function App\Helpers\flash; ?>
+<?php use function App\Helpers\e;
+use function App\Helpers\flash; ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -11,8 +12,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exile&display=swap">
-    <link rel="stylesheet" href="../assets/css/style.css">
-    <script src="../assets/js/menu.js" defer></script>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/menu.js" defer></script>
 </head>
 <body>
     <?php require __DIR__ . '/partials/_header.php'; ?>

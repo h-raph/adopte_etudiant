@@ -5,6 +5,7 @@ USE adopte_un_etudiant;
 
 DROP TABLE IF EXISTS attributions_skills;
 DROP TABLE IF EXISTS skills;
+DROP TABLE IF EXISTS favorite;
 DROP TABLE IF EXISTS students;
 DROP TABLE IF EXISTS entreprise;
 DROP TABLE IF EXISTS user;
@@ -68,6 +69,15 @@ CREATE TABLE entreprise (
     FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE favorite (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id INT NOT NULL,
+    entreprise_id INT NOT NULL,
+    sens TINYINT(1) NOT NULL,
+    FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
+    FOREIGN KEY (entreprise_id) REFERENCES entreprise(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 /* Mot de passe de tous les comptes de test : coucou */
 INSERT INTO user (nom, prenom, pseudo, email, mot_de_passe, role) VALUES
 ('smith', 'john', 'MR.Goofy', 'johnsmith12@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
@@ -121,3 +131,22 @@ INSERT INTO attributions_skills (student_id, skill_id) VALUES
 (9, 12), (9, 10),
 (10, 9), (10, 5),
 (11, 1), (11, 10), (11, 8);
+
+/* sens 0 = l'entreprise a l'étudiant en favori, sens 1 = l'étudiant a l'entreprise en favori */
+INSERT INTO favorite (student_id, entreprise_id, sens) VALUES
+/* Entreprises -> étudiants (2 à 4 chacune) */
+(1, 1, 0), (5, 1, 0), (11, 1, 0),
+(2, 2, 0), (6, 2, 0), (7, 2, 0), (9, 2, 0),
+(4, 3, 0), (10, 3, 0),
+(3, 4, 0), (8, 4, 0),
+/* Étudiants -> entreprises (0 à 2 chacun) */
+(1, 1, 1), (1, 2, 1),
+(2, 2, 1),
+(3, 4, 1),
+(4, 3, 1),
+(5, 1, 1),
+(7, 2, 1), (7, 4, 1),
+(8, 4, 1),
+(9, 2, 1),
+(10, 3, 1), (10, 1, 1),
+(11, 1, 1);

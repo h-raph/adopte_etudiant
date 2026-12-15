@@ -56,6 +56,52 @@ class StudentRepository
         return $ligne === false ? null : hydrate(Student::class, $ligne);
     }
 
+    public function findAProposer(int $entrepriseId, array $niveaux, array $formations, array $recherches, array $exclus): array
+    {
+        $sql = self::SELECT . " WHERE s.disponible = 1
+                AND s.id NOT IN (SELECT f.student_id FROM favorite f WHERE f.entreprise_id = :entreprise_id AND f.sens = 0)";
+        $parametres = ['entreprise_id' => $entrepriseId];
+
+        foreach (array_values($exclus) as $i => $id) {
+            $sql .= " AND s.id <> :exclu$i";
+            $parametres['exclu' . $i] = $id;
+        }
+
+        $filtres = ['niveau' => $niveaux, 'formation' => $formations, 'recherche' => $recherches];
+
+        foreach ($filtres as $colonne => $valeurs) {
+            if ($valeurs === []) {
+                continue;
+            }
+
+            $noms = [];
+            foreach (array_values($valeurs) as $i => $valeur) {
+                $noms[] = ':' . $colonne . $i;
+                $parametres[$colonne . $i] = $valeur;
+            }
+
+            $sql .= " AND s.$colonne IN (" . implode(', ', $noms) . ")";
+        }
+
+        $query = $this->pdo->prepare($sql . " ORDER BY s.id");
+        $query->execute($parametres);
+
+        $students = [];
+        foreach ($query->fetchAll(PDO::FETCH_ASSOC) as $ligne) {
+            $students[] = hydrate(Student::class, $ligne);
+        }
+
+        return $students;
+    }
+
+    public function findFormations(): array
+    {
+        $query = $this->pdo->prepare("SELECT DISTINCT formation FROM students ORDER BY formation");
+        $query->execute();
+
+        return $query->fetchAll(PDO::FETCH_COLUMN);
+    }
+
     /** @return string[] les compétences (skills) de l'étudiant */
     public function findCompetences(int $studentId): array
     {

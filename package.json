@@ -1,10 +1,10 @@
 {
     "name": "adopte-un-etudiant",
     "private": true,
-    "description": "Compilation du SCSS (assets/scss/) vers assets/css/style.css",
+    "description": "Compilation du SCSS (public/assets/scss/) vers public/assets/css/style.css",
     "scripts": {
-        "sass:build": "sass assets/scss/style.scss assets/css/style.css --no-source-map",
-        "sass:watch": "sass assets/scss/style.scss assets/css/style.css --watch"
+        "sass:build": "sass public/assets/scss/style.scss public/assets/css/style.css --no-source-map",
+        "sass:watch": "sass public/assets/scss/style.scss public/assets/css/style.css --watch"
     },
     "devDependencies": {
         "sass": "^1.109.0"

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Controllers\HomeController;
+use App\Controllers\StudentController;
 use App\Controllers\UserController;
 
 // Charge les classes (PSR-4) et les fichiers de fonctions listés dans composer.json ("files")
@@ -20,6 +21,10 @@ match ($url) {
     'inscription' => (new UserController())->inscription(),
     'inscription-store' => (new UserController())->inscriptionStore(),
     'deconnexion' => (new UserController())->deconnexion(),
+
+    'etudiants' => (new StudentController())->index(),
+    'swipe' => (new StudentController())->swipe(),
+    'recommencer' => (new StudentController())->recommencer(),
 
     default => (new HomeController())->notFound(),
 };

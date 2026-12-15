@@ -1,0 +1,175 @@
+@use '../abstracts' as *;
+
+$gris-panneau: #f0f0f0;
+$gris-puce: #dcdcdc;
+
+.filtres {
+    width: 100%;
+    max-width: 32rem;
+    max-height: 85vh;
+    margin: auto auto 0;
+    padding: 0;
+    color: $couleur-noir;
+    background: $gris-panneau;
+    border: none;
+    border-radius: 24px 24px 0 0;
+
+    &::backdrop {
+        background: rgba($couleur-noir, .45);
+    }
+
+    &[open] {
+        animation: filtres-monte .3s ease;
+    }
+
+    @include a-partir-de('tablette') {
+        margin: auto;
+        border-radius: 24px;
+    }
+
+    &__form {
+        padding: .75rem 1.25rem 1.5rem;
+    }
+
+    &__poignee {
+        width: 4.5rem;
+        height: 4px;
+        margin: 0 auto 1rem;
+        background: color-mix(in srgb, $couleur-noir 30%, transparent);
+        border-radius: 999px;
+    }
+
+    &__entete {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+    }
+
+    &__titre {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    &__fermer {
+        position: absolute;
+        right: 0;
+        display: grid;
+        place-items: center;
+        width: $hauteur-tactile;
+        height: $hauteur-tactile;
+        color: $couleur-noir;
+        background: none;
+        border: none;
+        cursor: pointer;
+
+        &:focus-visible {
+            @include focus-visible;
+        }
+    }
+
+    &__groupe {
+        padding: 0 0 1.5rem;
+        margin-bottom: 1.5rem;
+        border: none;
+        border-bottom: 3px solid $gris-puce;
+    }
+
+    &__legende {
+        padding: 0;
+        margin-bottom: 1rem;
+        font-size: .9rem;
+        font-weight: 600;
+    }
+
+    &__puces {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .6rem;
+    }
+
+    &__actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    &__effacer {
+        font-family: inherit;
+        font-size: .85rem;
+        color: $couleur-noir;
+    }
+
+    &__recommencer {
+        min-height: $hauteur-tactile;
+        padding: 0 1rem;
+        margin-left: auto;
+        font: inherit;
+        font-size: .85rem;
+        font-weight: 600;
+        color: $couleur-noir;
+        background: none;
+        border: 2px solid $couleur-noir;
+        border-radius: $rayon-8px;
+        cursor: pointer;
+
+        &:focus-visible {
+            @include focus-visible;
+        }
+    }
+
+    &__appliquer {
+        min-height: $hauteur-tactile;
+        padding: 0 1.5rem;
+        font: inherit;
+        font-size: .85rem;
+        font-weight: 600;
+        color: #fff;
+        background: $couleur-noir;
+        border: none;
+        border-radius: $rayon-8px;
+        cursor: pointer;
+
+        &:focus-visible {
+            @include focus-visible;
+        }
+    }
+}
+
+.puce {
+    cursor: pointer;
+
+    input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    span {
+        display: inline-block;
+        padding: .3rem .6rem;
+        font-size: .75rem;
+        font-weight: 600;
+        background: $gris-puce;
+        border-radius: 6px;
+        transition: background .15s ease, color .15s ease;
+    }
+
+    input:checked + span {
+        color: #fff;
+        background: $couleur-noir;
+    }
+
+    input:focus-visible + span {
+        @include focus-visible;
+    }
+}
+
+@keyframes filtres-monte {
+    from {
+        transform: translateY(100%);
+    }
+}
