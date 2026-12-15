@@ -11,6 +11,7 @@ $estEntreprise = ($saisie['role'] ?? '') === 'entreprise';
 // Petit raccourci pour garder la valeur saisie dans un champ
 $val = fn (string $champ): string => e((string) ($saisie[$champ] ?? ''));
 ?>
+<section class="page-form">
 <h2 class="title">Créer un compte</h2>
 
 <?php if (!empty($erreurs)): ?>
@@ -150,10 +151,11 @@ $val = fn (string $champ): string => e((string) ($saisie[$champ] ?? ''));
         <label for="afficher-mdp">Afficher le mot de passe</label>
     </div>
 
-    <button class="button" type="submit">Créer mon compte</button>
+    <button class="button button--primary" type="submit">Créer mon compte</button>
 </form>
 
-<p>Déjà un compte ? <a href="?url=connexion">Se connecter</a></p>
+<p class="form-lien">Déjà un compte ? <a href="?url=connexion">Se connecter</a></p>
+</section>
 
 <script src="<?= asset('assets/js/mot-de-passe.js') ?>"></script>
 <script src="<?= asset('assets/js/inscription.js') ?>"></script>

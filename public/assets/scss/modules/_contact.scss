@@ -1,0 +1,79 @@
+// ==========================================================================
+// MODULE — contacts de l'école (page d'accueil)
+// Mobile : les 3 contacts empilés. Tablette+ : sur une ligne.
+// ==========================================================================
+@use '../abstracts' as *;
+
+.contact {
+    margin-top: 3rem;
+    padding: 2.5rem 1rem;
+    color: $couleur-blanc;
+    text-align: center;
+    background: $couleur-bleu;
+
+    &__title {
+        margin: 0 0 1.75rem;
+    }
+
+    &__liste {
+        display: flex;
+        flex-direction: column;
+        gap: 1.75rem;
+        width: min(100%, #{$largeur-max});
+        margin: 0 auto;
+        padding: 0;
+        list-style: none;
+
+        @include a-partir-de('tablette') {
+            flex-direction: row;
+            justify-content: space-around;
+        }
+    }
+
+    &__item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: .35rem;
+    }
+
+    &__icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        margin-bottom: .25rem;
+        padding: .55rem;
+        fill: none;
+        stroke: $couleur-blanc;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        background: $couleur-rose;
+        border-radius: 50%;
+    }
+
+    &__label {
+        font-size: .85rem;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        opacity: .75;
+    }
+
+    &__lien {
+        display: inline-flex;
+        align-items: center;
+        min-height: $hauteur-tactile; // zone facile à toucher sur mobile
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: $couleur-blanc;
+        text-underline-offset: .2em;
+
+        &:hover {
+            color: $couleur-turquoise;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $couleur-blanc;
+            outline-offset: 2px;
+        }
+    }
+}

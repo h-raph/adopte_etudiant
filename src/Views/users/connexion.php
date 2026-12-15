@@ -1,5 +1,7 @@
 <?php use function App\Helpers\asset;
 use function App\Helpers\e; ?>
+<?php use function App\Helpers\e; ?>
+<section class="page-form page-form--etroit">
 <h2 class="title">Connexion</h2>
 
 <?php if (isset($erreur)): ?>
@@ -22,9 +24,10 @@ use function App\Helpers\e; ?>
         <label for="afficher-mdp">Afficher le mot de passe</label>
     </div>
 
-    <button class="button" type="submit">Se connecter</button>
+    <button class="button button--primary" type="submit">Se connecter</button>
 </form>
 
-<p>Pas encore de compte ? <a href="?url=inscription">Créer un compte</a></p>
+<p class="form-lien">Pas encore de compte ? <a href="?url=inscription">Créer un compte</a></p>
+</section>
 
 <script src="<?= asset('assets/js/mot-de-passe.js') ?>"></script>

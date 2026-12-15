@@ -2,6 +2,7 @@
 // MODULE — boutons
 // <a class="button">, <button class="button button-ghost">, <button class="button button-small">
 // ==========================================================================
+@use 'sass:color';
 @use '../abstracts' as *;
 
 .button {
@@ -21,6 +22,15 @@
 
     &:focus-visible {
         @include focus-visible;
+    }
+
+    // Bouton principal (envoi des formulaires)
+    &--primary {
+        background-color: $couleur-rose;
+
+        &:hover {
+            background-color: color.adjust($couleur-rose, $lightness: -8%);
+        }
     }
 
     &--find {
