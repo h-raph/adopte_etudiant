@@ -124,6 +124,160 @@
     }
 }
 
+// Éléments du bouton de compte : uniquement sur PC
+.burger-compte {
+    display: none;
+}
+
+// ---------- PC ----------
+@include a-partir-de('desktop') {
+    // Non connecté : Connexion / Inscription directement dans la barre, sans burger
+    .burger:not(.burger--compte) {
+        display: none;
+    }
+
+    .nav--invite {
+        display: block;
+        position: static;
+        background: none;
+        border: none;
+        box-shadow: none;
+        animation: none;
+
+        .nav-liste {
+            flex-direction: row;
+            align-items: center;
+            width: auto;
+            padding: 0;
+        }
+
+        .nav-lien {
+            min-width: 0;
+            min-height: 2.4rem;
+            font-size: .95rem;
+            font-weight: 600;
+        }
+    }
+
+    // Connecté : avatar + pseudo + flèche à la place du burger
+    .burger--compte {
+        width: auto;
+        margin-right: 0;
+        padding: .25rem .75rem .25rem .25rem;
+        color: $couleur-blanc;
+        border-radius: 999px;
+        transition: background .15s ease;
+
+        &:hover,
+        .header.is-open & {
+            background: rgba($couleur-blanc, .12);
+        }
+
+        .burger-barre {
+            display: none;
+        }
+
+        .burger-compte {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+        }
+    }
+
+    .burger-avatar {
+        display: grid;
+        place-items: center;
+        width: 2.1rem;
+        height: 2.1rem;
+        font-family: $police-principale;
+        font-size: .8rem;
+        font-weight: 700;
+        background: $couleur-noir;
+        border-radius: 50%;
+    }
+
+    .burger-pseudo {
+        max-width: 10rem;
+        overflow: hidden;
+        font-family: $police-principale;
+        font-size: .95rem;
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .burger-fleche {
+        transition: transform .2s ease;
+
+        .header.is-open & {
+            transform: rotate(180deg);
+        }
+    }
+
+    // Petite carte sous le bouton, au lieu d'un panneau sur toute la largeur
+    .nav--compte {
+        top: calc(100% + .5rem);
+        left: auto;
+        right: 0;
+        width: 15rem;
+        color: $couleur-noir;
+        background: #fff;
+        border: none;
+        border-radius: $rayon-12px;
+        box-shadow: 0 12px 32px rgba($couleur-noir, .2);
+
+        .nav-liste {
+            align-items: stretch;
+            gap: .25rem;
+            width: auto;
+            padding: .5rem;
+        }
+
+        .nav-user {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .5rem;
+            margin-bottom: .25rem;
+            padding: .6rem .75rem .75rem;
+            overflow-wrap: anywhere;
+            border-bottom: 1px solid #e2e2e2;
+        }
+
+        .nav-mobile {
+            display: none; // déjà dans les onglets de la barre
+        }
+
+        .nav-lien {
+            justify-content: flex-start;
+            width: 100%;
+            min-width: 0;
+            padding: .5rem .75rem;
+            color: $couleur-noir;
+            border: none;
+            border-radius: $rayon-8px;
+
+            &:hover {
+                background: #f2f2f2;
+            }
+
+            &:focus-visible {
+                @include focus-visible(-2px);
+            }
+        }
+
+        .nav-lien-accent {
+            font-weight: 600;
+            color: $couleur-rose;
+            background: none;
+
+            &:hover {
+                background: rgba($couleur-rose, .1);
+            }
+        }
+    }
+}
+
 @keyframes nav-ouverture {
     from { opacity: 0; transform: translateY(-.5rem); }
     to { opacity: 1; transform: translateY(0); }

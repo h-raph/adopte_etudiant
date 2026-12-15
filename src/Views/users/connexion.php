@@ -1,6 +1,5 @@
 <?php use function App\Helpers\asset;
 use function App\Helpers\e; ?>
-<?php use function App\Helpers\e; ?>
 <section class="page-form page-form--etroit">
 <h2 class="title">Connexion</h2>
 

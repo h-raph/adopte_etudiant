@@ -28,6 +28,8 @@ class Student
     private string $description = '';
     private ?string $photo = null;
     private bool $disponible = false;
+    private ?string $portfolio = null;
+    private ?string $cv = null;
 
     public function __construct(string $nom = '', string $prenom = '', string $email = '', string $dateNaissance = '', string $ville = '', string $formation = '', int $niveau = 0, int $marketing = 0, int $design = 0, int $developpement = 0, string $recherche = '', string $description = '', ?string $photo = null, bool $disponible = false)
     {
@@ -225,6 +227,26 @@ class Student
     public function setPhoto(?string $photo): void
     {
         $this->photo = $photo;
+    }
+
+    public function getPortfolio(): ?string
+    {
+        return $this->portfolio;
+    }
+
+    public function setPortfolio(?string $portfolio): void
+    {
+        $this->portfolio = $portfolio;
+    }
+
+    public function getCv(): ?string
+    {
+        return $this->cv;
+    }
+
+    public function setCv(?string $cv): void
+    {
+        $this->cv = $cv;
     }
 
     public function isDisponible(): bool

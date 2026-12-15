@@ -36,6 +36,12 @@ class EntrepriseRepository
         return (int) $query->fetchColumn() > 0;
     }
 
+    public function updateAdresse(int $id, string $adresse): void
+    {
+        $query = $this->pdo->prepare("UPDATE entreprise SET adresse = :adresse WHERE id = :id");
+        $query->execute(['adresse' => $adresse, 'id' => $id]);
+    }
+
     public function insert(Entreprise $entreprise): int
     {
         // `certifie` reste à 0 : c'est à l'école / un admin de certifier une entreprise

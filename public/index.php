@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Controllers\HomeController;
 use App\Controllers\MessageController;
+use App\Controllers\ProfilController;
 use App\Controllers\StudentController;
 use App\Controllers\UserController;
 
@@ -21,9 +22,16 @@ match ($url) {
     'connexion-verif' => (new UserController())->connexionVerif(),
     'inscription' => (new UserController())->inscription(),
     'inscription-store' => (new UserController())->inscriptionStore(),
+    'mon-profil' => (new ProfilController())->index(),
+    'profil-enregistrer' => (new ProfilController())->enregistrer(),
+    'experience-enregistrer' => (new ProfilController())->enregistrerExperience(),
+    'experience-supprimer' => (new ProfilController())->supprimerExperience(),
+    'projet-ajouter' => (new ProfilController())->ajouterProjet(),
+    'projet-supprimer' => (new ProfilController())->supprimerProjet(),
     'deconnexion' => (new UserController())->deconnexion(),
 
     'etudiants' => (new StudentController())->index(),
+    'profil' => (new StudentController())->profil(),
     'swipe' => (new StudentController())->swipe(),
     'recommencer' => (new StudentController())->recommencer(),
     'dislike-retirer' => (new StudentController())->retirerDislike(),

@@ -15,8 +15,8 @@ $vue = 'grille';
             <?php foreach ($students as $student): ?>
                 <?php $estDislike = in_array($student->getId(), $dislikes, true); ?>
                 <div class="grille__case<?= $estDislike ? ' is-dislike' : '' ?>">
-                <a class="profil profil--mini" href="?url=etudiants&id=<?= $student->getId() ?>&<?= e($requete) ?>">
-                    <div class="profil__visuel">
+                <div class="profil profil--mini">
+                    <a class="profil__visuel" href="?url=etudiants&id=<?= $student->getId() ?>&<?= e($requete) ?>" aria-label="Voir la carte de <?= e($student->getPseudo()) ?>">
                         <?php require __DIR__ . '/_photo.php'; ?>
 
                         <?php if (in_array($student->getId(), $favoris, true)): ?>
@@ -24,16 +24,18 @@ $vue = 'grille';
                                 <svg width="11" height="10" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20.5S2 14.5 2 7.5A5 5 0 0 1 12 5a5 5 0 0 1 10 2.5c0 7-10 13-10 13z" fill="currentColor"/></svg>
                             </span>
                         <?php endif; ?>
-                    </div>
+                    </a>
 
                     <div class="profil__infos">
                         <h2 class="profil__nom">
-                            <span class="profil__avatar" aria-hidden="true"></span>
-                            <?= e($student->getPseudo()) ?>
+                            <a class="profil__lien" href="?url=profil&id=<?= $student->getId() ?>">
+                                <span class="profil__avatar" aria-hidden="true"></span>
+                                <?= e($student->getPseudo()) ?>
+                            </a>
                         </h2>
                         <p class="profil__formation"><?= e($student->getFormation()) ?> - <?= e($student->getNiveauLabel()) ?></p>
                     </div>
-                </a>
+                </div>
 
                 <?php if ($estDislike): ?>
                     <form class="grille__retirer" action="?url=dislike-retirer" method="post">

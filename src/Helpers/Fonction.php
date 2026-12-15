@@ -52,3 +52,70 @@ function redirect(string $url): never
     header('Location: ' . $url);
     exit;
 }
+
+/* ---------- Fichiers envoyés (CV, images de projets) ---------- */
+
+const FICHIER_TAILLE_MAX = 5 * 1024 * 1024;
+const TYPES_IMAGE = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+const TYPES_PDF = ['application/pdf' => 'pdf'];
+
+/** Un fichier a-t-il été choisi dans ce champ ? */
+function fichierEnvoye(string $champ): bool
+{
+    return is_array($_FILES[$champ] ?? null) && $_FILES[$champ]['error'] !== UPLOAD_ERR_NO_FILE;
+}
+
+/**
+ * Renvoie un message d'erreur, ou null si le fichier est valide.
+ * Le type est lu dans le contenu du fichier : son nom peut mentir.
+ */
+function erreurFichier(string $champ, array $types): ?string
+{
+    $fichier = $_FILES[$champ];
+
+    if (in_array($fichier['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || $fichier['size'] > FICHIER_TAILLE_MAX) {
+        return 'Le fichier ne doit pas dépasser 5 Mo.';
+    }
+
+    if ($fichier['error'] !== UPLOAD_ERR_OK) {
+        return "Le fichier n'a pas pu être envoyé, réessayez.";
+    }
+
+    if (!isset($types[mime_content_type($fichier['tmp_name'])])) {
+        return 'Format non accepté. Formats possibles : ' . strtoupper(implode(', ', $types)) . '.';
+    }
+
+    return null;
+}
+
+/** Range un fichier déjà validé dans public/assets/uploads/$dossier et renvoie son nouveau nom. */
+function enregistrerFichier(string $champ, array $types, string $dossier): string
+{
+    $fichier = $_FILES[$champ];
+    $chemin = cheminUploads($dossier);
+
+    if (!is_dir($chemin)) {
+        mkdir($chemin, 0755, true);
+    }
+
+    // Nom au hasard : pas de collision, et l'extension vient du type réel
+    $nom = bin2hex(random_bytes(16)) . '.' . $types[mime_content_type($fichier['tmp_name'])];
+
+    if (!move_uploaded_file($fichier['tmp_name'], $chemin . $nom)) {
+        throw new \RuntimeException("Impossible d'enregistrer le fichier dans $chemin");
+    }
+
+    return $nom;
+}
+
+function supprimerFichier(?string $nom, string $dossier): void
+{
+    if ($nom !== null && is_file(cheminUploads($dossier) . basename($nom))) {
+        unlink(cheminUploads($dossier) . basename($nom));
+    }
+}
+
+function cheminUploads(string $dossier): string
+{
+    return __DIR__ . '/../../public/assets/uploads/' . $dossier . '/';
+}
