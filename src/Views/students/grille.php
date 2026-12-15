@@ -1,5 +1,6 @@
 <?php
 
+use function App\Helpers\asset;
 use function App\Helpers\e;
 
 $vue = 'grille';
@@ -50,4 +51,4 @@ $vue = 'grille';
     <?php endif; ?>
 </section>
 
-<script src="assets/js/filtres.js"></script>
+<script src="<?= asset('assets/js/filtres.js') ?>"></script>

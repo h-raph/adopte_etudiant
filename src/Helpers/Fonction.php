@@ -40,6 +40,13 @@ function render(string $view, array $data = []): void
     require __DIR__ . '/../Views/layout.php';
 }
 
+function asset(string $chemin): string
+{
+    $fichier = __DIR__ . '/../../public/' . $chemin;
+
+    return $chemin . (is_file($fichier) ? '?v=' . filemtime($fichier) : '');
+}
+
 function redirect(string $url): never
 {
     header('Location: ' . $url);

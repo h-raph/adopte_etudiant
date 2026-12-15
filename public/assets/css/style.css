@@ -766,12 +766,13 @@ ul.message {
   gap: 1rem;
   margin: 0;
   text-align: center;
+  color: rgb(45.8039215686%, 40.0784313725%, 45.8039215686%);
 }
 .pile__vide p {
   margin: 0;
 }
-.pile__vide {
-  color: rgb(45.8039215686%, 40.0784313725%, 45.8039215686%);
+.pile:has(.profil--swipe:not(.is-partie)) .pile__vide {
+  visibility: hidden;
 }
 
 .choix {

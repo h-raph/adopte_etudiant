@@ -2,6 +2,7 @@
 
 use App\Models\User;
 
+use function App\Helpers\asset;
 use function App\Helpers\e;
 
 $initiales = fn (string $nom): string => mb_strtoupper(implode('', array_map(fn ($mot) => mb_substr($mot, 0, 1), array_slice(explode(' ', trim($nom)), 0, 2))));
@@ -57,4 +58,4 @@ $chatAvecRetour = true;
     </div>
 </section>
 
-<script src="assets/js/messages.js"></script>
+<script src="<?= asset('assets/js/messages.js') ?>"></script>

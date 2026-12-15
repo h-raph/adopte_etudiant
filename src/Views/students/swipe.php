@@ -2,6 +2,7 @@
 
 use App\Models\User;
 
+use function App\Helpers\asset;
 use function App\Helpers\e;
 
 $vue = 'swipe';
@@ -110,5 +111,5 @@ $vue = 'swipe';
     </div>
 </section>
 
-<script src="assets/js/filtres.js"></script>
-<script src="assets/js/swipe.js"></script>
+<script src="<?= asset('assets/js/filtres.js') ?>"></script>
+<script src="<?= asset('assets/js/swipe.js') ?>"></script>
