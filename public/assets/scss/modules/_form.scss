@@ -1,21 +1,27 @@
 // ==========================================================================
 // MODULE — formulaires (connexion, inscription)
 // Mobile : pleine largeur, champs sur une colonne, bouton d'envoi pleine largeur.
-// Tablette+ : carte blanche, champs par deux, bouton à sa taille naturelle.
+// Tablette+ : carte crème, champs par deux, bouton à sa taille naturelle.
+// Couleurs : uniquement les variables SCSS de abstracts/_variables.scss
 // ==========================================================================
+@use 'sass:color';
 @use '../abstracts' as *;
+
+$form-bordure: rgba($couleur-bleu, .25);
+$form-texte-doux: rgba($couleur-noir, .6);
 
 .form {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 1.1rem;
+    color: $couleur-noir;
 
     @include a-partir-de('tablette') {
         max-width: $largeur-form;
-        padding: 1.5rem;
-        background: var(--couleur-carte);
-        border: 1px solid var(--couleur-bordure);
+        padding: 2rem;
+        background: $couleur-creme;
         border-radius: $rayon-12px;
+        box-shadow: 0 10px 30px rgba($couleur-bleu, .08);
     }
 
     // Sous-classe : formulaire d'inscription, plus large
@@ -25,8 +31,10 @@
         }
     }
 
+    // Bouton d'envoi : pleine largeur sur mobile
     .button {
         width: 100%;
+        margin-top: .25rem;
 
         @include a-partir-de('tablette') {
             width: auto;
@@ -38,16 +46,17 @@
     &-field {
         display: flex;
         flex-direction: column;
-        gap: .35rem;
+        gap: .4rem;
 
         label {
             font-size: .95rem;
             font-weight: 600;
+            color: $couleur-bleu;
         }
 
         small {
             font-weight: 400;
-            color: var(--couleur-texte-doux);
+            color: $form-texte-doux;
         }
 
         input,
@@ -55,21 +64,32 @@
         textarea {
             width: 100%;
             min-height: $hauteur-tactile;
-            padding: .6rem .75rem;
+            padding: .65rem .85rem;
             font: inherit;
             font-size: 1rem; // 16px minimum : évite le zoom automatique sur iPhone
-            color: inherit;
-            background: var(--couleur-carte);
-            border: 1px solid var(--couleur-champ);
+            color: $couleur-noir;
+            background: #fff;
+            border: 1px solid $form-bordure;
             border-radius: $rayon-8px;
+            transition: border-color .15s ease, box-shadow .15s ease;
+
+            &::placeholder {
+                color: $form-texte-doux;
+            }
+
+            &:hover {
+                border-color: rgba($couleur-bleu, .5);
+            }
 
             &:focus {
-                @include focus-visible(1px);
-                border-color: transparent;
+                outline: none;
+                border-color: $couleur-bleu;
+                box-shadow: 0 0 0 3px rgba($couleur-bleu, .2);
             }
         }
 
         textarea {
+            min-height: 7rem;
             resize: vertical;
         }
     }
@@ -78,13 +98,16 @@
     &-check {
         display: flex;
         align-items: center;
-        gap: .5rem;
+        gap: .6rem;
         min-height: $hauteur-tactile;
         font-size: .95rem;
+        cursor: pointer;
 
         input {
             width: 1.15rem;
             height: 1.15rem;
+            accent-color: $couleur-rose; // couleur de la case cochée
+            cursor: pointer;
         }
     }
 
@@ -92,7 +115,7 @@
     &-row {
         display: grid;
         grid-template-columns: 1fr;
-        gap: 1rem;
+        gap: 1.1rem;
 
         @include a-partir-de('tablette') {
             grid-template-columns: 1fr 1fr;
@@ -103,14 +126,17 @@
     &-group {
         display: flex;
         flex-direction: column;
-        gap: 1rem;
-        padding: 1rem;
-        border: 1px solid var(--couleur-bordure);
-        border-radius: 10px;
+        gap: 1.1rem;
+        padding: 1.25rem 1rem 1rem;
+        background: rgba(#fff, .6);
+        border: 1px solid $form-bordure;
+        border-left: 4px solid $couleur-turquoise;
+        border-radius: $rayon-8px;
 
         legend {
-            padding: 0 .35rem;
+            padding: 0 .4rem;
             font-weight: 700;
+            color: $couleur-bleu;
         }
     }
 
@@ -123,8 +149,9 @@
 
         legend {
             padding: 0;
-            margin-bottom: .5rem;
+            margin-bottom: .6rem;
             font-weight: 700;
+            color: $couleur-bleu;
         }
     }
 
@@ -146,18 +173,37 @@
             padding: .5rem;
             font-weight: 600;
             text-align: center;
-            border: 2px solid var(--couleur-champ);
-            border-radius: 10px;
+            color: $couleur-bleu;
+            background: #fff;
+            border: 2px solid $form-bordure;
+            border-radius: $rayon-8px;
+            transition: background .15s ease, border-color .15s ease, color .15s ease;
+        }
+
+        &:hover span {
+            border-color: $couleur-bleu;
         }
 
         input:checked + span {
-            color: var(--couleur-primaire);
-            background: var(--couleur-primaire-clair);
-            border-color: var(--couleur-primaire);
+            color: $couleur-blanc;
+            background: $couleur-bleu;
+            border-color: $couleur-bleu;
         }
 
         input:focus-visible + span {
-            @include focus-visible;
+            outline: 2px solid $couleur-rose;
+            outline-offset: 2px;
         }
+    }
+}
+
+// Lien sous le formulaire (« Pas encore de compte ? … »)
+.form-lien {
+    margin-top: 1.25rem;
+    color: $form-texte-doux;
+
+    a {
+        font-weight: 600;
+        color: $couleur-rose;
     }
 }

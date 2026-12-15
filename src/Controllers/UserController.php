@@ -11,7 +11,6 @@ use App\Models\Student;
 use App\Models\StudentRepository;
 use App\Models\User;
 use App\Models\UserRepository;
-use DateTime;
 use Throwable;
 
 use function App\Helpers\connecter;
@@ -23,6 +22,8 @@ use function App\Helpers\render;
 
 class UserController
 {
+    use ValidationProfil;
+
     private const MDP_LONGUEUR_MIN = 8;
 
     // Choix proposés dans le formulaire d'inscription étudiant
@@ -124,10 +125,14 @@ class UserController
         $motDePasse = $_POST['password'] ?? '';
         $confirmation = $_POST['password_confirmation'] ?? '';
 
-        $erreurs = $this->validerCompte($saisie, $motDePasse, $confirmation);
+        $erreurs = [
+            ...$this->validerRole($saisie),
+            ...$this->validerCompte($saisie),
+            ...$this->validerMotDePasse($motDePasse, $confirmation),
+        ];
 
         if ($saisie['role'] === User::ROLE_ETUDIANT) {
-            $erreurs = [...$erreurs, ...$this->validerEtudiant($saisie)];
+            $erreurs = [...$erreurs, ...$this->validerEtudiant($saisie), ...$this->validerDescription($saisie)];
         } elseif ($saisie['role'] === User::ROLE_ENTREPRISE) {
             $erreurs = [...$erreurs, ...$this->validerEntreprise($saisie)];
         }
@@ -217,98 +222,27 @@ class UserController
     }
 
     /** @return string[] */
-    private function validerCompte(array $saisie, string $motDePasse, string $confirmation): array
+    private function validerRole(array $saisie): array
     {
-        $erreurs = [];
-
-        if (!in_array($saisie['role'], User::ROLES, true)) {
-            $erreurs[] = 'Choisissez un type de compte : étudiant ou entreprise.';
-        }
-
-        foreach (['prenom' => 'Le prénom', 'nom' => 'Le nom'] as $champ => $libelle) {
-            if ($saisie[$champ] === '') {
-                $erreurs[] = "$libelle est obligatoire.";
-            } elseif (mb_strlen($saisie[$champ]) > 100) {
-                $erreurs[] = "$libelle ne doit pas dépasser 100 caractères.";
-            }
-        }
-
-        if ($saisie['pseudo'] === '') {
-            $erreurs[] = 'Le pseudo est obligatoire.';
-        } elseif (mb_strlen($saisie['pseudo']) > 100) {
-            $erreurs[] = 'Le pseudo ne doit pas dépasser 100 caractères.';
-        } elseif ($this->users->pseudoExiste($saisie['pseudo'])) {
-            $erreurs[] = 'Ce pseudo est déjà pris.';
-        }
-
-        if (!filter_var($saisie['email'], FILTER_VALIDATE_EMAIL)) {
-            $erreurs[] = "L'adresse email n'est pas valide.";
-        } elseif (mb_strlen($saisie['email']) > 150) {
-            $erreurs[] = "L'adresse email ne doit pas dépasser 150 caractères.";
-        } elseif ($this->users->emailExiste($saisie['email'])) {
-            $erreurs[] = 'Un compte existe déjà avec cette adresse email.';
-        }
-
-        if (mb_strlen($motDePasse) < self::MDP_LONGUEUR_MIN) {
-            $erreurs[] = 'Le mot de passe doit contenir au moins ' . self::MDP_LONGUEUR_MIN . ' caractères.';
-        } elseif ($motDePasse !== $confirmation) {
-            $erreurs[] = 'Les deux mots de passe ne correspondent pas.';
-        }
-
-        return $erreurs;
+        return in_array($saisie['role'], User::ROLES, true)
+            ? []
+            : ['Choisissez un type de compte : étudiant ou entreprise.'];
     }
 
     /** @return string[] */
-    private function validerEtudiant(array $saisie): array
+    private function validerMotDePasse(string $motDePasse, string $confirmation): array
     {
-        $erreurs = [];
-
-        $date = DateTime::createFromFormat('!Y-m-d', $saisie['date_naissance']);
-        if ($date === false || $date->format('Y-m-d') !== $saisie['date_naissance']) {
-            $erreurs[] = "La date de naissance n'est pas valide.";
-        } elseif ($date >= new DateTime('today')) {
-            $erreurs[] = 'La date de naissance doit être dans le passé.';
+        if (mb_strlen($motDePasse) < self::MDP_LONGUEUR_MIN) {
+            return ['Le mot de passe doit contenir au moins ' . self::MDP_LONGUEUR_MIN . ' caractères.'];
         }
 
-        foreach (['ville' => 'La ville', 'formation' => 'La formation'] as $champ => $libelle) {
-            if ($saisie[$champ] === '') {
-                $erreurs[] = "$libelle est obligatoire.";
-            } elseif (mb_strlen($saisie[$champ]) > 100) {
-                $erreurs[] = "$libelle ne doit pas dépasser 100 caractères.";
-            }
-        }
-
-        if (!array_key_exists((int) $saisie['niveau'], self::NIVEAUX) || !ctype_digit((string) $saisie['niveau'])) {
-            $erreurs[] = 'Choisissez votre niveau.';
-        }
-
-        foreach (['marketing' => 'marketing', 'design' => 'design', 'developpement' => 'développement'] as $champ => $libelle) {
-            if (!ctype_digit((string) $saisie[$champ]) || !array_key_exists((int) $saisie[$champ], self::CAPACITES)) {
-                $erreurs[] = "Indiquez votre niveau en $libelle.";
-            }
-        }
-
-        if (!in_array($saisie['recherche'], self::RECHERCHES, true)) {
-            $erreurs[] = 'Indiquez ce que vous recherchez.';
-        }
-
-        if ($saisie['description'] === '') {
-            $erreurs[] = 'La description est obligatoire.';
-        }
-
-        return $erreurs;
+        return $motDePasse === $confirmation ? [] : ['Les deux mots de passe ne correspondent pas.'];
     }
 
     /** @return string[] */
     private function validerEntreprise(array $saisie): array
     {
-        $erreurs = [];
-
-        if ($saisie['adresse'] === '') {
-            $erreurs[] = "L'adresse est obligatoire.";
-        } elseif (mb_strlen($saisie['adresse']) > 255) {
-            $erreurs[] = "L'adresse ne doit pas dépasser 255 caractères.";
-        }
+        $erreurs = $this->validerAdresse($saisie);
 
         if (!preg_match('/^\d{14}$/', $saisie['siret'])) {
             $erreurs[] = 'Le SIRET doit contenir exactement 14 chiffres.';

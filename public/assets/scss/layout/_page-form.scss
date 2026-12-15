@@ -1,0 +1,21 @@
+// ==========================================================================
+// LAYOUT — pages de formulaire (connexion, inscription)
+// Remet des marges et centre le contenu, puisque .container n'est plus utilisé.
+// <section class="page-form"> … </section>  (+ page-form--etroit pour la connexion)
+// ==========================================================================
+@use '../abstracts' as *;
+
+.page-form {
+    width: min(100% - 2rem, #{$largeur-form-large});
+    margin-inline: auto;
+    padding-block: 1.5rem 2.5rem;
+
+    @include a-partir-de('tablette') {
+        padding-block: 2.5rem 3.5rem;
+    }
+
+    // Connexion : même largeur que le petit formulaire
+    &--etroit {
+        width: min(100% - 2rem, #{$largeur-form});
+    }
+}

@@ -3,7 +3,8 @@ SET NAMES utf8mb4;
 CREATE DATABASE IF NOT EXISTS adopte_un_etudiant;
 USE adopte_un_etudiant;
 
-
+DROP TABLE IF EXISTS projets;
+DROP TABLE IF EXISTS experiences;
 DROP TABLE IF EXISTS messages;
 DROP TABLE IF EXISTS dislike;
 DROP TABLE IF EXISTS attributions_skills;
@@ -46,7 +47,31 @@ CREATE TABLE students (
     description TEXT NOT NULL,
     photo VARCHAR(255) DEFAULT NULL,
     disponible TINYINT(1) NOT NULL DEFAULT 1,
+    portfolio VARCHAR(255) DEFAULT NULL,
+    /* nom du fichier dans public/assets/uploads/cv/ */
+    cv VARCHAR(255) DEFAULT NULL,
     FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE experiences (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id INT NOT NULL,
+    poste VARCHAR(150) NOT NULL,
+    entreprise VARCHAR(150) NOT NULL,
+    /* seuls le mois et l'année comptent : le jour vaut toujours 1 */
+    date_debut DATE NOT NULL,
+    /* NULL = toujours en poste */
+    date_fin DATE DEFAULT NULL,
+    FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE projets (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id INT NOT NULL,
+    titre VARCHAR(150) NOT NULL,
+    /* nom du fichier dans public/assets/uploads/projets/ */
+    image VARCHAR(255) NOT NULL,
+    FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
@@ -142,7 +167,8 @@ INSERT INTO entreprise (user_id, adresse, siret, certifie) VALUES
 
 INSERT INTO skills (competence) VALUES
 ('PHP'), ('SQL'), ('HTML / CSS'), ('Figma'), ('Photoshop'), ('Illustrator'),
-('Python'), ('SEO'), ('Réseaux sociaux'), ('JavaScript'), ('Premiere Pro'), ('Blender');
+('Python'), ('SEO'), ('Réseaux sociaux'), ('JavaScript'), ('Premiere Pro'), ('Blender'),
+('API REST'), ('Docker'), ('Express.js'), ('Flutter'), ('Git'), ('MySQL'), ('Next.js'), ('Node.js');
 
 INSERT INTO attributions_skills (student_id, skill_id) VALUES
 (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6),
@@ -156,6 +182,11 @@ INSERT INTO attributions_skills (student_id, skill_id) VALUES
 (9, 12), (9, 10),
 (10, 9), (10, 5),
 (11, 1), (11, 10), (11, 8);
+
+INSERT INTO experiences (student_id, poste, entreprise, date_debut, date_fin) VALUES
+(1, 'Caissier (CDI étudiant)', 'Carrefour', '2026-09-01', NULL),
+(1, 'Stage développeur PHP', 'Nova Agence', '2026-04-01', '2026-06-01'),
+(2, 'Stage graphiste', 'Pixel Forge', '2026-05-01', '2026-07-01');
 
 /* sens 0 = l'entreprise a l'étudiant en favori, sens 1 = l'étudiant a l'entreprise en favori */
 INSERT INTO favorite (student_id, entreprise_id, sens) VALUES

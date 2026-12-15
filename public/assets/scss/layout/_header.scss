@@ -55,6 +55,11 @@
         width: min(100% - 2rem, #{$largeur-max});
         min-height: 3.5rem;
         margin-inline: auto;
+
+        // Le menu du compte s'aligne sur le bord droit du contenu
+        @include a-partir-de('desktop') {
+            position: relative;
+        }
     }
 
     // État : menu ouvert (classe ajoutée par assets/js/menu.js)
