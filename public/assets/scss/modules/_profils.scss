@@ -238,7 +238,8 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
             visibility: visible;
         }
 
-        height: 28rem;
+        height: 100%;
+        container-type: size;
 
         .profil__visuel {
             flex: 1;
@@ -256,7 +257,7 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
         .profil__photo {
             position: absolute;
             inset: 0 0 auto;
-            height: 23rem;
+            height: calc(100cqh - 5rem);
         }
 
         .profil__details {
@@ -382,8 +383,10 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
 
 .pile {
     position: relative;
-    width: min(75%, 19rem);
-    height: 30rem;
+    flex: 1;
+    width: min(88%, 24rem);
+    min-height: 0;
+    max-height: 40rem;
     margin-inline: auto;
 
     &__vide {
@@ -448,8 +451,41 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
     }
 }
 
+body:has(.profils--swipe) {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+
+    .main {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+}
+
+.profils--swipe {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    margin-block: 1rem;
+
+    .outils {
+        margin-bottom: 1rem;
+    }
+}
+
 .swipe {
     position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 0;
+
+    .choix {
+        display: none;
+    }
 }
 
 .profil__actions {
@@ -527,14 +563,16 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
 
 .profils--swipe {
     @include a-partir-de('desktop') {
-        --hauteur-swipe: clamp(34rem, calc(100dvh - 19rem), 56rem);
-        --largeur-swipe: calc(var(--hauteur-swipe) * .5625);
+        .swipe {
+            container-type: size;
+        }
 
         width: min(100% - 4rem, 1400px);
 
         .pile {
             width: 100%;
-            height: var(--hauteur-swipe);
+            height: 100%;
+            max-height: none;
         }
 
         .pile__vide {
@@ -550,9 +588,9 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
 
         .profil--swipe {
             display: grid;
-            grid-template-columns: 1fr var(--largeur-swipe) 1fr;
+            grid-template-columns: 1fr calc(100cqh * .5625) 1fr;
             column-gap: 2.5rem;
-            height: var(--hauteur-swipe);
+            height: 100%;
             overflow: visible;
             background: none;
             border-radius: 0;
@@ -647,10 +685,14 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
             }
         }
 
+        .choix:not([hidden]) {
+            display: flex;
+        }
+
         .choix {
             position: absolute;
             bottom: 0;
-            left: calc(50% + var(--largeur-swipe) / 2 + 2.5rem);
+            left: calc(50% + 100cqh * .28125 + 2.5rem);
             flex-direction: column;
             gap: 1.25rem;
             margin: 0;
