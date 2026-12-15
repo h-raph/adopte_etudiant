@@ -1,0 +1,482 @@
+// ==========================================================================
+// MODULE — page profil d'un étudiant (?url=profil&id=…)
+// ==========================================================================
+@use 'sass:color';
+@use '../abstracts' as *;
+
+.fiche {
+    width: min(100% - 2rem, #{$largeur-form-large});
+    margin: 0 auto 3rem;
+    font-family: $police-principale;
+    color: $couleur-noir;
+
+    @include a-partir-de('desktop') {
+        width: min(100% - 2rem, #{$largeur-max}); // aligné sur le header
+        margin-bottom: 5rem;
+    }
+
+    &__banniere {
+        height: 6rem;
+        background: linear-gradient(135deg, $couleur-bleu, $couleur-turquoise);
+
+        @include a-partir-de('tablette') {
+            height: 10rem;
+        }
+
+        @include a-partir-de('desktop') {
+            height: 14rem;
+            border-radius: 0 0 18px 18px;
+        }
+    }
+
+    &__entete {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 1rem;
+
+        @include a-partir-de('desktop') {
+            flex-wrap: nowrap;
+            gap: 1.5rem;
+        }
+    }
+
+    &__identite {
+        flex: 1;
+        min-width: 0;
+    }
+
+    // Infos à gauche, bouton « Modifier mes infos » à droite (dessous sur mobile)
+    &__contact {
+        margin-top: 1.75rem;
+    }
+
+    &__contact-ligne {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+
+        @include a-partir-de('tablette') {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+        }
+    }
+
+    // ---------- Boutons de modification ----------
+    &__action {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        gap: .5rem;
+        min-height: 2.4rem;
+        padding: .25rem 1rem;
+        font: inherit;
+        font-size: .9rem;
+        font-weight: 600;
+        color: $couleur-rose;
+        background: #fff;
+        border: 1px solid $couleur-rose;
+        border-radius: 4px;
+        cursor: pointer;
+
+        &:hover {
+            background: rgba($couleur-rose, .08);
+        }
+
+        &:focus-visible {
+            @include focus-visible;
+        }
+
+        &--ajouter {
+            flex: 1;
+            max-width: 12rem;
+            color: #fff;
+            background: $couleur-bleu;
+            border-color: $couleur-bleu;
+
+            &:hover {
+                background: color.adjust($couleur-bleu, $lightness: -6%);
+            }
+        }
+
+        &--large {
+            width: 100%;
+            margin-bottom: 1.25rem;
+        }
+    }
+
+    &__icone {
+        display: grid;
+        flex-shrink: 0;
+        place-items: center;
+        width: 2.4rem;
+        height: 2.4rem;
+        padding: 0;
+        color: $couleur-noir;
+        background: #fff;
+        border: 1px solid $couleur-noir;
+        border-radius: 4px;
+        cursor: pointer;
+
+        &:hover {
+            background: #f2f2f2;
+        }
+
+        &:focus-visible {
+            @include focus-visible;
+        }
+
+        &--supprimer {
+            color: #fff;
+            background: $couleur-erreur;
+            border-color: $couleur-erreur;
+
+            &:hover {
+                background: color.adjust($couleur-erreur, $lightness: -6%);
+            }
+        }
+    }
+
+    &__form {
+        max-width: none;
+        padding: 1.25rem 1rem;
+        background: $couleur-creme;
+        border-radius: $rayon-12px;
+
+        .message {
+            max-width: none;
+            margin: 0;
+        }
+
+        // Sous le header collant quand on y revient après une erreur
+        scroll-margin-top: 5rem;
+    }
+
+    // Les display ci-dessus passeraient outre l'attribut hidden
+    &__form,
+    &__action,
+    &__icone,
+    &__contact-ligne,
+    &__infos,
+    .form-row {
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__masque {
+        margin: 1.5rem 0 0;
+        padding: .75rem 1rem;
+        font-size: .9rem;
+        background: $couleur-creme;
+        border-radius: $rayon-8px;
+    }
+
+    // Le rond chevauche le bas de la bannière
+    &__avatar {
+        flex-shrink: 0;
+        width: 5rem;
+        height: 5rem;
+        margin: -2.25rem 0 0 .5rem;
+        overflow: hidden;
+        border-radius: 50%;
+
+        .profil__photo--vide {
+            font-size: 1.5rem;
+            background: $couleur-noir;
+        }
+
+        @include a-partir-de('tablette') {
+            width: 7rem;
+            height: 7rem;
+            margin-top: -3.5rem;
+        }
+
+        @include a-partir-de('desktop') {
+            width: 10rem;
+            height: 10rem;
+            margin: -5rem 0 0 2rem;
+
+            .profil__photo--vide {
+                font-size: 3rem;
+            }
+        }
+    }
+
+    &__nom {
+        margin: .4rem 0 0;
+        font-size: 1.35rem;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+
+        @include a-partir-de('desktop') {
+            margin-top: .75rem;
+            font-size: 2rem;
+        }
+    }
+
+    &__formation {
+        margin: .15rem 0 0;
+        font-size: .85rem;
+        font-style: italic;
+
+        @include a-partir-de('desktop') {
+            font-size: 1.05rem;
+        }
+    }
+
+    &__liens {
+        display: flex;
+        flex-direction: column;
+        gap: .5rem;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        font-size: .9rem;
+        overflow-wrap: anywhere;
+        list-style: none;
+
+        a {
+            color: inherit;
+        }
+
+        @include a-partir-de('desktop') {
+            flex-flow: row wrap;
+            gap: .5rem 2.5rem;
+            font-size: 1rem;
+        }
+    }
+
+    // PC : biographie, expériences et projets à gauche, compétences à droite
+    &__corps {
+        @include a-partir-de('desktop') {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 18rem;
+            grid-template-rows: auto auto 1fr;
+            gap: 2.5rem 3rem;
+            margin-top: 2.5rem;
+        }
+    }
+
+    // PC : toujours affiché (passe outre l'attribut hidden), le bouton ne sert plus
+    &__plus {
+        @include a-partir-de('desktop') {
+            display: contents;
+        }
+    }
+
+    &__section {
+        margin-top: 2.25rem;
+        font-size: .9rem;
+
+        @include a-partir-de('desktop') {
+            grid-column: 1;
+            margin-top: 0;
+            font-size: 1rem;
+        }
+
+        &--seule {
+            @include a-partir-de('desktop') {
+                margin-top: 2.5rem;
+            }
+        }
+
+        &--competences {
+            @include a-partir-de('desktop') {
+                grid-row: 1 / -1;
+                grid-column: 2;
+                align-self: start;
+                padding: 1.5rem;
+                background: #f2f2f2;
+                border-radius: 18px;
+            }
+        }
+
+        p {
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    &__titre {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin: 0 0 1rem;
+        padding-bottom: .6rem;
+
+        h2 {
+            margin: 0;
+            font-size: 1.3rem;
+            line-height: 1.2;
+        }
+
+        border-bottom: 1px solid color.adjust($couleur-noir, $lightness: 45%);
+
+        &--rose {
+            border-color: $couleur-rose;
+        }
+
+        &--simple {
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+    }
+
+    &__experiences {
+        display: flex;
+        flex-direction: column;
+        gap: 1.75rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__form + &__experiences,
+    &__form + &__projets,
+    &__form + &__vide {
+        margin-top: 1.5rem;
+    }
+
+    &__poste {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+
+        h3 {
+            flex: 1;
+            min-width: 0;
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            overflow-wrap: anywhere;
+        }
+
+        form {
+            margin: 0;
+        }
+    }
+
+    .fiche__entreprise {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        margin: .5rem 0;
+
+        svg {
+            flex-shrink: 0;
+        }
+
+        span {
+            border-bottom: 2px solid $couleur-rose;
+        }
+    }
+
+    &__projets {
+        display: grid;
+        gap: 1.25rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        @include a-partir-de('tablette') {
+            grid-template-columns: repeat(2, 1fr);
+            align-items: start;
+        }
+
+        li {
+            position: relative;
+        }
+
+        img {
+            display: block;
+            width: 100%;
+        }
+
+        form {
+            display: none;
+            position: absolute;
+            top: .5rem;
+            right: .5rem;
+            margin: 0;
+        }
+
+        .is-edition & form {
+            display: block;
+        }
+    }
+
+    &__vide {
+        color: color.adjust($couleur-noir, $lightness: 40%);
+    }
+
+    &__infos {
+        display: flex;
+        flex-direction: column;
+        gap: .6rem;
+        margin: 0;
+        padding: 0;
+        overflow-wrap: anywhere;
+        list-style: none;
+    }
+
+    &__competences {
+        display: grid;
+        gap: .75rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        @include a-partir-de('tablette') {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        @include a-partir-de('desktop') {
+            grid-template-columns: 1fr;
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+
+            &::before {
+                content: '';
+                flex-shrink: 0;
+                width: .5rem;
+                height: .5rem;
+                background: $couleur-rose;
+                border-radius: 50%;
+            }
+        }
+    }
+
+    &__bouton {
+        width: 100%;
+        min-height: $hauteur-tactile;
+        margin-top: 2rem;
+        font: inherit;
+        font-size: .9rem;
+        font-weight: 700;
+        color: #fff;
+        background: $couleur-rose;
+        border: none;
+        cursor: pointer;
+
+        @include a-partir-de('desktop') {
+            display: none;
+        }
+
+        &:hover {
+            background: color.adjust($couleur-rose, $lightness: -8%);
+        }
+
+        &:focus-visible {
+            @include focus-visible;
+        }
+    }
+}

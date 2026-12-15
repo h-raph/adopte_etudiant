@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Models\UserRepository;
+use DateTime;
+
+/** Vérifications communes à l'inscription et à la modification du profil. */
+trait ValidationProfil
+{
+    /**
+     * @param int $userId compte en cours de modification (0 à l'inscription)
+     * @return string[]
+     */
+    private function validerCompte(array $saisie, int $userId = 0): array
+    {
+        $erreurs = [];
+        $users = new UserRepository();
+
+        foreach (['prenom' => 'Le prénom', 'nom' => 'Le nom'] as $champ => $libelle) {
+            if ($saisie[$champ] === '') {
+                $erreurs[] = "$libelle est obligatoire.";
+            } elseif (mb_strlen($saisie[$champ]) > 100) {
+                $erreurs[] = "$libelle ne doit pas dépasser 100 caractères.";
+            }
+        }
+
+        if ($saisie['pseudo'] === '') {
+            $erreurs[] = 'Le pseudo est obligatoire.';
+        } elseif (mb_strlen($saisie['pseudo']) > 100) {
+            $erreurs[] = 'Le pseudo ne doit pas dépasser 100 caractères.';
+        } elseif ($users->pseudoExiste($saisie['pseudo'], $userId)) {
+            $erreurs[] = 'Ce pseudo est déjà pris.';
+        }
+
+        if (!filter_var($saisie['email'], FILTER_VALIDATE_EMAIL)) {
+            $erreurs[] = "L'adresse email n'est pas valide.";
+        } elseif (mb_strlen($saisie['email']) > 150) {
+            $erreurs[] = "L'adresse email ne doit pas dépasser 150 caractères.";
+        } elseif ($users->emailExiste($saisie['email'], $userId)) {
+            $erreurs[] = 'Un compte existe déjà avec cette adresse email.';
+        }
+
+        return $erreurs;
+    }
+
+    /** @return string[] */
+    private function validerEtudiant(array $saisie): array
+    {
+        $erreurs = [];
+
+        $date = DateTime::createFromFormat('!Y-m-d', $saisie['date_naissance']);
+        if ($date === false || $date->format('Y-m-d') !== $saisie['date_naissance']) {
+            $erreurs[] = "La date de naissance n'est pas valide.";
+        } elseif ($date >= new DateTime('today')) {
+            $erreurs[] = 'La date de naissance doit être dans le passé.';
+        }
+
+        foreach (['ville' => 'La ville', 'formation' => 'La formation'] as $champ => $libelle) {
+            if ($saisie[$champ] === '') {
+                $erreurs[] = "$libelle est obligatoire.";
+            } elseif (mb_strlen($saisie[$champ]) > 100) {
+                $erreurs[] = "$libelle ne doit pas dépasser 100 caractères.";
+            }
+        }
+
+        if (!array_key_exists((int) $saisie['niveau'], UserController::NIVEAUX) || !ctype_digit((string) $saisie['niveau'])) {
+            $erreurs[] = 'Choisissez votre niveau.';
+        }
+
+        foreach (['marketing' => 'marketing', 'design' => 'design', 'developpement' => 'développement'] as $champ => $libelle) {
+            if (!ctype_digit((string) $saisie[$champ]) || !array_key_exists((int) $saisie[$champ], UserController::CAPACITES)) {
+                $erreurs[] = "Indiquez votre niveau en $libelle.";
+            }
+        }
+
+        if (!in_array($saisie['recherche'], UserController::RECHERCHES, true)) {
+            $erreurs[] = 'Indiquez ce que vous recherchez.';
+        }
+
+        return $erreurs;
+    }
+
+    /** @return string[] */
+    private function validerAdresse(array $saisie): array
+    {
+        if ($saisie['adresse'] === '') {
+            return ["L'adresse est obligatoire."];
+        }
+
+        return mb_strlen($saisie['adresse']) > 255 ? ["L'adresse ne doit pas dépasser 255 caractères."] : [];
+    }
+
+    /** @return string[] */
+    private function validerDescription(array $saisie): array
+    {
+        return $saisie['description'] === '' ? ['La description est obligatoire.'] : [];
+    }
+}

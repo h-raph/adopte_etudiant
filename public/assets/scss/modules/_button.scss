@@ -37,6 +37,12 @@
         background-color: $couleur-bleu;
     }
 
+    &--annuler {
+        color: $couleur-bleu;
+        background: none;
+        border: 1px solid $couleur-bleu;
+    }
+
     &--explore {
         background-color: $couleur-blanc;
         color: $couleur-bleu;

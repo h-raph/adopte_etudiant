@@ -39,8 +39,10 @@ $vue = 'swipe';
 
                 <div class="profil__infos">
                     <h2 class="profil__nom">
-                        <span class="profil__avatar" aria-hidden="true"></span>
-                        <?= e($student->getPseudo()) ?>
+                        <a class="profil__lien" href="?url=profil&id=<?= $student->getId() ?>" draggable="false">
+                            <span class="profil__avatar" aria-hidden="true"></span>
+                            <?= e($student->getPseudo()) ?>
+                        </a>
                     </h2>
                     <p class="profil__formation"><?= e($student->getFormation()) ?> - <?= e($student->getNiveauLabel()) ?></p>
 

@@ -124,6 +124,55 @@ class StudentRepository
         return $query->fetchAll(PDO::FETCH_COLUMN);
     }
 
+    /** @return array<int, string> toutes les compétences proposées : id => libellé */
+    public function findSkills(): array
+    {
+        $query = $this->pdo->query("SELECT id, competence FROM skills ORDER BY competence");
+
+        return $query->fetchAll(PDO::FETCH_KEY_PAIR);
+    }
+
+    /** Remplace les compétences de l'étudiant. @param int[] $skillIds */
+    public function updateCompetences(int $studentId, array $skillIds): void
+    {
+        $query = $this->pdo->prepare("DELETE FROM attributions_skills WHERE student_id = :student_id");
+        $query->execute(['student_id' => $studentId]);
+
+        $query = $this->pdo->prepare(
+            "INSERT INTO attributions_skills (student_id, skill_id) VALUES (:student_id, :skill_id)"
+        );
+        foreach ($skillIds as $skillId) {
+            $query->execute(['student_id' => $studentId, 'skill_id' => $skillId]);
+        }
+    }
+
+    public function update(Student $student): void
+    {
+        $query = $this->pdo->prepare(
+            "UPDATE students
+             SET date_naissance = :date_naissance, ville = :ville, formation = :formation, niveau = :niveau,
+                 marketing = :marketing, design = :design, developpement = :developpement,
+                 recherche = :recherche, description = :description, disponible = :disponible,
+                 portfolio = :portfolio, cv = :cv
+             WHERE id = :id"
+        );
+        $query->execute([
+            'date_naissance' => $student->getDateNaissance(),
+            'ville' => $student->getVille(),
+            'formation' => $student->getFormation(),
+            'niveau' => $student->getNiveau(),
+            'marketing' => $student->getMarketing(),
+            'design' => $student->getDesign(),
+            'developpement' => $student->getDeveloppement(),
+            'recherche' => $student->getRecherche(),
+            'description' => $student->getDescription(),
+            'disponible' => $student->isDisponible() ? 1 : 0,
+            'portfolio' => $student->getPortfolio(),
+            'cv' => $student->getCv(),
+            'id' => $student->getId(),
+        ]);
+    }
+
     public function insert(Student $student): int
     {
         $sql = "INSERT INTO students (user_id, date_naissance, ville, formation, niveau, marketing, design,
