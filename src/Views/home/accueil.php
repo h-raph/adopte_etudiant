@@ -1,5 +1,6 @@
 <?php
 
+use function App\Helpers\e;
 use function App\Helpers\utilisateurConnecte;
 
 $user = utilisateurConnecte();
@@ -11,8 +12,8 @@ $user = utilisateurConnecte();
     <p>Des étudiants opérationnels en Créa, Dev et Marketing, prêts à rejoindre votre équipe.</p>
 
     <div class="actions">
-        <button class="button button--find">Trouver mon profil idéal</button>
-        <button class="button button--explore">Explorer les profils </button>
+        <a class="button button--find" href="?url=etudiants&vue=grille">Trouver mon profil idéal</a>
+        <a class="button button--explore" href="?url=etudiants">Explorer les profils</a>
     </div>
 </section>
 
@@ -51,19 +52,19 @@ $user = utilisateurConnecte();
     <h2 class="benefits__title">Pourquoi La Manu ?</h2>
 
         <div class="benefit">
-            <img class="benefit__icon" src="../assets/img/icons/icone-energie.svg" alt="" width="71" height="71">
+            <img class="benefit__icon" src="assets/img/icons/icone-energie.svg" alt="" width="71" height="71">
             <h3 class="benefit__title">Agilité immédiate</h3>
             <p class="benefit__text">Débloquez vos chantiers web, design ou réseaux sociaux grâce à des profils formés aux derniers outils.</p>
         </div>
 
         <div class="benefit">
-            <img class="benefit__icon" src="../assets/img/icons/icone-argent.svg" alt="" width="71" height="71">
+            <img class="benefit__icon" src="assets/img/icons/icone-argent.svg" alt="" width="71" height="71">
             <h3 class="benefit__title">Budget maîtrisé</h3>
             <p class="benefit__text">Gratification légale accessible en stage, aides OPCO en alternance et zéro frais de cabinet.</p>
         </div>
 
         <div class="benefit">
-            <img class="benefit__icon" src="../assets/img/icons/icone-profil.svg" alt="" width="71" height="71">
+            <img class="benefit__icon" src="assets/img/icons/icone-profil.svg" alt="" width="71" height="71">
             <h3 class="benefit__title">Futurs collaborateurs</h3>
             <p class="benefit__text">Formez vos talents de demain à votre culture d'entreprise et valorisez vos managers.</p>
         </div>

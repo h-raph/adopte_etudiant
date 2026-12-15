@@ -1,3 +1,4 @@
+<?php use function App\Helpers\e; ?>
 <h2 class="title">Connexion</h2>
 
 <?php if (isset($erreur)): ?>
@@ -25,4 +26,4 @@
 
 <p>Pas encore de compte ? <a href="?url=inscription">Créer un compte</a></p>
 
-<script src="../assets/js/mot-de-passe.js"></script>
+<script src="assets/js/mot-de-passe.js"></script>

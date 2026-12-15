@@ -1,4 +1,5 @@
 <?php
+use function App\Helpers\e;
 /**
  * @var array $saisie   valeurs déjà saisies (vide au premier affichage)
  * @var array $erreurs
@@ -153,5 +154,5 @@ $val = fn (string $champ): string => e((string) ($saisie[$champ] ?? ''));
 
 <p>Déjà un compte ? <a href="?url=connexion">Se connecter</a></p>
 
-<script src="../assets/js/mot-de-passe.js"></script>
-<script src="../assets/js/inscription.js"></script>
+<script src="assets/js/mot-de-passe.js"></script>
+<script src="assets/js/inscription.js"></script>

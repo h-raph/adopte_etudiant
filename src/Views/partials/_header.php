@@ -1,4 +1,5 @@
-<?php use function App\Helpers\utilisateurConnecte; ?>
+<?php use function App\Helpers\e;
+use function App\Helpers\utilisateurConnecte; ?>
 <?php $connecte = utilisateurConnecte(); ?>
 <header class="header">
     <div class="header-inner">
