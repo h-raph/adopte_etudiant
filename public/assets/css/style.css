@@ -680,7 +680,8 @@ ul.message {
   visibility: visible;
 }
 .profil--swipe {
-  height: 28rem;
+  height: 100%;
+  container-type: size;
 }
 .profil--swipe .profil__visuel {
   flex: 1;
@@ -696,7 +697,7 @@ ul.message {
 .profil--swipe .profil__photo {
   position: absolute;
   inset: 0 0 auto;
-  height: 23rem;
+  height: calc(100cqh - 5rem);
 }
 .profil--swipe .profil__details {
   display: grid;
@@ -802,8 +803,10 @@ ul.message {
 
 .pile {
   position: relative;
-  width: min(75%, 19rem);
-  height: 30rem;
+  flex: 1;
+  width: min(88%, 24rem);
+  min-height: 0;
+  max-height: 40rem;
   margin-inline: auto;
 }
 .pile__vide {
@@ -859,8 +862,38 @@ ul.message {
   background: rgb(65.6862745098%, 86.2745098039%, 82.9411764706%);
 }
 
+body:has(.profils--swipe) {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+body:has(.profils--swipe) .main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.profils--swipe {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin-block: 1rem;
+}
+.profils--swipe .outils {
+  margin-bottom: 1rem;
+}
+
 .swipe {
   position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+.swipe .choix {
+  display: none;
 }
 
 .profil__actions {
@@ -930,14 +963,16 @@ ul.message {
 }
 
 @media (min-width: 1024px) {
+  .profils--swipe .swipe {
+    container-type: size;
+  }
   .profils--swipe {
-    --hauteur-swipe: clamp(34rem, calc(100dvh - 19rem), 56rem);
-    --largeur-swipe: calc(var(--hauteur-swipe) * .5625);
     width: min(100% - 4rem, 1400px);
   }
   .profils--swipe .pile {
     width: 100%;
-    height: var(--hauteur-swipe);
+    height: 100%;
+    max-height: none;
   }
   .profils--swipe .pile__vide {
     inset: 40% 0 auto;
@@ -948,9 +983,9 @@ ul.message {
   }
   .profils--swipe .profil--swipe {
     display: grid;
-    grid-template-columns: 1fr var(--largeur-swipe) 1fr;
+    grid-template-columns: 1fr 56.25cqh 1fr;
     column-gap: 2.5rem;
-    height: var(--hauteur-swipe);
+    height: 100%;
     overflow: visible;
     background: none;
     border-radius: 0;
@@ -1027,10 +1062,13 @@ ul.message {
   .profils--swipe .profil--swipe .action__libelle {
     font-size: 0.85rem;
   }
+  .profils--swipe .choix:not([hidden]) {
+    display: flex;
+  }
   .profils--swipe .choix {
     position: absolute;
     bottom: 0;
-    left: calc(50% + var(--largeur-swipe) / 2 + 2.5rem);
+    left: calc(50% + 28.125cqh + 2.5rem);
     flex-direction: column;
     gap: 1.25rem;
     margin: 0;
