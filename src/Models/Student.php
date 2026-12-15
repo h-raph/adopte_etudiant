@@ -18,6 +18,7 @@ class Student
     private string $email = '';
     private string $dateNaissance = '';
     private string $ville = '';
+    private ?string $telephone = null;
     private string $formation = '';
     private int $niveau = 0;
     private int $marketing = 0;
@@ -124,6 +125,16 @@ class Student
     public function setDateNaissance(string $dateNaissance): void
     {
         $this->dateNaissance = $dateNaissance;
+    }
+
+    public function getTelephone(): ?string
+    {
+        return $this->telephone;
+    }
+
+    public function setTelephone(?string $telephone): void
+    {
+        $this->telephone = $telephone;
     }
 
     public function getVille(): string

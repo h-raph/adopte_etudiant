@@ -94,6 +94,12 @@ class StudentRepository
         return $students;
     }
 
+    public function updateTelephone(int $id, ?string $telephone): void
+    {
+        $query = $this->pdo->prepare("UPDATE students SET telephone = :telephone WHERE id = :id");
+        $query->execute(['telephone' => $telephone, 'id' => $id]);
+    }
+
     public function findFormations(): array
     {
         $query = $this->pdo->prepare("SELECT DISTINCT formation FROM students ORDER BY formation");
