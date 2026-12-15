@@ -1,13 +1,195 @@
-// ==========================================================================
-// LAYOUT — pied de page
-// ==========================================================================
 @use '../abstracts' as *;
 
-.l-footer {
-    padding-block: .5rem;
-    text-align: center;
-    font-size: .9rem;
-    color: var(--couleur-texte-doux);
-    background: var(--couleur-carte);
-    border-top: 1px solid var(--couleur-bordure);
+.footer {
+    flex-shrink: 0;
+    height: calc(4.25rem + env(safe-area-inset-bottom));
+
+    @include a-partir-de('desktop') {
+        height: auto;
+        color: $couleur-blanc;
+        background: $couleur-bleu;
+    }
+
+    &__mini {
+        display: none;
+
+        @include a-partir-de('desktop') {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            width: min(100% - 2rem, #{$largeur-max});
+            margin-inline: auto;
+            padding: .75rem 0;
+        }
+
+        p {
+            margin: 0;
+            font-size: .75rem;
+            opacity: .75;
+        }
+
+        a:not(.footer__logo) {
+            font-family: $police-principale;
+            color: inherit;
+        }
+
+        .footer__logo {
+            font-size: 1.1rem;
+        }
+    }
+
+    &__reseaux#{&}__reseaux--mini a {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    &__classique {
+        display: none;
+
+        @include a-partir-de('desktop') {
+            display: block;
+            width: min(100% - 2rem, #{$largeur-max});
+            margin-inline: auto;
+            padding: 3rem 0 1.5rem;
+        }
+    }
+
+    &__colonnes {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+        gap: 2.5rem;
+    }
+
+    &__logo {
+        font-size: 1.5rem;
+        letter-spacing: .05em;
+        color: $couleur-blanc;
+        text-decoration: none;
+    }
+
+    &__marque p {
+        max-width: 18rem;
+        margin: .75rem 0 0;
+        font-size: .85rem;
+        line-height: 1.6;
+        opacity: .8;
+    }
+
+    &__titre {
+        margin: 0 0 1rem;
+        font-size: .8rem;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: $couleur-turquoise;
+    }
+
+    &__colonne ul {
+        display: flex;
+        flex-direction: column;
+        gap: .6rem;
+        margin: 0;
+        padding: 0;
+        font-size: .85rem;
+        list-style: none;
+    }
+
+    &__colonne a {
+        font-family: $police-principale;
+        color: rgba($couleur-blanc, .85);
+        text-decoration: none;
+
+        &:hover {
+            color: $couleur-blanc;
+            text-decoration: underline;
+        }
+    }
+
+    &__reseaux {
+        display: flex;
+        gap: .6rem;
+
+        a {
+            color: $couleur-blanc;
+            display: grid;
+            place-items: center;
+            width: 2.5rem;
+            height: 2.5rem;
+            border: 1px solid rgba($couleur-blanc, .35);
+            border-radius: 50%;
+            transition: background .15s ease, border-color .15s ease;
+
+            &:hover {
+                background: $couleur-rose;
+                border-color: $couleur-rose;
+            }
+        }
+    }
+
+    &__bas {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 2.5rem;
+        padding-top: 1.25rem;
+        font-size: .75rem;
+        border-top: 1px solid rgba($couleur-blanc, .15);
+        opacity: .7;
+
+        p {
+            margin: 0;
+        }
+    }
+}
+
+.onglets {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 15;
+    display: flex;
+    justify-content: space-around;
+    padding: .35rem .5rem calc(.35rem + env(safe-area-inset-bottom));
+    background: #fff;
+    border-top: 1px solid #e2e2e2;
+    box-shadow: 0 -4px 16px rgba($couleur-noir, .08);
+
+    @include a-partir-de('tablette') {
+        justify-content: center;
+        gap: 3rem;
+    }
+
+    @include a-partir-de('desktop') {
+        display: none;
+    }
+
+    &__lien {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: .15rem;
+        min-width: 4.5rem;
+        padding: .35rem .5rem;
+        font-family: $police-principale;
+        font-size: .7rem;
+        font-weight: 600;
+        color: color-mix(in srgb, $couleur-noir 55%, transparent);
+        text-decoration: none;
+        border-radius: 12px;
+        transition: color .15s ease, background .15s ease;
+
+        &:hover {
+            color: $couleur-bleu;
+        }
+
+        &.is-actif {
+            color: $couleur-bleu;
+            background: rgba($couleur-bleu, .08);
+        }
+
+        &:focus-visible {
+            @include focus-visible;
+        }
+    }
 }

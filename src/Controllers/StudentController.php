@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Models\DislikeRepository;
 use App\Models\Entreprise;
 use App\Models\EntrepriseRepository;
 use App\Models\FavoriteRepository;
 use App\Models\StudentRepository;
 use App\Models\User;
 
-use function App\Helpers\exigerRole;
 use function App\Helpers\flash;
 use function App\Helpers\redirect;
 use function App\Helpers\render;
@@ -23,36 +23,53 @@ class StudentController
     private StudentRepository $students;
     private EntrepriseRepository $entreprises;
     private FavoriteRepository $favoris;
+    private DislikeRepository $dislikes;
 
     public function __construct()
     {
         $this->students = new StudentRepository();
         $this->entreprises = new EntrepriseRepository();
         $this->favoris = new FavoriteRepository();
+        $this->dislikes = new DislikeRepository();
     }
 
     public function index(): void
     {
         $vue = ($_GET['vue'] ?? '') === 'grille' ? 'grille' : 'swipe';
 
-        $entrepriseId = 0;
-        $exclus = [];
+        $entreprise = $this->entrepriseConnectee();
+        $user = utilisateurConnecte();
+        $dislikes = $user === null ? [] : $this->dislikes->findStudentIds($user['id']);
+        $tous = $vue === 'grille' && $user !== null && ($_GET['tous'] ?? '') === '1';
+
+        $exclus = $tous ? [] : $dislikes;
 
         if ($vue === 'swipe') {
-            $entrepriseId = $this->entrepriseConnectee()->getId();
-            $exclus = $_SESSION['profils_passes'] ?? [];
+            $exclus = [...$exclus, ...($_SESSION['profils_passes'] ?? [])];
+
+            $moi = utilisateurConnecte() === null ? null : $this->students->findByUserId(utilisateurConnecte()['id']);
+            if ($moi !== null) {
+                $exclus[] = $moi->getId();
+            }
         }
 
         $formations = $this->students->findFormations();
         $filtres = $this->recupFiltres($_GET, $formations);
 
         $students = $this->students->findAProposer(
-            $entrepriseId,
+            $vue === 'swipe' && $entreprise !== null ? $entreprise->getId() : 0,
             $filtres['niveau'],
             $filtres['formation'],
             $filtres['recherche'],
             $exclus
         );
+
+        $favoris = $entreprise === null ? [] : $this->favoris->findStudentIdsEntreprise($entreprise->getId());
+        $seulementFavoris = $vue === 'grille' && $entreprise !== null && ($_GET['favoris'] ?? '') === '1';
+
+        if ($seulementFavoris) {
+            $students = array_values(array_filter($students, fn ($student) => in_array($student->getId(), $favoris, true)));
+        }
 
         $premier = (int) ($_GET['id'] ?? 0);
         if ($premier > 0) {
@@ -67,6 +84,13 @@ class StudentController
             'annees' => self::ANNEES,
             'formations' => $formations,
             'recherches' => UserController::RECHERCHES,
+            'peutFavori' => $entreprise !== null,
+            'favoris' => $favoris,
+            'seulementFavoris' => $seulementFavoris,
+            'dislikes' => $dislikes,
+            'tous' => $tous,
+            'connecte' => $user !== null,
+            'role' => utilisateurConnecte()['role'] ?? null,
         ]);
     }
 
@@ -78,8 +102,13 @@ class StudentController
             $studentId = (int) ($_POST['student_id'] ?? 0);
 
             if ($studentId > 0 && $this->students->findById($studentId) !== null) {
-                if (($_POST['choix'] ?? '') === 'favori') {
+                $choix = $_POST['choix'] ?? '';
+                $user = utilisateurConnecte();
+
+                if ($choix === 'favori' && $entreprise !== null) {
                     $this->favoris->insertEntreprise($studentId, $entreprise->getId());
+                } elseif ($choix === 'non' && $user !== null) {
+                    $this->dislikes->insert($user['id'], $studentId);
                 } else {
                     $_SESSION['profils_passes'][] = $studentId;
                 }
@@ -97,7 +126,14 @@ class StudentController
         $entreprise = $this->entrepriseConnectee();
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $this->favoris->deleteEntreprise($entreprise->getId());
+            if ($entreprise !== null) {
+                $this->favoris->deleteEntreprise($entreprise->getId());
+            }
+
+            if (utilisateurConnecte() !== null) {
+                $this->dislikes->deleteUser(utilisateurConnecte()['id']);
+            }
+
             unset($_SESSION['profils_passes']);
             flash('Tous les profils sont de nouveau disponibles.');
         }
@@ -112,17 +148,30 @@ class StudentController
         redirect('?url=etudiants&' . http_build_query($filtres));
     }
 
-    private function entrepriseConnectee(): Entreprise
+    public function retirerDislike(): void
     {
-        exigerRole(User::ROLE_ENTREPRISE);
+        $user = utilisateurConnecte();
 
-        $entreprise = $this->entreprises->findByUserId(utilisateurConnecte()['id']);
-
-        if ($entreprise === null) {
-            redirect('?url=accueil');
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && $user !== null) {
+            $this->dislikes->delete($user['id'], (int) ($_POST['student_id'] ?? 0));
         }
 
-        return $entreprise;
+        parse_str($_POST['retour'] ?? '', $retour);
+        $filtres = $this->recupFiltres($retour, $this->students->findFormations());
+        $options = array_filter(['favoris' => $retour['favoris'] ?? null, 'tous' => $retour['tous'] ?? null]);
+
+        redirect('?url=etudiants&vue=grille&' . http_build_query($options + $filtres));
+    }
+
+    private function entrepriseConnectee(): ?Entreprise
+    {
+        $user = utilisateurConnecte();
+
+        if ($user === null || $user['role'] !== User::ROLE_ENTREPRISE) {
+            return null;
+        }
+
+        return $this->entreprises->findByUserId($user['id']);
     }
 
     private function recupFiltres(array $source, array $formations): array

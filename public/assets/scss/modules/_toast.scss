@@ -1,0 +1,67 @@
+@use '../abstracts' as *;
+
+.toast {
+    position: fixed;
+    top: 4.25rem;
+    left: 50%;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    width: max-content;
+    max-width: calc(100% - 2rem);
+    padding: .7rem .7rem .7rem 1.1rem;
+    color: $couleur-blanc;
+    background: $couleur-noir;
+    border-left: 4px solid $couleur-turquoise;
+    border-radius: $rayon-12px;
+    box-shadow: 0 8px 24px rgba($couleur-noir, .25);
+    transform: translateX(-50%);
+    animation: toast-arrive .35s ease;
+
+    &.is-partie {
+        animation: toast-part .3s ease forwards;
+    }
+
+    &__texte {
+        margin: 0;
+        font-size: .9rem;
+    }
+
+    &__fermer {
+        display: grid;
+        flex-shrink: 0;
+        place-items: center;
+        width: 1.75rem;
+        height: 1.75rem;
+        padding: 0;
+        color: inherit;
+        background: none;
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        opacity: .7;
+
+        &:hover {
+            opacity: 1;
+        }
+
+        &:focus-visible {
+            @include focus-visible;
+        }
+    }
+}
+
+@keyframes toast-arrive {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -1rem);
+    }
+}
+
+@keyframes toast-part {
+    to {
+        opacity: 0;
+        transform: translate(-50%, -1rem);
+    }
+}

@@ -3,6 +3,8 @@ SET NAMES utf8mb4;
 CREATE DATABASE IF NOT EXISTS adopte_un_etudiant;
 USE adopte_un_etudiant;
 
+DROP TABLE IF EXISTS messages;
+DROP TABLE IF EXISTS dislike;
 DROP TABLE IF EXISTS attributions_skills;
 DROP TABLE IF EXISTS skills;
 DROP TABLE IF EXISTS favorite;
@@ -27,6 +29,7 @@ CREATE TABLE students (
     user_id INT NOT NULL UNIQUE,
     date_naissance DATE NOT NULL,
     ville VARCHAR(100) NOT NULL,
+    telephone VARCHAR(20) DEFAULT NULL,
     formation VARCHAR(100) NOT NULL,
     /* niveau = année de l'étudiant : 1 = B1, 2 = B2, 3 = B3, 4 = M1, 5 = M2 */
     niveau INT NOT NULL,
@@ -76,6 +79,27 @@ CREATE TABLE favorite (
     sens TINYINT(1) NOT NULL,
     FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
     FOREIGN KEY (entreprise_id) REFERENCES entreprise(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE dislike (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    student_id INT NOT NULL,
+    UNIQUE (user_id, student_id),
+    FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE,
+    FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE messages (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    entreprise_id INT NOT NULL,
+    student_id INT NOT NULL,
+    expediteur ENUM('entreprise', 'etudiant') NOT NULL,
+    type ENUM('texte', 'coordonnees') NOT NULL DEFAULT 'texte',
+    contenu TEXT NOT NULL,
+    date_envoi DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (entreprise_id) REFERENCES entreprise(id) ON DELETE CASCADE,
+    FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 /* Mot de passe de tous les comptes de test : coucou */
@@ -150,3 +174,10 @@ INSERT INTO favorite (student_id, entreprise_id, sens) VALUES
 (9, 2, 1),
 (10, 3, 1), (10, 1, 1),
 (11, 1, 1);
+
+INSERT INTO messages (entreprise_id, student_id, expediteur, contenu, date_envoi) VALUES
+(1, 1, 'entreprise', 'Bonjour John, votre profil nous intéresse pour une alternance en développement PHP.', '2026-12-10 09:15:00'),
+(1, 1, 'etudiant', 'Bonjour, merci pour votre message ! Je suis disponible pour en discuter.', '2026-12-10 10:02:00'),
+(1, 1, 'entreprise', 'Parfait, seriez-vous libre jeudi pour un appel ?', '2026-12-10 10:30:00'),
+(1, 3, 'entreprise', 'Bonjour Emma, nous cherchons une stagiaire en design graphique.', '2026-12-12 14:00:00'),
+(2, 1, 'entreprise', 'Bonjour, Pixel Forge aimerait échanger avec vous.', '2026-12-11 16:45:00');
