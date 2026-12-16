@@ -19,7 +19,7 @@
         position: relative;
         overflow: hidden;
         height: 6rem;
-        background: linear-gradient(135deg, $couleur-bleu, $couleur-turquoise);
+        background: $couleur-turquoise;
 
         @include a-partir-de('tablette') {
             height: 10rem;
@@ -27,7 +27,6 @@
 
         @include a-partir-de('desktop') {
             height: 14rem;
-            border-radius: 0 0 18px 18px;
         }
 
         // Image du site de l'entreprise : on garde le haut de la page, à toutes les largeurs
@@ -81,7 +80,6 @@
         height: 2.4rem;
         color: #fff;
         background: rgba(#000, .55);
-        border-radius: 50%;
         pointer-events: none; // le clic va au champ
         transition: background .2s;
 
@@ -95,12 +93,11 @@
             background: $couleur-bleu;
         }
 
-        // Photo : un bandeau en bas du rond, pour laisser voir le visage
+        // Photo : un bandeau en bas, pour laisser voir le visage
         .fiche__avatar & {
             inset: auto 0 0;
             width: 100%;
             height: 32%;
-            border-radius: 0;
         }
     }
 
@@ -156,14 +153,13 @@
         font: inherit;
         font-size: .9rem;
         font-weight: 600;
-        color: $couleur-rose;
+        color: $couleur-noir;
         background: #fff;
-        border: 1px solid $couleur-rose;
-        border-radius: 4px;
+        border: 1px solid $couleur-noir;
         cursor: pointer;
 
         &:hover {
-            background: rgba($couleur-rose, .08);
+            background: #f2f2f2;
         }
 
         &:focus-visible {
@@ -174,11 +170,11 @@
             flex: 1;
             max-width: 12rem;
             color: #fff;
-            background: $couleur-bleu;
-            border-color: $couleur-bleu;
+            background: $couleur-rose;
+            border-color: $couleur-rose;
 
             &:hover {
-                background: color.adjust($couleur-bleu, $lightness: -6%);
+                background: color.adjust($couleur-rose, $lightness: -8%);
             }
         }
 
@@ -198,7 +194,6 @@
         color: $couleur-noir;
         background: #fff;
         border: 1px solid $couleur-noir;
-        border-radius: 4px;
         cursor: pointer;
 
         &:hover {
@@ -221,10 +216,9 @@
     }
 
     &__form {
-        max-width: none;
         padding: 1.25rem 1rem;
-        background: $couleur-creme;
-        border-radius: $rayon-12px;
+        background: #fff;
+        border: 1px solid $couleur-noir;
 
         .message {
             max-width: none;
@@ -251,11 +245,11 @@
         margin: 1.5rem 0 0;
         padding: .75rem 1rem;
         font-size: .9rem;
-        background: $couleur-creme;
-        border-radius: $rayon-8px;
+        font-weight: 500;
+        background: $couleur-turquoise;
     }
 
-    // Le rond chevauche le bas de la bannière
+    // La photo chevauche le bas de la bannière
     &__avatar {
         position: relative; // au-dessus de la bannière
         flex-shrink: 0;
@@ -263,10 +257,10 @@
         height: 5rem;
         margin: -2.25rem 0 0 .5rem;
         overflow: hidden;
-        border-radius: 50%;
 
         .profil__photo--vide {
             font-size: 1.5rem;
+            color: #fff;
             background: $couleur-noir;
         }
 
@@ -289,20 +283,22 @@
 
     &__nom {
         margin: .4rem 0 0;
-        font-size: 1.35rem;
-        line-height: 1.2;
+        font-size: 1.7rem;
+        font-weight: 500;
+        line-height: 1.1;
+        letter-spacing: -.02em;
         overflow-wrap: anywhere;
 
         @include a-partir-de('desktop') {
             margin-top: .75rem;
-            font-size: 2rem;
+            font-size: 2.75rem;
         }
     }
 
     &__formation {
         margin: .15rem 0 0;
-        font-size: .85rem;
-        font-style: italic;
+        font-size: .95rem;
+        font-weight: 500;
 
         @include a-partir-de('desktop') {
             font-size: 1.05rem;
@@ -322,6 +318,9 @@
 
         a {
             color: inherit;
+            text-decoration-color: $couleur-rose;
+            text-decoration-thickness: 2px;
+            text-underline-offset: .2em;
         }
 
         @include a-partir-de('desktop') {
@@ -371,8 +370,20 @@
                 grid-column: 2;
                 align-self: start;
                 padding: 1.5rem;
-                background: #f2f2f2;
-                border-radius: 18px;
+                color: #fff;
+                background: $couleur-bleu;
+
+                .fiche__titre {
+                    border-color: #fff;
+                }
+
+                .fiche__vide {
+                    color: inherit;
+                }
+
+                :focus-visible {
+                    outline-color: #fff;
+                }
             }
         }
 
@@ -392,11 +403,15 @@
 
         h2 {
             margin: 0;
-            font-size: 1.3rem;
+            font-size: 1.4rem;
             line-height: 1.2;
+
+            @include a-partir-de('desktop') {
+                font-size: 1.6rem;
+            }
         }
 
-        border-bottom: 1px solid color.adjust($couleur-noir, $lightness: 45%);
+        border-bottom: 2px solid $couleur-noir;
 
         &--rose {
             border-color: $couleur-rose;
@@ -504,6 +519,13 @@
         padding: 0;
         overflow-wrap: anywhere;
         list-style: none;
+
+        a {
+            color: inherit;
+            text-decoration-color: $couleur-rose;
+            text-decoration-thickness: 2px;
+            text-underline-offset: .2em;
+        }
     }
 
     &__carte {
@@ -511,7 +533,6 @@
         width: 100%;
         height: 18rem;
         border: 0;
-        border-radius: $rayon-12px;
 
         @include a-partir-de('desktop') {
             height: 24rem;
@@ -544,7 +565,6 @@
                 width: .5rem;
                 height: .5rem;
                 background: $couleur-rose;
-                border-radius: 50%;
             }
         }
     }

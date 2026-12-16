@@ -1,9 +1,6 @@
 @use 'sass:color';
 @use '../abstracts' as *;
 
-$gris-carte: #f2f2f2;
-$ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
-
 .profils {
     width: min(100% - 2rem, #{$largeur-max});
     margin: 1.5rem auto 2rem;
@@ -58,7 +55,6 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
         color: $couleur-rose;
         text-decoration: none;
         border: 2px solid $couleur-rose;
-        border-radius: 999px;
         transition: color .15s ease, background .15s ease;
 
         &.is-actif {
@@ -93,7 +89,6 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
         font-weight: 600;
         color: #fff;
         background: $couleur-rose;
-        border-radius: 999px;
     }
 }
 
@@ -105,14 +100,11 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
     color: var(--carte-texte);
     text-decoration: none;
     background: var(--carte-fond);
-    border-radius: var(--carte-rayon);
-    box-shadow: $ombre-carte;
 
     &__visuel {
         position: relative;
         overflow: hidden;
         margin: var(--image-marge) var(--image-marge) 0;
-        border-radius: var(--image-rayon);
         text-decoration: none;
     }
 
@@ -126,9 +118,30 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
             display: grid;
             place-items: center;
             font-size: 3rem;
-            font-weight: 700;
-            color: $couleur-blanc;
-            background: linear-gradient(135deg, $couleur-bleu, $couleur-turquoise);
+            font-weight: 500;
+            color: $couleur-noir;
+            background: $couleur-turquoise;
+        }
+
+        // Sans photo : une couleur de l'accueil par étudiant (voir couleurProfil)
+        &--rose {
+            background: $couleur-rose;
+        }
+
+        &--bleu {
+            color: #fff;
+            background: $couleur-bleu;
+        }
+
+        &--noir {
+            color: #fff;
+            background: $couleur-noir;
+
+            // Thème sombre : la carte est déjà noire
+            [data-theme='sombre'] .profil & {
+                color: $couleur-noir;
+                background: #fff;
+            }
         }
     }
 
@@ -173,13 +186,15 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
         height: 1.75rem;
         object-fit: cover; // quand c'est la photo
         background: var(--carte-avatar);
-        border-radius: 50%;
+
+        &:empty {
+            display: none; // pas de photo : rien à montrer
+        }
     }
 
     &__formation {
         margin: 0;
         font-size: .85rem;
-        font-style: italic;
     }
 
     &__details {
@@ -204,7 +219,6 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
         text-decoration: none;
         background: var(--bouton-fond);
         border: none;
-        border-radius: var(--bouton-rayon);
         cursor: pointer;
 
         &:focus-visible {
@@ -222,8 +236,6 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
         height: 1.5rem;
         color: #fff;
         background: $couleur-rose;
-        border-radius: 50%;
-        box-shadow: 0 2px 6px rgba($couleur-noir, .2);
     }
 
     &__favori {
@@ -290,11 +302,11 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
         }
 
         &.is-oui {
-            box-shadow: 0 0 0 4px $couleur-turquoise, $ombre-carte;
+            box-shadow: 0 0 0 4px $couleur-turquoise;
         }
 
         &.is-non {
-            box-shadow: 0 0 0 4px $couleur-rose, $ombre-carte;
+            box-shadow: 0 0 0 4px $couleur-rose;
         }
 
         &:active {
@@ -305,11 +317,10 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
     &--mini {
         position: relative;
         height: 100%; // même hauteur pour toutes les cartes d'une ligne
-        transition: transform .2s ease, box-shadow .2s ease;
+        transition: transform .2s ease;
 
         &:hover {
             transform: translateY(-4px);
-            box-shadow: 0 10px 22px rgba($couleur-noir, .2);
         }
 
         // Le lien du nom recouvre la carte : un clic n'importe où mène au profil
@@ -391,7 +402,6 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
         text-align: center;
         color: $couleur-blanc;
         background: $couleur-noir;
-        border-radius: $rayon-8px;
         opacity: 0;
         pointer-events: none;
         transform: translate(-50%, .25rem);
@@ -414,7 +424,6 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
     color: $couleur-rose;
     background: #fff;
     border: none;
-    border-radius: 50%;
     cursor: pointer;
 
     &.is-actif {
@@ -477,7 +486,6 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
         width: 3.25rem;
         height: 3.25rem;
         border: none;
-        border-radius: 50%;
         cursor: pointer;
         transition: transform .15s ease;
 
@@ -490,13 +498,13 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
         }
 
         &--non {
-            color: $couleur-rose;
-            background: color.mix($couleur-rose, #fff, 55%);
+            color: #fff;
+            background: $couleur-rose;
         }
 
         &--oui {
-            color: $couleur-turquoise;
-            background: color.mix($couleur-turquoise, #fff, 50%);
+            color: $couleur-noir;
+            background: $couleur-turquoise;
         }
     }
 }
@@ -559,9 +567,8 @@ body:has(.profils--swipe) {
         height: 3.25rem;
         padding: 0;
         color: $couleur-noir;
-        background: #efefef;
-        border: none;
-        border-radius: 50%;
+        background: #fff;
+        border: 1px solid $couleur-noir;
         cursor: pointer;
         transition: transform .15s ease, background .15s ease, color .15s ease;
 
@@ -575,6 +582,7 @@ body:has(.profils--swipe) {
 
         &[aria-disabled='true'] {
             color: color.adjust($couleur-noir, $lightness: 55%);
+            border-color: currentColor;
             cursor: not-allowed;
 
             &:hover {
@@ -585,11 +593,13 @@ body:has(.profils--swipe) {
         &--message {
             color: #fff;
             background: $couleur-rose;
+            border-color: $couleur-rose;
         }
 
         &--coeur.is-actif {
             color: #fff;
             background: $couleur-rose;
+            border-color: $couleur-rose;
 
             path {
                 fill: currentColor;
@@ -650,7 +660,6 @@ body:has(.profils--swipe) {
             height: 100%;
             overflow: visible;
             background: none;
-            border-radius: 0;
             box-shadow: none;
             cursor: grab;
 
@@ -660,11 +669,11 @@ body:has(.profils--swipe) {
             }
 
             &.is-oui .profil__visuel {
-                box-shadow: 0 0 0 4px $couleur-turquoise, $ombre-carte;
+                box-shadow: 0 0 0 4px $couleur-turquoise;
             }
 
             &.is-non .profil__visuel {
-                box-shadow: 0 0 0 4px $couleur-rose, $ombre-carte;
+                box-shadow: 0 0 0 4px $couleur-rose;
             }
 
             .profil__visuel {
@@ -674,14 +683,11 @@ body:has(.profils--swipe) {
                 margin: 0;
                 padding: var(--image-marge-pc);
                 background: var(--carte-fond);
-                border-radius: var(--carte-rayon);
-                box-shadow: $ombre-carte;
             }
 
             .profil__photo {
                 position: static;
                 height: 100%;
-                border-radius: var(--image-rayon);
             }
 
             .profil__infos {
@@ -723,6 +729,11 @@ body:has(.profils--swipe) {
             .profil__recherche,
             .profil__description {
                 font-size: 1rem;
+            }
+
+            .profil__recherche {
+                font-weight: 600;
+                color: $couleur-bleu; // hors de la carte, sur le fond clair
             }
 
             .profil__details {
@@ -801,7 +812,6 @@ body:has(.profils--swipe) {
         color: #fff;
         background: $couleur-noir;
         border: none;
-        border-radius: 999px;
         cursor: pointer;
 
         &:hover {

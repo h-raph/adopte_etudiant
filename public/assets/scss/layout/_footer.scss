@@ -1,13 +1,24 @@
 @use '../abstracts' as *;
 
+// Fond clair comme le header, angles droits et couleurs des étapes 01 / 02 / 03 de l'accueil.
+// Visible à toutes les tailles : sur mobile, il se place au-dessus des onglets.
 .footer {
     flex-shrink: 0;
-    height: calc(4.25rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(4.25rem + env(safe-area-inset-bottom)); // place des onglets fixes
+    color: $couleur-noir;
+    background: $couleur-fond;
 
     @include a-partir-de('desktop') {
-        height: auto;
-        color: $couleur-blanc;
-        background: $couleur-bleu;
+        padding-bottom: 0;
+    }
+
+    // Pages plein écran (swipe, messages, Divinator) : une seule ligne, sur PC uniquement
+    &--compact {
+        background: #fff;
+
+        @include a-partir-de('desktop') {
+            border-top: 1px solid rgba($couleur-noir, .15);
+        }
     }
 
     &__mini {
@@ -25,137 +36,15 @@
 
         p {
             margin: 0;
-            font-size: .75rem;
-            opacity: .75;
+            font-size: .8rem;
         }
 
-        a:not(.footer__logo) {
-            font-family: $police-principale;
+        p a {
             color: inherit;
         }
-
-        .footer__logo {
-            font-size: 1.1rem;
-        }
-    }
-
-    &__reseaux#{&}__reseaux--mini a {
-        width: 2rem;
-        height: 2rem;
     }
 
     &__classique {
-        display: none;
-
-        @include a-partir-de('desktop') {
-            display: block;
-            width: min(100% - 2rem, #{$largeur-max});
-            margin-inline: auto;
-            padding: 3rem 0 1.5rem;
-        }
-    }
-
-    &__colonnes {
-        display: grid;
-        grid-template-columns: 2fr 1fr 1fr 1fr;
-        gap: 2.5rem;
-    }
-
-    &__logo {
-        font-size: 1.5rem;
-        letter-spacing: .05em;
-        color: $couleur-blanc;
-        text-decoration: none;
-    }
-
-    &__marque p {
-        max-width: 18rem;
-        margin: .75rem 0 0;
-        font-size: .85rem;
-        line-height: 1.6;
-        opacity: .8;
-    }
-
-    &__titre {
-        margin: 0 0 1rem;
-        font-size: .8rem;
-        font-weight: 700;
-        letter-spacing: .08em;
-        text-transform: uppercase;
-        color: $couleur-turquoise;
-    }
-
-    &__colonne ul {
-        display: flex;
-        flex-direction: column;
-        gap: .6rem;
-        margin: 0;
-        padding: 0;
-        font-size: .85rem;
-        list-style: none;
-    }
-
-    &__colonne a {
-        font-family: $police-principale;
-        color: rgba($couleur-blanc, .85);
-        text-decoration: none;
-
-        &:hover {
-            color: $couleur-blanc;
-            text-decoration: underline;
-        }
-    }
-
-    &__reseaux {
-        display: flex;
-        gap: .6rem;
-
-        a {
-            color: $couleur-blanc;
-            display: grid;
-            place-items: center;
-            width: 2.5rem;
-            height: 2.5rem;
-            border: 1px solid rgba($couleur-blanc, .35);
-            border-radius: 50%;
-            transition: background .15s ease, border-color .15s ease;
-
-            &:hover {
-                background: $couleur-rose;
-                border-color: $couleur-rose;
-            }
-        }
-    }
-
-    &__bas {
-        display: flex;
-        justify-content: space-between;
-        margin-top: 2.5rem;
-        padding-top: 1.25rem;
-        font-size: .75rem;
-        border-top: 1px solid rgba($couleur-blanc, .15);
-        opacity: .7;
-
-        p {
-            margin: 0;
-        }
-    }
-}
-
-// ---------- Page d'accueil ----------
-// Fond clair comme le header, angles droits et couleurs des étapes 01 / 02 / 03.
-// Visible à toutes les tailles : sur mobile, il se place au-dessus des onglets.
-.footer--accueil {
-    height: auto;
-    padding-bottom: calc(4.25rem + env(safe-area-inset-bottom)); // place des onglets fixes
-    color: $couleur-noir;
-    background: #fafafa;
-
-    @include a-partir-de('desktop') {
-        padding-bottom: 0;
-    }
-
-    .footer__classique {
         display: block;
         width: min(100% - 2rem, #{$largeur-max});
         margin-inline: auto;
@@ -166,7 +55,8 @@
         }
     }
 
-    .footer__colonnes {
+    &__colonnes {
+        display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 2.25rem 1rem;
 
@@ -180,7 +70,7 @@
         }
     }
 
-    .footer__marque {
+    &__marque {
         grid-column: 1 / -1;
 
         @include a-partir-de('desktop') {
@@ -193,11 +83,10 @@
 
         p {
             max-width: 26rem;
-            margin-top: 1.25rem;
+            margin: 1.25rem 0 0;
             font-size: 1rem;
             font-weight: 500;
             line-height: 1.5;
-            opacity: 1;
 
             @include a-partir-de('desktop') {
                 max-width: 19rem;
@@ -206,7 +95,7 @@
     }
 
     // Réseaux : toute la ligne sur mobile, sinon les carrés s'écrasent sur les petits écrans
-    .footer__colonne:last-child {
+    &__colonne:last-child {
         grid-column: 1 / -1;
 
         @include a-partir-de('tablette') {
@@ -214,52 +103,55 @@
         }
     }
 
-    .footer__titre {
-        margin-bottom: .75rem;
+    &__titre {
+        margin: 0 0 .75rem;
         font-size: 1.05rem;
-        letter-spacing: normal;
-        text-transform: none;
-        color: inherit;
+        font-weight: 700;
     }
 
-    .footer__colonne ul {
-        gap: 0;
+    &__colonne ul {
+        margin: 0;
+        padding: 0;
         font-size: .95rem;
         font-weight: 500;
+        list-style: none;
     }
 
-    .footer__colonne li {
+    &__colonne li {
         padding: .35rem 0;
     }
 
-    .footer__colonne li a {
+    &__colonne li a {
         display: inline-block;
         margin-block: -.35rem;
         padding-block: .35rem; // zone plus facile à toucher au doigt
         color: inherit;
+        text-decoration: none;
 
         &:hover {
-            color: inherit;
+            text-decoration: underline;
             text-decoration-color: $couleur-rose;
             text-decoration-thickness: 2px;
             text-underline-offset: .3em;
         }
     }
 
-    .footer__colonne a:focus-visible {
+    &__colonne a:focus-visible {
         @include focus-visible;
     }
 
-    .footer__reseaux {
+    &__reseaux {
+        display: flex;
         gap: .5rem;
 
         a {
+            display: grid;
+            place-items: center;
             width: $hauteur-tactile;
             height: $hauteur-tactile;
             color: $couleur-noir;
             background: $couleur-rose;
-            border: 0;
-            border-radius: 0;
+            transition: background .15s ease, color .15s ease;
 
             &:nth-child(2) {
                 background: $couleur-turquoise;
@@ -277,12 +169,24 @@
         }
     }
 
-    .footer__bas {
+    &__reseaux--mini a {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    &__bas {
+        display: flex;
         flex-wrap: wrap;
+        justify-content: space-between;
         gap: .25rem 1.5rem;
+        margin-top: 2.5rem;
+        padding-top: 1.25rem;
         font-size: .85rem;
-        border-top-color: rgba($couleur-noir, .15);
-        opacity: 1;
+        border-top: 1px solid rgba($couleur-noir, .15);
+
+        p {
+            margin: 0;
+        }
 
         @include a-partir-de('desktop') {
             margin-top: 4rem;
@@ -324,16 +228,15 @@
         font-weight: 600;
         color: color-mix(in srgb, $couleur-noir 55%, transparent);
         text-decoration: none;
-        border-radius: 12px;
         transition: color .15s ease, background .15s ease;
 
         &:hover {
-            color: $couleur-bleu;
+            color: $couleur-noir;
         }
 
         &.is-actif {
-            color: $couleur-bleu;
-            background: rgba($couleur-bleu, .08);
+            color: $couleur-noir;
+            box-shadow: inset 0 -3px $couleur-rose; // comme l'onglet actif du header
         }
 
         &:focus-visible {

@@ -8,6 +8,12 @@ function e(mixed $texte): string
     return htmlspecialchars((string) $texte, ENT_QUOTES, 'UTF-8');
 }
 
+/** Couleur de fond des initiales d'un étudiant sans photo : toujours la même pour un étudiant. */
+function couleurProfil(int $id): string
+{
+    return ['turquoise', 'bleu', 'rose', 'noir'][$id % 4];
+}
+
 function hydrate(string $class, array $row): object
 {
     $objet = new $class();

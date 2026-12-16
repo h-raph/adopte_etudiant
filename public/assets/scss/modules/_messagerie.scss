@@ -2,7 +2,7 @@
 @use '../abstracts' as *;
 
 $gris-fond: #f2f2f2;
-$gris-ligne: #e2e2e2;
+$gris-ligne: #dcdcdc;
 
 body:has(.messagerie) {
     height: 100vh;
@@ -24,8 +24,6 @@ body:has(.messagerie) {
     overflow: hidden;
     background: #fff;
     border: 1px solid $gris-ligne;
-    border-radius: 18px;
-    box-shadow: 0 4px 12px rgba($couleur-noir, .08);
 
     @include a-partir-de('tablette') {
         grid-template-columns: 17rem 1fr;
@@ -36,7 +34,7 @@ body:has(.messagerie) {
         flex-direction: column;
         min-height: 0;
         overflow-y: auto;
-        background: $gris-fond;
+        background: #fff;
 
         @include a-partir-de('tablette') {
             border-right: 1px solid $gris-ligne;
@@ -46,7 +44,7 @@ body:has(.messagerie) {
     &__titre {
         margin: 0;
         padding: 1.1rem 1.25rem;
-        font-size: 1.1rem;
+        font-size: 1.4rem;
         font-weight: 700;
     }
 
@@ -65,7 +63,7 @@ body:has(.messagerie) {
 
     &__conversations {
         margin: 0;
-        padding: 0 .5rem .5rem;
+        padding: 0;
         list-style: none;
     }
 
@@ -98,19 +96,19 @@ body:has(.messagerie) {
     display: flex;
     align-items: center;
     gap: .75rem;
-    padding: .7rem .75rem;
+    padding: .7rem 1.25rem .7rem 1rem;
+    border-left: 4px solid transparent;
     font-family: $police-principale;
     color: $couleur-noir;
     text-decoration: none;
-    border-radius: 12px;
 
     &:hover {
         background: rgba($couleur-noir, .05);
     }
 
     &.is-active {
-        background: #fff;
-        box-shadow: 0 2px 8px rgba($couleur-noir, .08);
+        background: $gris-fond;
+        border-color: $couleur-rose;
     }
 
     &:focus-visible {
@@ -126,9 +124,8 @@ body:has(.messagerie) {
         object-fit: cover; // quand c'est la photo
         font-size: .8rem;
         font-weight: 700;
-        color: $couleur-blanc;
-        background: linear-gradient(135deg, $couleur-bleu, $couleur-turquoise);
-        border-radius: 50%;
+        color: $couleur-noir;
+        background: $couleur-turquoise;
     }
 
     &__corps {
@@ -269,13 +266,13 @@ body:has(.messagerie) {
         font: inherit;
         font-size: .9rem;
         resize: none;
-        background: $gris-fond;
-        border: 1px solid transparent;
-        border-radius: 22px;
+        background: #fff;
+        border: 1px solid rgba($couleur-noir, .5);
 
         &:focus {
             outline: none;
-            border-color: $couleur-bleu;
+            border-color: $couleur-noir;
+            box-shadow: 0 0 0 3px $couleur-rose;
         }
     }
 
@@ -286,9 +283,8 @@ body:has(.messagerie) {
         width: 2.75rem;
         height: 2.75rem;
         color: #fff;
-        background: $couleur-noir;
+        background: $couleur-rose;
         border: none;
-        border-radius: 50%;
         cursor: pointer;
 
         &:focus-visible {
@@ -300,20 +296,17 @@ body:has(.messagerie) {
 .bulle {
     max-width: min(75%, 28rem);
     padding: .55rem .85rem;
-    border-radius: 18px;
 
     &--moi {
         align-self: flex-end;
         color: #fff;
         background: $couleur-bleu;
-        border-bottom-right-radius: 6px;
     }
 
     &--autre {
         align-self: flex-start;
         background: #fff;
         border: 1px solid $gris-ligne;
-        border-bottom-left-radius: 6px;
     }
 
     &__texte {
@@ -340,7 +333,6 @@ body:has(.messagerie) {
     color: color.adjust($couleur-noir, $lightness: 45%);
     background: none;
     border: none;
-    border-radius: 50%;
     cursor: pointer;
 
     &:hover {
@@ -372,7 +364,6 @@ body:has(.messagerie) {
     color: #fff;
     background: $couleur-bleu;
     border: none;
-    border-radius: 999px;
     cursor: pointer;
 
     &:hover {
@@ -396,7 +387,6 @@ body:has(.messagerie) {
     padding: 0;
     color: $couleur-noir;
     border: none;
-    border-radius: 18px;
     box-shadow: 0 20px 48px rgba($couleur-noir, .3);
 
     &::backdrop {
@@ -426,7 +416,6 @@ body:has(.messagerie) {
         padding: .9rem 1rem;
         font-size: .85rem;
         background: $gris-fond;
-        border-radius: 12px;
 
         dt {
             font-weight: 700;
@@ -455,12 +444,12 @@ body:has(.messagerie) {
         min-height: 2.75rem;
         padding: 0 .9rem;
         font: inherit;
-        border: 1px solid $gris-ligne;
-        border-radius: $rayon-8px;
+        border: 1px solid rgba($couleur-noir, .5);
 
         &:focus {
             outline: none;
-            border-color: $couleur-bleu;
+            border-color: $couleur-noir;
+            box-shadow: 0 0 0 3px $couleur-rose;
         }
     }
 
@@ -479,8 +468,7 @@ body:has(.messagerie) {
         font-weight: 600;
         color: $couleur-noir;
         background: none;
-        border: 2px solid $gris-ligne;
-        border-radius: $rayon-8px;
+        border: 1px solid $couleur-noir;
         cursor: pointer;
     }
 }
@@ -492,8 +480,6 @@ body:has(.messagerie) {
     color: $couleur-noir;
     background: #fff;
     border: 2px solid $couleur-turquoise;
-    border-radius: 14px;
-    box-shadow: 0 4px 14px rgba($couleur-turquoise, .25);
 
     .bulle__texte {
         padding: .7rem 1rem 0;
@@ -516,6 +502,6 @@ body:has(.messagerie) {
     font-weight: 700;
     letter-spacing: .06em;
     text-transform: uppercase;
-    color: #fff;
+    color: $couleur-noir;
     background: $couleur-turquoise;
 }
