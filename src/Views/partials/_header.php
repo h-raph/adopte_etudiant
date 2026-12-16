@@ -9,7 +9,7 @@ use function App\Helpers\utilisateurConnecte; ?>
         <a class="logo" href="?url=accueil"><img src="<?= asset('assets/img/logo.svg') ?>" alt="Pépite" width="153" height="30"></a>
 
         <nav class="header-onglets" aria-label="Navigation principale">
-            <?php foreach (['accueil' => 'Accueil', 'etudiants' => 'Profils', 'quiz' => 'Quiz', 'messages' => 'Messages'] as $lien => $libelle): ?>
+            <?php foreach (['accueil' => 'Accueil', 'etudiants' => 'Profils', 'quiz' => 'Divinator', 'messages' => 'Messages'] as $lien => $libelle): ?>
                 <?php $actif = $page === $lien || ($lien === 'quiz' && str_starts_with($page, 'quiz')); ?>
                 <a class="header-onglets__lien<?= $actif ? ' is-actif' : '' ?>" href="?url=<?= $lien ?>"<?= $actif ? ' aria-current="page"' : '' ?>><?= $libelle ?></a>
             <?php endforeach; ?>

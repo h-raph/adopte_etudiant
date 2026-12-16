@@ -17,7 +17,7 @@ $compact = $page === 'messages' || str_starts_with($page, 'quiz') || ($page === 
         </a>
         <a class="onglets__lien<?= str_starts_with($page, 'quiz') ? ' is-actif' : '' ?>" href="?url=quiz"<?= str_starts_with($page, 'quiz') ? ' aria-current="page"' : '' ?>>
             <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg>
-            <span>Quiz</span>
+            <span>Divinator</span>
         </a>
         <a class="onglets__lien<?= $page === 'messages' ? ' is-actif' : '' ?>" href="?url=messages"<?= $page === 'messages' ? ' aria-current="page"' : '' ?>>
             <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
@@ -59,7 +59,7 @@ $compact = $page === 'messages' || str_starts_with($page, 'quiz') || ($page === 
                     <li><a href="?url=accueil">Accueil</a></li>
                     <li><a href="?url=etudiants">Swiper les profils</a></li>
                     <li><a href="?url=etudiants&vue=grille">Galerie des profils</a></li>
-                    <li><a href="?url=quiz">Trouver mon profil idéal</a></li>
+                    <li><a href="?url=quiz">Divinator</a></li>
                     <li><a href="?url=messages">Messages</a></li>
                 </ul>
             </div>

@@ -29,7 +29,27 @@ class QuizController
         $etat = $this->etat();
 
         if ($this->estFini($etat)) {
-            redirect('?url=quiz-resultats');
+            if ($etat['bonus'] !== 'pose' && !$this->bonusAPoser($etat)) {
+                redirect('?url=quiz-resultats');
+            }
+
+            $etat['bonus'] = 'pose';
+            $_SESSION['quiz'] = $etat;
+
+            $etapes = [];
+            foreach ($etat['reponses'] as $reponse) {
+                $etapes[] = $reponse === 'jsp' ? 'passee' : 'faite';
+            }
+            $etapes[] = 'bonus';
+
+            render('quiz/question', [
+                'titre' => 'Divinator',
+                'question' => Quiz::QUESTION_BONUS,
+                'theme' => 'Question bonus',
+                'etapes' => $etapes,
+                'numero' => count($etapes),
+            ]);
+            return;
         }
 
         if ($etat['courante'] === null || !isset(Quiz::QUESTIONS[$etat['courante']])) {
@@ -50,7 +70,7 @@ class QuizController
         $etapes = array_pad($etapes, count($etapes) + Quiz::NOMBRE_QUESTIONS - $this->nombreCriteres($etat['reponses']) - 1, 'a-venir');
 
         render('quiz/question', [
-            'titre' => 'Trouver mon profil idéal',
+            'titre' => 'Divinator',
             'question' => Quiz::QUESTIONS[$etat['courante']]['texte'],
             'theme' => Quiz::THEMES[Quiz::QUESTIONS[$etat['courante']]['theme']]['titre'],
             'etapes' => $etapes,
@@ -62,6 +82,12 @@ class QuizController
     {
         $etat = $this->etat();
         $reponse = $_POST['reponse'] ?? '';
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && $etat['bonus'] === 'pose') {
+            $etat['bonus'] = $reponse === 'oui' ? 'oui' : 'non';
+            $_SESSION['quiz'] = $etat;
+            redirect('?url=quiz-resultats');
+        }
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $etat['courante'] === null || !in_array($reponse, ['oui', 'non', 'jsp'], true)) {
             redirect('?url=quiz');
@@ -81,24 +107,16 @@ class QuizController
     {
         $etat = $this->etat();
 
-        if (!$this->estFini($etat)) {
+        if (!$this->estFini($etat) || $this->bonusAPoser($etat) || $etat['bonus'] === 'pose') {
             redirect('?url=quiz');
         }
 
-        $profils = $this->profils();
-
-        foreach ($profils as $cle => $profil) {
-            $profils[$cle]['ecarts'] = $this->ecarts($profil, $etat['reponses']);
-            $profils[$cle]['accords'] = $this->accords($profil, $etat['reponses']);
-            $profils[$cle]['manques'] = $this->manques($profil, $etat['reponses']);
-        }
-
-        usort($profils, fn (array $a, array $b) => [$a['ecarts'], $b['accords']] <=> [$b['ecarts'], $a['accords']]);
+        $bonus = $etat['bonus'] === 'oui' ? 1 : 0;
 
         render('quiz/resultats', [
-            'titre' => 'Mes profils idéaux',
-            'profils' => array_slice($profils, 0, Quiz::NOMBRE_RESULTATS),
-            'criteres' => $this->nombreCriteres($etat['reponses']),
+            'titre' => 'Divinator',
+            'profils' => array_slice($this->classement($etat['reponses'], $bonus), 0, Quiz::NOMBRE_RESULTATS),
+            'criteres' => $this->nombreCriteres($etat['reponses']) + $bonus,
         ]);
     }
 
@@ -110,7 +128,40 @@ class QuizController
 
     private function etat(): array
     {
-        return ($_SESSION['quiz'] ?? []) + ['reponses' => [], 'courante' => null, 'fini' => false];
+        return ($_SESSION['quiz'] ?? []) + ['reponses' => [], 'courante' => null, 'fini' => false, 'bonus' => null];
+    }
+
+    private function classement(array $reponses, int $bonus = 0): array
+    {
+        $profils = $this->profils();
+
+        foreach ($profils as $cle => $profil) {
+            $profils[$cle]['ecarts'] = $this->ecarts($profil, $reponses);
+            $profils[$cle]['accords'] = $this->accords($profil, $reponses) + ($this->estAnge($profil) ? $bonus : 0);
+            $profils[$cle]['manques'] = $this->manques($profil, $reponses);
+        }
+
+        usort($profils, fn (array $a, array $b) => [$a['ecarts'], $b['accords']] <=> [$b['ecarts'], $a['accords']]);
+
+        return $profils;
+    }
+
+    private function bonusAPoser(array $etat): bool
+    {
+        if ($etat['bonus'] !== null) {
+            return false;
+        }
+
+        $meilleurs = array_slice($this->classement($etat['reponses']), 0, Quiz::NOMBRE_RESULTATS);
+
+        return array_filter($meilleurs, fn (array $profil) => $this->estAnge($profil)) !== [];
+    }
+
+    private function estAnge(array $profil): bool
+    {
+        $student = $profil['student'];
+
+        return mb_strtolower($student->getNom()) === 'bequet' && mb_strtolower($student->getPrenom()) === 'ange';
     }
 
     private function nombreCriteres(array $reponses): int

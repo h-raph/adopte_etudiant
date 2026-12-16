@@ -2,7 +2,7 @@ const etapes = document.querySelector('[data-etapes]');
 
 if (etapes) {
     const points = [...etapes.children];
-    const courante = points.findIndex((point) => point.classList.contains('quiz__etape--courante'));
+    const courante = points.findIndex((point) => point.matches('.quiz__etape--courante, .quiz__etape--bonus'));
     const rose = '#e02a88';
     const gris = '#dcdcdc';
 

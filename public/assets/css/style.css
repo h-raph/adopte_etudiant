@@ -2797,6 +2797,10 @@ body:has(.messagerie) .main {
 .quiz__etape--courante {
   background: radial-gradient(circle, #080708 0 0.3rem, #dcdcdc 0.33rem);
 }
+.quiz__etape--bonus {
+  background: radial-gradient(circle, #d4a017 0 0.3rem, #dcdcdc 0.33rem);
+  box-shadow: 0 0 0.6rem rgba(212, 160, 23, 0.7);
+}
 .quiz__form {
   display: flex;
   flex-direction: column;

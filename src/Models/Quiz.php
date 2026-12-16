@@ -10,6 +10,8 @@ class Quiz
     public const NOMBRE_CHOIX = 2;
     public const NOMBRE_RESULTATS = 3;
 
+    public const QUESTION_BONUS = 'Aimez-vous les jeux de hasard ?';
+
     public const MODES = ['Présentiel', 'Télétravail'];
 
     public const THEMES = [
