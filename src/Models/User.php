@@ -12,7 +12,9 @@ class User
 {
     public const ROLE_ETUDIANT = 'etudiant';
     public const ROLE_ENTREPRISE = 'entreprise';
-    public const ROLES = [self::ROLE_ETUDIANT, self::ROLE_ENTREPRISE];
+
+    // Fin des adresses email données par l'école : c'est elle qui identifie un étudiant
+    public const DOMAINE_ETUDIANT = '@lamanu-student.fr';
 
     private ?int $id = null;
     private string $nom = '';
@@ -23,6 +25,18 @@ class User
     private string $motDePasse = '';
     private string $role = self::ROLE_ETUDIANT;
     private ?string $dateCreation = null;
+
+    /** Vrai pour une adresse de l'école, sans tenir compte des majuscules. */
+    public static function estEmailEtudiant(string $email): bool
+    {
+        return str_ends_with(strtolower($email), self::DOMAINE_ETUDIANT);
+    }
+
+    /** Type de compte créé à l'inscription, déduit de l'email. */
+    public static function rolePourEmail(string $email): string
+    {
+        return self::estEmailEtudiant($email) ? self::ROLE_ETUDIANT : self::ROLE_ENTREPRISE;
+    }
 
     public function getRoleLabel(): string
     {

@@ -99,7 +99,11 @@ class ProfilController
         ]);
         $saisie['disponible'] = isset($_POST['disponible']);
 
-        $erreurs = [...$this->validerCompte($saisie, $this->user->getId()), ...$this->validerEtudiant($saisie)];
+        $erreurs = [
+            ...$this->validerCompte($saisie, $this->user->getId()),
+            ...$this->validerEmailRole($saisie['email'], $this->user->getRole()),
+            ...$this->validerEtudiant($saisie),
+        ];
 
         if ($saisie['portfolio'] !== '' && !$this->lienValide($saisie['portfolio'])) {
             $erreurs[] = "Le lien du portfolio n'est pas valide (exemple : https://mon-portfolio.fr).";
@@ -212,6 +216,7 @@ class ProfilController
         $saisie = $this->lire(['prenom', 'nom', 'pseudo', 'email', 'adresse', 'siteinternet', 'linkedin']);
         $erreurs = [
             ...$this->validerCompte($saisie, $this->user->getId()),
+            ...$this->validerEmailRole($saisie['email'], $this->user->getRole()),
             ...$this->validerAdresse($saisie),
             ...$this->validerSite($saisie),
             ...$this->validerLinkedin($saisie),

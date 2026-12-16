@@ -3,7 +3,7 @@ use function App\Helpers\e;
 /**
  * Champs du compte (table user), communs à l'inscription et à la modification du profil.
  * @var \Closure $val
- * @var bool $estEntreprise
+ * @var string $aidePseudo  précision à côté du pseudo (vide pour un étudiant)
  */
 ?>
     <div class="form-row">
@@ -18,7 +18,7 @@ use function App\Helpers\e;
     </div>
 
     <div class="form-field">
-        <label for="pseudo">Pseudo <small class="<?= $estEntreprise ? '' : 'is-hidden' ?>" data-role-texte="entreprise">(nom affiché de l'entreprise)</small></label>
+        <label for="pseudo">Pseudo <small><?= e($aidePseudo) ?></small></label>
         <input type="text" name="pseudo" id="pseudo" maxlength="100" value="<?= $val('pseudo') ?>" autocomplete="nickname" required>
     </div>
 

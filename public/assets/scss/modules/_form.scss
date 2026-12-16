@@ -139,62 +139,6 @@ $form-texte-doux: rgba($couleur-noir, .6);
             color: $couleur-bleu;
         }
     }
-
-    // ---------- Choix du rôle : deux grandes cases faciles à toucher ----------
-    &-roles {
-        display: flex;
-        gap: .75rem;
-        padding: 0;
-        border: 0;
-
-        legend {
-            padding: 0;
-            margin-bottom: .6rem;
-            font-weight: 700;
-            color: $couleur-bleu;
-        }
-    }
-
-    &-role {
-        flex: 1;
-        cursor: pointer;
-
-        // Le vrai bouton radio est caché visuellement mais reste utilisable au clavier
-        input {
-            position: absolute;
-            opacity: 0;
-        }
-
-        span {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 3rem;
-            padding: .5rem;
-            font-weight: 600;
-            text-align: center;
-            color: $couleur-bleu;
-            background: #fff;
-            border: 2px solid $form-bordure;
-            border-radius: $rayon-8px;
-            transition: background .15s ease, border-color .15s ease, color .15s ease;
-        }
-
-        &:hover span {
-            border-color: $couleur-bleu;
-        }
-
-        input:checked + span {
-            color: $couleur-blanc;
-            background: $couleur-bleu;
-            border-color: $couleur-bleu;
-        }
-
-        input:focus-visible + span {
-            outline: 2px solid $couleur-rose;
-            outline-offset: 2px;
-        }
-    }
 }
 
 // Lien sous le formulaire (« Pas encore de compte ? … »)
