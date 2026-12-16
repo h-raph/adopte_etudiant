@@ -7,7 +7,9 @@ namespace App\Controllers;
 use App\Models\DislikeRepository;
 use App\Models\Entreprise;
 use App\Models\EntrepriseRepository;
+use App\Models\ExperienceRepository;
 use App\Models\FavoriteRepository;
+use App\Models\ProjetRepository;
 use App\Models\StudentRepository;
 use App\Models\User;
 
@@ -91,6 +93,31 @@ class StudentController
             'tous' => $tous,
             'connecte' => $user !== null,
             'role' => utilisateurConnecte()['role'] ?? null,
+        ]);
+    }
+
+    /** Page profil d'un étudiant : ?url=profil&id=… */
+    public function profil(): void
+    {
+        $student = $this->students->findById((int) ($_GET['id'] ?? 0));
+
+        if ($student !== null && $student->getUserId() === (utilisateurConnecte()['id'] ?? null)) {
+            redirect('?url=mon-profil');
+        }
+
+        // Un étudiant indisponible n'apparaît pas dans les listes : sa page non plus
+        if ($student === null || !$student->isDisponible()) {
+            (new HomeController())->notFound();
+            return;
+        }
+
+        render('students/profil', [
+            'titre' => $student->getPseudo(),
+            'student' => $student,
+            'competences' => $this->students->findCompetences($student->getId()),
+            'experiences' => (new ExperienceRepository())->findByStudentId($student->getId()),
+            'projets' => (new ProjetRepository())->findByStudentId($student->getId()),
+            'estMoi' => false,
         ]);
     }
 

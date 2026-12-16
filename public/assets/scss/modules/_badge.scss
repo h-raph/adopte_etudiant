@@ -1,10 +1,12 @@
+@use '../abstracts' as *;
+
 // MODULE — petite étiquette (type de compte dans le header)
 .badge {
     margin-left: .35rem;
     padding: .1rem .5rem;
     font-size: .75rem;
     font-weight: 600;
-    color: var(--couleur-primaire);
-    background: var(--couleur-primaire-clair);
+    color: $couleur-bleu;
+    background: $couleur-creme;
     border-radius: 999px;
 }

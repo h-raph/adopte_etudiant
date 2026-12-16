@@ -70,6 +70,32 @@ $user = utilisateurConnecte();
         </div>
 </section>
 
+<section class="contact" aria-labelledby="contact-titre">
+    <h2 class="contact__title" id="contact-titre">Contacter l'école</h2>
+
+    <ul class="contact__liste">
+        <li class="contact__item">
+            <svg class="contact__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            <span class="contact__label">Email</span>
+            <!-- TODO : remplacer par la vraie adresse de l'école -->
+            <a class="contact__lien" href="mailto:contact@exemple.fr">contact@exemple.fr</a>
+        </li>
+
+        <li class="contact__item">
+            <svg class="contact__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"/></svg>
+            <span class="contact__label">Site</span>
+            <a class="contact__lien" href="https://lamanu.fr/" target="_blank" rel="noopener">lamanu.fr</a>
+        </li>
+
+        <li class="contact__item">
+            <svg class="contact__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.1 6.1l1.4-2.3L20 15.5V19a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1Z"/></svg>
+            <span class="contact__label">Téléphone</span>
+            <!-- TODO : remplacer par le vrai numéro de l'école (garder le format +33 dans href) -->
+            <a class="contact__lien" href="tel:+33100000000">01 00 00 00 00</a>
+        </li>
+    </ul>
+</section>
+
 <!-- <?php if ($user): ?>
     <p>
         Vous êtes connecté en tant que <strong><?= e($user['pseudo']) ?></strong>

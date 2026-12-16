@@ -40,19 +40,22 @@ class UserRepository
         return $ligne === false ? null : hydrate(User::class, $ligne);
     }
 
-    public function emailExiste(string $email): bool
+    /** $saufId : compte à ignorer (le sien, quand on modifie son profil) */
+    public function emailExiste(string $email, int $saufId = 0): bool
     {
-        $query = $this->pdo->prepare("SELECT COUNT(*) FROM `user` WHERE email = :email");
+        $query = $this->pdo->prepare("SELECT COUNT(*) FROM `user` WHERE email = :email AND id <> :sauf_id");
         $query->bindValue(':email', $email, PDO::PARAM_STR);
+        $query->bindValue(':sauf_id', $saufId, PDO::PARAM_INT);
         $query->execute();
 
         return (int) $query->fetchColumn() > 0;
     }
 
-    public function pseudoExiste(string $pseudo): bool
+    public function pseudoExiste(string $pseudo, int $saufId = 0): bool
     {
-        $query = $this->pdo->prepare("SELECT COUNT(*) FROM `user` WHERE pseudo = :pseudo");
+        $query = $this->pdo->prepare("SELECT COUNT(*) FROM `user` WHERE pseudo = :pseudo AND id <> :sauf_id");
         $query->bindValue(':pseudo', $pseudo, PDO::PARAM_STR);
+        $query->bindValue(':sauf_id', $saufId, PDO::PARAM_INT);
         $query->execute();
 
         return (int) $query->fetchColumn() > 0;
@@ -80,6 +83,21 @@ class UserRepository
         $user->setId($id);
 
         return $id;
+    }
+
+    /** Met à jour l'identité du compte (ni le mot de passe, ni le rôle). */
+    public function update(User $user): void
+    {
+        $query = $this->pdo->prepare(
+            "UPDATE `user` SET nom = :nom, prenom = :prenom, pseudo = :pseudo, email = :email WHERE id = :id"
+        );
+        $query->execute([
+            'nom' => $user->getNom(),
+            'prenom' => $user->getPrenom(),
+            'pseudo' => $user->getPseudo(),
+            'email' => $user->getEmail(),
+            'id' => $user->getId(),
+        ]);
     }
 
     public function updateMotDePasse(int $id, string $hash): void
