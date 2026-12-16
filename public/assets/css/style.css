@@ -1069,12 +1069,19 @@ ul.message {
   cursor: grabbing;
 }
 .profil--mini {
+  position: relative;
   height: 100%;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 .profil--mini:hover {
   transform: translateY(-4px);
   box-shadow: 0 10px 22px rgba(8, 7, 8, 0.2);
+}
+.profil--mini .profil__lien::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
 }
 .profil--mini .profil__visuel {
   aspect-ratio: 3/4;
