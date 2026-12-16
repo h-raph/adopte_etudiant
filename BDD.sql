@@ -45,6 +45,7 @@ CREATE TABLE students (
     developpement INT NOT NULL CHECK (developpement BETWEEN 0 AND 3),
     recherche VARCHAR(20) NOT NULL,
     description TEXT NOT NULL,
+    /* nom du fichier dans public/assets/uploads/photos/ */
     photo VARCHAR(255) DEFAULT NULL,
     banniere VARCHAR(255) DEFAULT NULL,
     disponible TINYINT(1) NOT NULL DEFAULT 1,

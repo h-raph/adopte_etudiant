@@ -12,7 +12,10 @@ $initiales ??= fn (string $nom): string => mb_strtoupper(implode('', array_map(f
         <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
     <?php endif; ?>
-    <span class="conversation__avatar" aria-hidden="true"><?= e($initiales($actif['nom'])) ?></span>
+    <?php
+    $avatar = ['classe' => 'conversation__avatar', 'photo' => $actif['photo'] ?? null, 'initiales' => $initiales($actif['nom'])];
+    require __DIR__ . '/../partials/_avatar.php';
+    ?>
     <div class="chat__identite">
         <?php if ($role === User::ROLE_ETUDIANT): ?>
             <strong>

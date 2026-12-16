@@ -16,6 +16,8 @@
     }
 
     &__banniere {
+        position: relative;
+        overflow: hidden;
         height: 6rem;
         background: linear-gradient(135deg, $couleur-bleu, $couleur-turquoise);
 
@@ -41,6 +43,67 @@
         }
     }
 
+    &__banniere-photo {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    // ---------- Mon profil : clic sur la photo ou la bannière pour la changer ----------
+    &__image-form {
+        position: absolute;
+        inset: 0;
+    }
+
+    // Le champ fichier, invisible, recouvre toute l'image
+    &__image-champ {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        font-size: 0;
+        opacity: 0;
+        cursor: pointer;
+
+        &::file-selector-button {
+            cursor: pointer;
+        }
+    }
+
+    &__image-icone {
+        position: absolute;
+        top: .75rem;
+        right: .75rem;
+        display: grid;
+        place-items: center;
+        width: 2.4rem;
+        height: 2.4rem;
+        color: #fff;
+        background: rgba(#000, .55);
+        border-radius: 50%;
+        pointer-events: none; // le clic va au champ
+        transition: background .2s;
+
+        .fiche__image-champ:hover + & {
+            background: rgba(#000, .8);
+        }
+
+        .fiche__image-champ:focus-visible + & {
+            outline: 3px solid #fff;
+            outline-offset: -5px;
+            background: $couleur-bleu;
+        }
+
+        // Photo : un bandeau en bas du rond, pour laisser voir le visage
+        .fiche__avatar & {
+            inset: auto 0 0;
+            width: 100%;
+            height: 32%;
+            border-radius: 0;
+        }
+    }
+
     &__entete {
         display: flex;
         flex-wrap: wrap;
@@ -56,6 +119,12 @@
     &__identite {
         flex: 1;
         min-width: 0;
+    }
+
+    // Bouton de messagerie, à droite du nom
+    &__message {
+        flex-shrink: 0;
+        margin-top: .5rem;
     }
 
     // Infos à gauche, bouton « Modifier mes infos » à droite (dessous sur mobile)
@@ -188,6 +257,7 @@
 
     // Le rond chevauche le bas de la bannière
     &__avatar {
+        position: relative; // au-dessus de la bannière
         flex-shrink: 0;
         width: 5rem;
         height: 5rem;

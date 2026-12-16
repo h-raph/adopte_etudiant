@@ -571,6 +571,7 @@ ul.message {
     place-items: center;
     width: 2.1rem;
     height: 2.1rem;
+    object-fit: cover;
     font-family: "futura-pt", Futura, "Trebuchet MS", system-ui, sans-serif;
     font-size: 0.8rem;
     font-weight: 700;
@@ -936,6 +937,12 @@ ul.message {
   gap: inherit;
   color: inherit;
   text-decoration: none;
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  .profil__lien {
+    pointer-events: auto;
+  }
 }
 .profil__lien:hover {
   text-decoration: underline;
@@ -948,6 +955,7 @@ ul.message {
   flex-shrink: 0;
   width: 1.75rem;
   height: 1.75rem;
+  object-fit: cover;
   background: var(--carte-avatar);
   border-radius: 50%;
 }
@@ -978,11 +986,6 @@ ul.message {
   border: none;
   border-radius: var(--bouton-rayon);
   cursor: pointer;
-}
-.profil__contacter[aria-disabled=true] {
-  color: rgb(51.137254902%, 44.7450980392%, 51.137254902%);
-  background: #d6d6d6;
-  cursor: not-allowed;
 }
 .profil__contacter:focus-visible {
   outline: 2px solid #1C4E6D;
@@ -1066,6 +1069,7 @@ ul.message {
   cursor: grabbing;
 }
 .profil--mini {
+  height: 100%;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 .profil--mini:hover {
@@ -1076,7 +1080,27 @@ ul.message {
   aspect-ratio: 3/4;
 }
 .profil--mini .profil__infos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   padding: 0.75rem;
+}
+.profil--mini .profil__formation {
+  margin-bottom: 0.75rem;
+}
+@media (min-width: 1024px) {
+  .profil--mini .profil__formation {
+    margin-bottom: 0;
+  }
+}
+.profil--mini .profil__contacter {
+  min-height: 2.75rem;
+  margin-top: auto;
+}
+@media (min-width: 1024px) {
+  .profil--mini .profil__contacter {
+    display: none;
+  }
 }
 .profil--mini .profil__nom {
   gap: 0.5rem;
@@ -1286,6 +1310,10 @@ body:has(.profils--swipe) .main {
 .action__rond[aria-disabled=true]:hover {
   transform: none;
 }
+.action__rond--message {
+  color: #fff;
+  background: #E02A88;
+}
 .action__rond--coeur.is-actif {
   color: #fff;
   background: #E02A88;
@@ -1377,8 +1405,7 @@ body:has(.profils--swipe) .main {
     font-size: 5rem;
   }
   .profils--swipe .profil--swipe .profil__favori,
-  .profils--swipe .profil--swipe .profil__contacter,
-  .profils--swipe .profil--swipe .profil__details .info-bulle {
+  .profils--swipe .profil--swipe .profil__contacter {
     display: none;
   }
   .profils--swipe .profil--swipe .profil__infos {
@@ -1515,6 +1542,8 @@ body:has(.profils--swipe) .main {
   }
 }
 .fiche__banniere {
+  position: relative;
+  overflow: hidden;
   height: 6rem;
   background: linear-gradient(135deg, #1C4E6D, #50B9A8);
 }
@@ -1539,6 +1568,56 @@ body:has(.profils--swipe) .main {
   background: none;
   border: 1px solid #080708;
 }
+.fiche__banniere-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fiche__image-form {
+  position: absolute;
+  inset: 0;
+}
+.fiche__image-champ {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font-size: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.fiche__image-champ::file-selector-button {
+  cursor: pointer;
+}
+.fiche__image-icone {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 50%;
+  pointer-events: none;
+  transition: background 0.2s;
+}
+.fiche__image-champ:hover + .fiche__image-icone {
+  background: rgba(0, 0, 0, 0.8);
+}
+.fiche__image-champ:focus-visible + .fiche__image-icone {
+  outline: 3px solid #fff;
+  outline-offset: -5px;
+  background: #1C4E6D;
+}
+.fiche__avatar .fiche__image-icone {
+  inset: auto 0 0;
+  width: 100%;
+  height: 32%;
+  border-radius: 0;
+}
 .fiche__entete {
   display: flex;
   flex-wrap: wrap;
@@ -1554,6 +1633,10 @@ body:has(.profils--swipe) .main {
 .fiche__identite {
   flex: 1;
   min-width: 0;
+}
+.fiche__message {
+  flex-shrink: 0;
+  margin-top: 0.5rem;
 }
 .fiche__contact {
   margin-top: 1.75rem;
@@ -1661,6 +1744,7 @@ body:has(.profils--swipe) .main {
   border-radius: 8px;
 }
 .fiche__avatar {
+  position: relative;
   flex-shrink: 0;
   width: 5rem;
   height: 5rem;
@@ -2285,6 +2369,7 @@ body:has(.messagerie) .main {
   place-items: center;
   width: 2.5rem;
   height: 2.5rem;
+  object-fit: cover;
   font-size: 0.8rem;
   font-weight: 700;
   color: #F5F5F5;

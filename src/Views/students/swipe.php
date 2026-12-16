@@ -23,7 +23,7 @@ $vue = 'swipe';
         <?php foreach (array_reverse($students) as $student): ?>
             <article class="profil profil--swipe<?= $student === $students[0] ? ' is-dessus' : '' ?>" data-carte data-id="<?= $student->getId() ?>">
                 <div class="profil__visuel">
-                    <?php require __DIR__ . '/_photo.php'; ?>
+                    <?php require __DIR__ . '/_visuel.php'; ?>
 
                     <?php if ($peutFavori): ?>
                     <form class="profil__favori" action="?url=swipe" method="post" data-favori>
@@ -40,7 +40,10 @@ $vue = 'swipe';
                 <div class="profil__infos">
                     <h2 class="profil__nom">
                         <a class="profil__lien" href="?url=profil&id=<?= $student->getId() ?>" draggable="false">
-                            <span class="profil__avatar" aria-hidden="true"></span>
+                            <?php
+                            $avatar = ['classe' => 'profil__avatar', 'photo' => $student->getPhoto(), 'initiales' => ''];
+                            require __DIR__ . '/../partials/_avatar.php';
+                            ?>
                             <?= e($student->getPseudo()) ?>
                         </a>
                     </h2>
@@ -51,15 +54,8 @@ $vue = 'swipe';
                             <p class="profil__recherche">En recherche d'un<?= $student->getRecherche() === 'Alternance' ? 'e' : '' ?> <?= e(mb_strtolower($student->getRecherche())) ?></p>
                             <p class="profil__description"><?= e($student->getDescription()) ?></p>
 
-                            <?php if ($role === User::ROLE_ENTREPRISE): ?>
-                                <a class="profil__contacter" href="?url=messages&avec=<?= $student->getId() ?>">Contacter</a>
-                            <?php elseif ($role === User::ROLE_ETUDIANT): ?>
-                                <span class="info-bulle" data-info="Réservé aux entreprises : seules les entreprises peuvent contacter un étudiant.">
-                                    <button class="profil__contacter" type="button" aria-disabled="true">Contacter</button>
-                                </span>
-                            <?php else: ?>
-                                <a class="profil__contacter" href="?url=connexion">Contacter</a>
-                            <?php endif; ?>
+                            <?php // Mobile : ouvre le profil, où se trouve le bouton de messagerie ?>
+                            <a class="profil__contacter" href="?url=profil&id=<?= $student->getId() ?>" aria-label="Contacter <?= e($student->getPseudo()) ?>">Contacter</a>
                         </div>
                     </div>
                 </div>
