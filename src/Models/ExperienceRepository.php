@@ -28,6 +28,14 @@ class ExperienceRepository
         return array_map(fn (array $ligne) => hydrate(Experience::class, $ligne), $query->fetchAll(PDO::FETCH_ASSOC));
     }
 
+    public function countParEtudiant(): array
+    {
+        $query = $this->pdo->prepare("SELECT student_id, COUNT(*) FROM experiences GROUP BY student_id");
+        $query->execute();
+
+        return $query->fetchAll(PDO::FETCH_KEY_PAIR);
+    }
+
     public function insert(Experience $experience): void
     {
         $query = $this->pdo->prepare(

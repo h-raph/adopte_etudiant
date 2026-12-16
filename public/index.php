@@ -6,6 +6,7 @@ use App\Controllers\EntrepriseController;
 use App\Controllers\HomeController;
 use App\Controllers\MessageController;
 use App\Controllers\ProfilController;
+use App\Controllers\QuizController;
 use App\Controllers\StudentController;
 use App\Controllers\UserController;
 
@@ -38,6 +39,10 @@ match ($url) {
     'dislike-retirer' => (new StudentController())->retirerDislike(),
 
     'entreprise' => (new EntrepriseController())->profil(),
+    'quiz' => (new QuizController())->index(),
+    'quiz-repondre' => (new QuizController())->repondre(),
+    'quiz-resultats' => (new QuizController())->resultats(),
+    'quiz-recommencer' => (new QuizController())->recommencer(),
 
     'messages' => (new MessageController())->index(),
     'message-envoyer' => (new MessageController())->envoyer(),

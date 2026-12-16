@@ -9,9 +9,14 @@ use function App\Helpers\asset;
 use function App\Helpers\e;
 
 $portfolio = $student->getPortfolio();
+$banniere = $student->getBanniere();
 ?>
 <article class="fiche">
-    <div class="fiche__banniere"></div>
+    <?php if ($banniere !== null): ?>
+        <img class="fiche__banniere fiche__banniere--image" src="<?= e(asset('assets/img/etudiants/' . $banniere)) ?>" alt="">
+    <?php else: ?>
+        <div class="fiche__banniere"></div>
+    <?php endif; ?>
 
     <header class="fiche__entete">
         <div class="fiche__avatar">
