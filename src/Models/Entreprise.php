@@ -12,6 +12,9 @@ class Entreprise
     private string $adresse = '';
     private string $siret = '';
     private bool $certifie = false;
+    private ?string $siteinternet = null;
+    private ?string $linkedin = null;
+    private ?string $banniere = null;
     private ?string $dateCreation = null;
 
     public function getId(): ?int
@@ -66,6 +69,39 @@ class Entreprise
     public function setCertifie(bool $certifie): self
     {
         $this->certifie = $certifie;
+        return $this;
+    }
+
+    public function getLinkedin(): ?string
+    {
+        return $this->linkedin;
+    }
+
+    public function setLinkedin(?string $linkedin): self
+    {
+        $this->linkedin = $linkedin;
+        return $this;
+    }
+
+    public function getSiteinternet(): ?string
+    {
+        return $this->siteinternet;
+    }
+
+    public function setSiteinternet(?string $siteinternet): self
+    {
+        $this->siteinternet = $siteinternet;
+        return $this;
+    }
+
+    public function getBanniere(): ?string
+    {
+        return $this->banniere;
+    }
+
+    public function setBanniere(?string $banniere): self
+    {
+        $this->banniere = $banniere;
         return $this;
     }
 

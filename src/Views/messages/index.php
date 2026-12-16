@@ -31,6 +31,9 @@ $chatAvecRetour = true;
                                             <svg class="conversation__etoile" width="12" height="12" viewBox="0 0 24 24" aria-label="Favori"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="currentColor"/></svg>
                                         <?php endif; ?>
                                         <?= e($conversation['nom']) ?>
+                                        <?php if (!empty($conversation['certifie'])) {
+                                            require __DIR__ . '/_verifie.php';
+                                        } ?>
                                     </strong>
                                     <time class="conversation__date"><?= e($formaterDate($conversation['date_envoi'])) ?></time>
                                 </span>

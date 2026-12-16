@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Controllers\EntrepriseController;
 use App\Controllers\HomeController;
 use App\Controllers\MessageController;
 use App\Controllers\ProfilController;
@@ -35,6 +36,8 @@ match ($url) {
     'swipe' => (new StudentController())->swipe(),
     'recommencer' => (new StudentController())->recommencer(),
     'dislike-retirer' => (new StudentController())->retirerDislike(),
+
+    'entreprise' => (new EntrepriseController())->profil(),
 
     'messages' => (new MessageController())->index(),
     'message-envoyer' => (new MessageController())->envoyer(),

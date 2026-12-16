@@ -93,6 +93,39 @@ trait ValidationProfil
         return mb_strlen($saisie['adresse']) > 255 ? ["L'adresse ne doit pas dépasser 255 caractères."] : [];
     }
 
+    /** http(s) uniquement : un lien « javascript: » serait exécuté chez le visiteur */
+    private function lienValide(string $lien): bool
+    {
+        return filter_var($lien, FILTER_VALIDATE_URL) !== false
+            && preg_match('#^https?://#i', $lien) === 1
+            && mb_strlen($lien) <= 255;
+    }
+
+    /** @return string[] */
+    private function validerSite(array $saisie): array
+    {
+        return $saisie['siteinternet'] === '' || $this->lienValide($saisie['siteinternet'])
+            ? []
+            : ["Le lien du site internet n'est pas valide (exemple : https://mon-entreprise.fr)."];
+    }
+
+    /**
+     * Facultatif, mais uniquement une adresse http(s) de linkedin.com :
+     * le lien ne doit pas pouvoir envoyer le visiteur ailleurs.
+     * @return string[]
+     */
+    private function validerLinkedin(array $saisie): array
+    {
+        if ($saisie['linkedin'] === '') {
+            return [];
+        }
+
+        $valide = $this->lienValide($saisie['linkedin'])
+            && preg_match('#^https?://([a-z0-9-]+\.)?linkedin\.com/.#i', $saisie['linkedin']);
+
+        return $valide ? [] : ["Le lien LinkedIn n'est pas valide (exemple : https://www.linkedin.com/company/mon-entreprise)."];
+    }
+
     /** @return string[] */
     private function validerDescription(array $saisie): array
     {

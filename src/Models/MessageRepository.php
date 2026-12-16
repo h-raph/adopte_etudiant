@@ -38,7 +38,7 @@ class MessageRepository
     public function findConversationsEtudiant(int $studentId): array
     {
         $query = $this->pdo->prepare(
-            "SELECT e.id, u.pseudo AS nom, e.adresse AS sous_titre,
+            "SELECT e.id, u.pseudo AS nom, e.adresse AS sous_titre, e.certifie,
                     m.contenu, m.date_envoi, m.expediteur,
                     EXISTS (SELECT 1 FROM favorite f
                             WHERE f.student_id = m.student_id AND f.entreprise_id = e.id AND f.sens = 1) AS favori

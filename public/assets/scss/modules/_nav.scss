@@ -6,10 +6,16 @@
 
 // ---------- Logo ----------
 .logo {
-    font-size: 1.15rem;
-    letter-spacing: .05em;
-    color: $couleur-blanc;
-    text-decoration: none;
+    display: flex;
+
+    img {
+        width: auto;
+        height: 1.6rem;
+    }
+
+    &:focus-visible {
+        @include focus-visible(4px);
+    }
 }
 
 // ---------- Bouton burger (3 barres qui se transforment en croix) ----------
@@ -28,16 +34,14 @@
     cursor: pointer;
 
     &:focus-visible {
-        outline: 2px solid $couleur-blanc;
-        outline-offset: 2px;
+        @include focus-visible;
     }
 
     &-barre {
         display: block;
         width: 100%;
         height: 2px;
-        background: $couleur-blanc;
-        border-radius: 2px;
+        background: $couleur-noir;
         transition: transform .25s ease, opacity .2s ease;
     }
 }
@@ -56,8 +60,8 @@
     top: 100%;
     left: 0;
     right: 0;
-    background: $couleur-bleu;
-    border-top: 1px solid rgba($couleur-blanc, .15);
+    background: #fff;
+    border-top: 1px solid rgba($couleur-noir, .15);
     box-shadow: 0 12px 24px rgba($couleur-noir, .25);
     animation: nav-ouverture .2s ease-out;
 
@@ -92,11 +96,10 @@
         min-height: $hauteur-tactile;
         padding: .5rem 1.25rem;
         font: inherit;
-        color: $couleur-blanc;
+        color: $couleur-noir;
         text-decoration: none;
         background: transparent;
-        border: 1px solid rgba($couleur-blanc, .6);
-        border-radius: 999px;
+        border: 1px solid rgba($couleur-noir, .5);
         cursor: pointer;
 
         @include a-partir-de('tablette') {
@@ -104,16 +107,16 @@
         }
 
         &:hover {
-            background: rgba($couleur-blanc, .1);
+            background: rgba($couleur-noir, .06);
         }
 
         &:focus-visible {
-            outline: 2px solid $couleur-blanc;
-            outline-offset: 2px;
+            @include focus-visible;
         }
 
         // Variante mise en avant (Inscription / Se déconnecter)
         &-accent {
+            color: #fff;
             background: $couleur-rose;
             border-color: $couleur-rose;
 
@@ -164,13 +167,13 @@
         width: auto;
         margin-right: 0;
         padding: .25rem .75rem .25rem .25rem;
-        color: $couleur-blanc;
+        color: $couleur-noir;
         border-radius: 999px;
         transition: background .15s ease;
 
         &:hover,
         .header.is-open & {
-            background: rgba($couleur-blanc, .12);
+            background: rgba($couleur-noir, .06);
         }
 
         .burger-barre {
@@ -192,6 +195,7 @@
         font-family: $police-principale;
         font-size: .8rem;
         font-weight: 700;
+        color: $couleur-blanc;
         background: $couleur-noir;
         border-radius: 50%;
     }
