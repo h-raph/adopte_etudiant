@@ -25,6 +25,7 @@ match ($url) {
     'inscription-store' => (new UserController())->inscriptionStore(),
     'mon-profil' => (new ProfilController())->index(),
     'profil-enregistrer' => (new ProfilController())->enregistrer(),
+    'profil-image' => (new ProfilController())->modifierImage(),
     'experience-enregistrer' => (new ProfilController())->enregistrerExperience(),
     'experience-supprimer' => (new ProfilController())->supprimerExperience(),
     'projet-ajouter' => (new ProfilController())->ajouterProjet(),

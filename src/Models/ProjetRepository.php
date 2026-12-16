@@ -25,6 +25,16 @@ class ProjetRepository
         return $query->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    /** @return array<int, string> id de l'étudiant => image de son projet phare (le plus récent) */
+    public function findImagesPhares(): array
+    {
+        $query = $this->pdo->query(
+            "SELECT student_id, image FROM projets WHERE id IN (SELECT MAX(id) FROM projets GROUP BY student_id)"
+        );
+
+        return $query->fetchAll(PDO::FETCH_KEY_PAIR);
+    }
+
     public function insert(int $studentId, string $titre, string $image): void
     {
         $query = $this->pdo->prepare(

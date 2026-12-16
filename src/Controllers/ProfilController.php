@@ -142,6 +142,40 @@ class ProfilController
         $this->terminer('Vos informations ont bien été modifiées.');
     }
 
+    /** Photo de profil ou bannière : envoyée dès que le fichier est choisi (voir assets/js/profil.js). */
+    public function modifierImage(): void
+    {
+        $student = $this->exigerEtudiant();
+        $type = $_POST['type'] ?? '';
+
+        if (!in_array($type, ['photo', 'banniere'], true)) {
+            redirect('?url=mon-profil');
+        }
+
+        if (!fichierEnvoye('image')) {
+            $this->terminer('Choisissez une image.');
+        }
+        if (($erreur = erreurFichier('image', TYPES_IMAGE)) !== null) {
+            $this->terminer($erreur);
+        }
+
+        $dossier = $type . 's';
+        $nouvelle = enregistrerFichier('image', TYPES_IMAGE, $dossier);
+
+        if ($type === 'photo') {
+            $ancienne = $student->getPhoto();
+            $student->setPhoto($nouvelle);
+        } else {
+            $ancienne = $student->getBanniere();
+            $student->setBanniere($nouvelle);
+        }
+
+        (new StudentRepository())->updateImages($student);
+        supprimerFichier($ancienne, $dossier);
+
+        $this->terminer($type === 'photo' ? 'Votre photo a bien été modifiée.' : 'Votre bannière a bien été modifiée.');
+    }
+
     private function enregistrerBio(Student $student): void
     {
         $saisie = $this->lire(['description']);

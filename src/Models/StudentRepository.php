@@ -120,6 +120,17 @@ class StudentRepository
         $query->execute(['telephone' => $telephone, 'id' => $id]);
     }
 
+    /** Photo de profil et bannière (noms des fichiers envoyés). */
+    public function updateImages(Student $student): void
+    {
+        $query = $this->pdo->prepare("UPDATE students SET photo = :photo, banniere = :banniere WHERE id = :id");
+        $query->execute([
+            'photo' => $student->getPhoto(),
+            'banniere' => $student->getBanniere(),
+            'id' => $student->getId(),
+        ]);
+    }
+
     public function findFormations(): array
     {
         $query = $this->pdo->prepare("SELECT DISTINCT formation FROM students ORDER BY formation");

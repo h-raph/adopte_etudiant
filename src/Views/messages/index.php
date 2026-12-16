@@ -23,7 +23,10 @@ $chatAvecRetour = true;
                 <?php foreach ($conversations as $conversation): ?>
                     <li>
                         <a class="conversation<?= $actif !== null && (int) $actif['id'] === (int) $conversation['id'] ? ' is-active' : '' ?>" href="?url=messages&avec=<?= (int) $conversation['id'] ?>">
-                            <span class="conversation__avatar" aria-hidden="true"><?= e($initiales($conversation['nom'])) ?></span>
+                            <?php
+                            $avatar = ['classe' => 'conversation__avatar', 'photo' => $conversation['photo'] ?? null, 'initiales' => $initiales($conversation['nom'])];
+                            require __DIR__ . '/../partials/_avatar.php';
+                            ?>
                             <span class="conversation__corps">
                                 <span class="conversation__haut">
                                     <strong class="conversation__nom">

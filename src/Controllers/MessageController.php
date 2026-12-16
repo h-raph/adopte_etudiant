@@ -62,6 +62,7 @@ class MessageController
                 'id' => $student->getId(),
                 'nom' => $student->getPseudo(),
                 'sous_titre' => $student->getFormation(),
+                'photo' => $student->getPhoto(),
                 'contenu' => null,
                 'date_envoi' => null,
                 'expediteur' => null,

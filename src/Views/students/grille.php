@@ -17,7 +17,7 @@ $vue = 'grille';
                 <div class="grille__case<?= $estDislike ? ' is-dislike' : '' ?>">
                 <div class="profil profil--mini">
                     <a class="profil__visuel" href="?url=etudiants&id=<?= $student->getId() ?>&<?= e($requete) ?>" aria-label="Voir la carte de <?= e($student->getPseudo()) ?>">
-                        <?php require __DIR__ . '/_photo.php'; ?>
+                        <?php require __DIR__ . '/_visuel.php'; ?>
 
                         <?php if (in_array($student->getId(), $favoris, true)): ?>
                             <span class="profil__badge-favori" aria-label="Favori">
@@ -29,11 +29,16 @@ $vue = 'grille';
                     <div class="profil__infos">
                         <h2 class="profil__nom">
                             <a class="profil__lien" href="?url=profil&id=<?= $student->getId() ?>">
-                                <span class="profil__avatar" aria-hidden="true"></span>
+                                <?php
+                                $avatar = ['classe' => 'profil__avatar', 'photo' => $student->getPhoto(), 'initiales' => ''];
+                                require __DIR__ . '/../partials/_avatar.php';
+                                ?>
                                 <?= e($student->getPseudo()) ?>
                             </a>
                         </h2>
                         <p class="profil__formation"><?= e($student->getFormation()) ?> - <?= e($student->getNiveauLabel()) ?></p>
+                        <?php // Mobile : ouvre le profil, où se trouve le bouton de messagerie ?>
+                        <a class="profil__contacter" href="?url=profil&id=<?= $student->getId() ?>" aria-label="Contacter <?= e($student->getPseudo()) ?>">Contacter</a>
                     </div>
                 </div>
 

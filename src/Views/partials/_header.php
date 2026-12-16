@@ -1,5 +1,6 @@
 <?php use function App\Helpers\asset;
 use function App\Helpers\e;
+use function App\Helpers\photoConnecte;
 use function App\Helpers\utilisateurConnecte; ?>
 <?php $connecte = utilisateurConnecte(); ?>
 <?php $page = $_GET['url'] ?? 'accueil'; ?>
@@ -20,7 +21,10 @@ use function App\Helpers\utilisateurConnecte; ?>
             <span class="burger-barre"></span>
             <?php if ($connecte): ?>
                 <span class="burger-compte">
-                    <span class="burger-avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($connecte['pseudo'], 0, 2))) ?></span>
+                    <?php
+                    $avatar = ['classe' => 'burger-avatar', 'photo' => photoConnecte(), 'initiales' => mb_strtoupper(mb_substr($connecte['pseudo'], 0, 2))];
+                    require __DIR__ . '/_avatar.php';
+                    ?>
                     <span class="burger-pseudo"><?= e($connecte['pseudo']) ?></span>
                     <svg class="burger-fleche" width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>

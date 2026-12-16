@@ -81,6 +81,7 @@ class StudentController
         render('students/' . $vue, [
             'titre' => 'Profils',
             'students' => $students,
+            'imagesProjets' => (new ProjetRepository())->findImagesPhares(),
             'filtres' => $filtres,
             'requete' => http_build_query($filtres),
             'annees' => self::ANNEES,
@@ -118,6 +119,7 @@ class StudentController
             'experiences' => (new ExperienceRepository())->findByStudentId($student->getId()),
             'projets' => (new ProjetRepository())->findByStudentId($student->getId()),
             'estMoi' => false,
+            'role' => utilisateurConnecte()['role'] ?? null,
         ]);
     }
 

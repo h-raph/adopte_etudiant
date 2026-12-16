@@ -1,5 +1,5 @@
 /vendor/
 /node_modules/
 .DS_Store
-# Fichiers envoyés par les utilisateurs (CV, images de projets)
+# Fichiers envoyés par les utilisateurs (CV, photos, bannières, images de projets)
 /public/assets/uploads/

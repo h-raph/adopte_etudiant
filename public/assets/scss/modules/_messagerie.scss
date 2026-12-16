@@ -123,6 +123,7 @@ body:has(.messagerie) {
         place-items: center;
         width: 2.5rem;
         height: 2.5rem;
+        object-fit: cover; // quand c'est la photo
         font-size: .8rem;
         font-weight: 700;
         color: $couleur-blanc;

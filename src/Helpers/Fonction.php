@@ -53,7 +53,7 @@ function redirect(string $url): never
     exit;
 }
 
-/* ---------- Fichiers envoyés (CV, images de projets) ---------- */
+/* ---------- Fichiers envoyés (CV, photos, bannières, images de projets) ---------- */
 
 const FICHIER_TAILLE_MAX = 5 * 1024 * 1024;
 const TYPES_IMAGE = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
@@ -113,6 +113,25 @@ function supprimerFichier(?string $nom, string $dossier): void
     if ($nom !== null && is_file(cheminUploads($dossier) . basename($nom))) {
         unlink(cheminUploads($dossier) . basename($nom));
     }
+}
+
+/**
+ * Adresse de la photo de profil : celle envoyée par l'étudiant, sinon celle de démonstration (BDD.sql).
+ * null s'il n'y en a pas : on affiche alors les initiales.
+ */
+function cheminPhoto(?string $photo): ?string
+{
+    if ($photo === null || $photo === '') {
+        return null;
+    }
+
+    foreach (['assets/uploads/photos/', 'assets/img/etudiants/'] as $dossier) {
+        if (is_file(__DIR__ . '/../../public/' . $dossier . $photo)) {
+            return $dossier . $photo;
+        }
+    }
+
+    return null;
 }
 
 function cheminUploads(string $dossier): string

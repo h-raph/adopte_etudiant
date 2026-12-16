@@ -20,7 +20,7 @@ class MessageRepository
     public function findConversationsEntreprise(int $entrepriseId): array
     {
         $query = $this->pdo->prepare(
-            "SELECT s.id, u.pseudo AS nom, s.formation AS sous_titre,
+            "SELECT s.id, u.pseudo AS nom, s.formation AS sous_titre, s.photo,
                     m.contenu, m.date_envoi, m.expediteur
              FROM messages m
              JOIN students s ON s.id = m.student_id

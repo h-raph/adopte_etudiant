@@ -5,22 +5,52 @@
  * (voir assets/js/profil.js).
  */
 
+use App\Models\User;
+
 use function App\Helpers\asset;
 use function App\Helpers\e;
 
 $portfolio = $student->getPortfolio();
 ?>
 <article class="fiche">
-    <div class="fiche__banniere"></div>
+    <div class="fiche__banniere">
+        <?php if ($student->getBanniere() !== null): ?>
+            <img class="fiche__banniere-photo" src="assets/uploads/bannieres/<?= e($student->getBanniere()) ?>" alt="">
+        <?php endif; ?>
+        <?php if ($estMoi) {
+            $type = 'banniere';
+            require __DIR__ . '/_form-image.php';
+        } ?>
+    </div>
 
     <header class="fiche__entete">
         <div class="fiche__avatar">
             <?php require __DIR__ . '/_photo.php'; ?>
+            <?php if ($estMoi) {
+                $type = 'photo';
+                require __DIR__ . '/_form-image.php';
+            } ?>
         </div>
         <div class="fiche__identite">
             <h1 class="fiche__nom"><?= e($student->getPseudo()) ?></h1>
             <p class="fiche__formation"><?= e($student->getFormation()) ?> - <?= e($student->getNiveauLabel()) ?></p>
         </div>
+
+        <?php if (!$estMoi): ?>
+            <div class="fiche__message">
+                <?php if ($role === User::ROLE_ENTREPRISE): ?>
+                    <a class="action__rond action__rond--message" href="?url=messages&avec=<?= $student->getId() ?>" aria-label="Envoyer un message à <?= e($student->getPseudo()) ?>">
+                        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                    </a>
+                <?php else: ?>
+                    <span class="info-bulle info-bulle--gauche" data-info="Réservé aux entreprises : seules les entreprises peuvent contacter un étudiant.">
+                        <button class="action__rond" type="button" aria-disabled="true" aria-label="Envoyer un message (réservé aux entreprises)">
+                            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                        </button>
+                    </span>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
     </header>
 
     <?php if ($estMoi && !$student->isDisponible()): ?>
