@@ -155,6 +155,23 @@ class StudentRepository
         return $query->fetchAll(PDO::FETCH_COLUMN);
     }
 
+    public function findCompetencesParEtudiant(): array
+    {
+        $query = $this->pdo->prepare(
+            "SELECT a.student_id, sk.competence
+             FROM attributions_skills a
+             JOIN skills sk ON sk.id = a.skill_id"
+        );
+        $query->execute();
+
+        $competences = [];
+        foreach ($query->fetchAll(PDO::FETCH_ASSOC) as $ligne) {
+            $competences[(int) $ligne['student_id']][] = $ligne['competence'];
+        }
+
+        return $competences;
+    }
+
     /** @return array<int, string> toutes les compétences proposées : id => libellé */
     public function findSkills(): array
     {

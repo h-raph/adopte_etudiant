@@ -17,7 +17,7 @@ use function App\Helpers\e;
             <p>Des étudiants opérationnels en Créa, Dev et Marketing, prêts à rejoindre votre équipe.</p>
 
             <div class="actions">
-                <a class="button button--find" href="?url=etudiants&vue=grille">Trouver ma pépite</a>
+                <a class="button button--find" href="?url=quiz">Trouver ma pépite</a>
                 <a class="button button--explore" href="?url=etudiants">Explorer les profils</a>
             </div>
         </div>

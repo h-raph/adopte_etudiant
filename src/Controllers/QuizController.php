@@ -1,0 +1,229 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Models\ExperienceRepository;
+use App\Models\Quiz;
+use App\Models\StudentRepository;
+
+use function App\Helpers\redirect;
+use function App\Helpers\render;
+
+class QuizController
+{
+    private StudentRepository $students;
+    private ExperienceRepository $experiences;
+    private Quiz $quiz;
+
+    public function __construct()
+    {
+        $this->students = new StudentRepository();
+        $this->experiences = new ExperienceRepository();
+        $this->quiz = new Quiz();
+    }
+
+    public function index(): void
+    {
+        $etat = $this->etat();
+
+        if ($this->estFini($etat)) {
+            redirect('?url=quiz-resultats');
+        }
+
+        if ($etat['courante'] === null || !isset(Quiz::QUESTIONS[$etat['courante']])) {
+            $etat['courante'] = $this->choisirQuestion($this->profils(), $etat['reponses']);
+            $etat['fini'] = $etat['courante'] === null;
+            $_SESSION['quiz'] = $etat;
+
+            if ($etat['fini']) {
+                redirect('?url=quiz-resultats');
+            }
+        }
+
+        $etapes = [];
+        foreach ($etat['reponses'] as $reponse) {
+            $etapes[] = $reponse === 'jsp' ? 'passee' : 'faite';
+        }
+        $etapes[] = 'courante';
+        $etapes = array_pad($etapes, count($etapes) + Quiz::NOMBRE_QUESTIONS - $this->nombreCriteres($etat['reponses']) - 1, 'a-venir');
+
+        render('quiz/question', [
+            'titre' => 'Trouver mon profil idéal',
+            'question' => Quiz::QUESTIONS[$etat['courante']]['texte'],
+            'theme' => Quiz::THEMES[Quiz::QUESTIONS[$etat['courante']]['theme']]['titre'],
+            'etapes' => $etapes,
+            'numero' => count($etat['reponses']) + 1,
+        ]);
+    }
+
+    public function repondre(): void
+    {
+        $etat = $this->etat();
+        $reponse = $_POST['reponse'] ?? '';
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $etat['courante'] === null || !in_array($reponse, ['oui', 'non', 'jsp'], true)) {
+            redirect('?url=quiz');
+        }
+
+        $etat['reponses'][$etat['courante']] = $reponse;
+        $etat['courante'] = null;
+        $_SESSION['quiz'] = $etat;
+
+        if ($this->estFini($etat)) {
+            redirect('?url=quiz-resultats');
+        }
+        redirect('?url=quiz');
+    }
+
+    public function resultats(): void
+    {
+        $etat = $this->etat();
+
+        if (!$this->estFini($etat)) {
+            redirect('?url=quiz');
+        }
+
+        $profils = $this->profils();
+
+        foreach ($profils as $cle => $profil) {
+            $profils[$cle]['ecarts'] = $this->ecarts($profil, $etat['reponses']);
+            $profils[$cle]['accords'] = $this->accords($profil, $etat['reponses']);
+            $profils[$cle]['manques'] = $this->manques($profil, $etat['reponses']);
+        }
+
+        usort($profils, fn (array $a, array $b) => [$a['ecarts'], $b['accords']] <=> [$b['ecarts'], $a['accords']]);
+
+        render('quiz/resultats', [
+            'titre' => 'Mes profils idéaux',
+            'profils' => array_slice($profils, 0, Quiz::NOMBRE_RESULTATS),
+            'criteres' => $this->nombreCriteres($etat['reponses']),
+        ]);
+    }
+
+    public function recommencer(): void
+    {
+        unset($_SESSION['quiz']);
+        redirect('?url=quiz');
+    }
+
+    private function etat(): array
+    {
+        return ($_SESSION['quiz'] ?? []) + ['reponses' => [], 'courante' => null, 'fini' => false];
+    }
+
+    private function nombreCriteres(array $reponses): int
+    {
+        return count(array_filter($reponses, fn (string $reponse) => $reponse !== 'jsp'));
+    }
+
+    private function estFini(array $etat): bool
+    {
+        return $etat['fini'] || $this->nombreCriteres($etat['reponses']) >= Quiz::NOMBRE_QUESTIONS;
+    }
+
+    private function manques(array $profil, array $reponses): array
+    {
+        $manques = [];
+        foreach ($reponses as $id => $reponse) {
+            if ($reponse !== 'jsp' && isset(Quiz::QUESTIONS[$id]) && $this->respecte($profil, $id) !== ($reponse === 'oui')) {
+                $manques[] = $this->quiz->ecart(Quiz::QUESTIONS[$id], $reponse);
+            }
+        }
+
+        return $manques;
+    }
+
+    private function profils(): array
+    {
+        $competences = $this->students->findCompetencesParEtudiant();
+        $experiences = $this->experiences->countParEtudiant();
+
+        $profils = [];
+        foreach ($this->students->findAll() as $student) {
+            if (!$student->isDisponible()) {
+                continue;
+            }
+
+            $profils[] = [
+                'student' => $student,
+                'competences' => $competences[$student->getId()] ?? [],
+                'experiences' => (int) ($experiences[$student->getId()] ?? 0),
+            ];
+        }
+
+        return $profils;
+    }
+
+    private function respecte(array $profil, string $id): bool
+    {
+        return $this->quiz->correspond(Quiz::QUESTIONS[$id], $profil['student'], $profil['competences'], $profil['experiences']);
+    }
+
+    private function ecarts(array $profil, array $reponses): int
+    {
+        $ecarts = 0;
+        foreach ($reponses as $id => $reponse) {
+            if ($reponse !== 'jsp' && isset(Quiz::QUESTIONS[$id]) && $this->respecte($profil, $id) !== ($reponse === 'oui')) {
+                $ecarts++;
+            }
+        }
+
+        return $ecarts;
+    }
+
+    private function accords(array $profil, array $reponses): int
+    {
+        $accords = 0;
+        foreach ($reponses as $id => $reponse) {
+            if ($reponse !== 'jsp' && isset(Quiz::QUESTIONS[$id]) && $this->respecte($profil, $id) === ($reponse === 'oui')) {
+                $accords++;
+            }
+        }
+
+        return $accords;
+    }
+
+    private function choisirQuestion(array $profils, array $reponses): ?string
+    {
+        $poids = [];
+        foreach ($profils as $cle => $profil) {
+            $poids[$cle] = 0.25 ** $this->ecarts($profil, $reponses);
+        }
+        $total = array_sum($poids);
+
+        $theme = $this->quiz->themeCourant($reponses);
+        if ($theme === null) {
+            return null;
+        }
+
+        $ids = $this->quiz->questionsPosables($theme, $reponses);
+        foreach ($ids as $id) {
+            if (Quiz::QUESTIONS[$id]['prioritaire'] ?? false) {
+                return $id;
+            }
+        }
+        shuffle($ids);
+
+        $notes = [];
+        foreach ($ids as $id) {
+            $oui = 0;
+            foreach ($profils as $cle => $profil) {
+                if ($this->respecte($profil, $id)) {
+                    $oui += $poids[$cle];
+                }
+            }
+
+            $notes[$id] = min($oui, $total - $oui);
+        }
+
+        arsort($notes);
+        $meilleures = array_slice(array_keys($notes), 0, Quiz::NOMBRE_CHOIX);
+
+        if ($meilleures === []) {
+            return null;
+        }
+        return $meilleures[array_rand($meilleures)];
+    }
+}
