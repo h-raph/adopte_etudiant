@@ -74,7 +74,7 @@ $lienGrille = fn (bool $favorisActif, bool $tousActif): string => '?url=etudiant
             </div>
         </fieldset>
 
-        <fieldset class="filtres__groupe">
+        <fieldset class="filtres__groupe filtres__groupe--couleurs">
             <legend class="filtres__legende">Spécialités</legend>
             <div class="filtres__puces">
                 <?php foreach ($formations as $formation): ?>

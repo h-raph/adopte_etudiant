@@ -102,16 +102,17 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
     flex-direction: column;
     overflow: hidden;
     font-family: $police-principale;
-    color: $couleur-noir;
+    color: var(--carte-texte);
     text-decoration: none;
-    background: $gris-carte;
-    border-radius: 18px;
+    background: var(--carte-fond);
+    border-radius: var(--carte-rayon);
     box-shadow: $ombre-carte;
 
     &__visuel {
         position: relative;
         overflow: hidden;
-        border-radius: 18px;
+        margin: var(--image-marge) var(--image-marge) 0;
+        border-radius: var(--image-rayon);
         text-decoration: none;
     }
 
@@ -165,7 +166,7 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
         flex-shrink: 0;
         width: 1.75rem;
         height: 1.75rem;
-        background: $couleur-noir;
+        background: var(--carte-avatar);
         border-radius: 50%;
     }
 
@@ -193,11 +194,11 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
         margin-top: 1rem;
         font: inherit;
         font-size: .85rem;
-        color: #fff;
+        color: var(--bouton-texte);
         text-decoration: none;
-        background: $couleur-noir;
+        background: var(--bouton-fond);
         border: none;
-        border-radius: $rayon-8px;
+        border-radius: var(--bouton-rayon);
         cursor: pointer;
 
         &[aria-disabled='true'] {
@@ -235,7 +236,7 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
     &__recherche {
         margin: 1rem 0 0;
         font-size: .8rem;
-        color: #1fb534;
+        color: var(--recherche);
     }
 
     &__description {
@@ -402,10 +403,10 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
 
 .pile {
     position: relative;
-    flex: 1;
+    flex: 0 1 auto;
     width: min(88%, 24rem);
     min-height: 0;
-    max-height: 40rem;
+    aspect-ratio: 3 / 5;
     margin-inline: auto;
 
     &__vide {
@@ -589,9 +590,11 @@ body:has(.profils--swipe) {
         width: min(100% - 4rem, 1400px);
 
         .pile {
+            flex: 1;
             width: 100%;
             height: 100%;
             max-height: none;
+            aspect-ratio: auto;
         }
 
         .pile__vide {
@@ -633,11 +636,25 @@ body:has(.profils--swipe) {
                 grid-row: 1;
                 grid-column: 2;
                 height: 100%;
+                margin: 0;
+                padding: var(--image-marge-pc);
+                background: var(--carte-fond);
+                border-radius: var(--carte-rayon);
                 box-shadow: $ombre-carte;
             }
 
             .profil__photo {
+                position: static;
                 height: 100%;
+                border-radius: var(--image-rayon);
+            }
+
+            .profil__infos {
+                color: $couleur-noir;
+            }
+
+            .profil__avatar {
+                background: $couleur-noir;
             }
 
             .profil__photo--vide {

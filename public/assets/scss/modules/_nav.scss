@@ -282,3 +282,37 @@
     from { opacity: 0; transform: translateY(-.5rem); }
     to { opacity: 1; transform: translateY(0); }
 }
+
+.nav-theme {
+    gap: .6rem;
+
+    &__icone--soleil,
+    &__icone--lune {
+        display: none;
+    }
+
+    [data-theme='sombre'] &__icone--soleil {
+        display: block;
+    }
+
+    [data-theme='clair'] &__icone--lune {
+        display: block;
+    }
+}
+
+@include a-partir-de('desktop') {
+    .nav--invite .nav-theme {
+        width: 2.4rem;
+        min-height: 2.4rem;
+        padding: 0;
+
+        .nav-theme__texte {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+    }
+}

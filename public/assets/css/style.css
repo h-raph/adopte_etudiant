@@ -1,4 +1,38 @@
-/* @forward 'theme'; */
+:root,
+[data-theme=sombre] {
+  --carte-fond: #1e1e1e;
+  --carte-texte: #fff;
+  --carte-avatar: #fff;
+  --carte-rayon: 6px;
+  --image-rayon: 3px;
+  --image-marge: .45rem;
+  --image-marge-pc: .5rem;
+  --recherche: #50B9A8;
+  --bouton-fond: #fff;
+  --bouton-texte: #1e1e1e;
+  --bouton-rayon: 4px;
+  --feuille-fond: #1e1e1e;
+  --feuille-texte: #fff;
+  --feuille-ligne: #3a3a3a;
+}
+
+[data-theme=clair] {
+  --carte-fond: #f2f2f2;
+  --carte-texte: #080708;
+  --carte-avatar: #080708;
+  --carte-rayon: 18px;
+  --image-rayon: 18px;
+  --image-marge: 0px;
+  --image-marge-pc: 0px;
+  --recherche: #1fb534;
+  --bouton-fond: #080708;
+  --bouton-texte: #fff;
+  --bouton-rayon: 8px;
+  --feuille-fond: #f0f0f0;
+  --feuille-texte: #080708;
+  --feuille-ligne: #dcdcdc;
+}
+
 .is-hidden {
   display: none !important;
 }
@@ -546,6 +580,34 @@ ul.message {
     transform: translateY(0);
   }
 }
+.nav-theme {
+  gap: 0.6rem;
+}
+.nav-theme__icone--soleil, .nav-theme__icone--lune {
+  display: none;
+}
+[data-theme=sombre] .nav-theme__icone--soleil {
+  display: block;
+}
+[data-theme=clair] .nav-theme__icone--lune {
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .nav--invite .nav-theme {
+    width: 2.4rem;
+    min-height: 2.4rem;
+    padding: 0;
+  }
+  .nav--invite .nav-theme .nav-theme__texte {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 .title {
   margin-top: 0;
   font-size: clamp(1.5rem, 5vw, 2rem);
@@ -692,16 +754,17 @@ ul.message {
   flex-direction: column;
   overflow: hidden;
   font-family: "futura-pt", Futura, "Trebuchet MS", system-ui, sans-serif;
-  color: #080708;
+  color: var(--carte-texte);
   text-decoration: none;
-  background: #f2f2f2;
-  border-radius: 18px;
+  background: var(--carte-fond);
+  border-radius: var(--carte-rayon);
   box-shadow: 0 4px 12px rgba(8, 7, 8, 0.18);
 }
 .profil__visuel {
   position: relative;
   overflow: hidden;
-  border-radius: 18px;
+  margin: var(--image-marge) var(--image-marge) 0;
+  border-radius: var(--image-rayon);
   text-decoration: none;
 }
 .profil__photo {
@@ -747,7 +810,7 @@ ul.message {
   flex-shrink: 0;
   width: 1.75rem;
   height: 1.75rem;
-  background: #080708;
+  background: var(--carte-avatar);
   border-radius: 50%;
 }
 .profil__formation {
@@ -771,11 +834,11 @@ ul.message {
   margin-top: 1rem;
   font: inherit;
   font-size: 0.85rem;
-  color: #fff;
+  color: var(--bouton-texte);
   text-decoration: none;
-  background: #080708;
+  background: var(--bouton-fond);
   border: none;
-  border-radius: 8px;
+  border-radius: var(--bouton-rayon);
   cursor: pointer;
 }
 .profil__contacter[aria-disabled=true] {
@@ -809,7 +872,7 @@ ul.message {
 .profil__recherche {
   margin: 1rem 0 0;
   font-size: 0.8rem;
-  color: #1fb534;
+  color: var(--recherche);
 }
 .profil__description {
   margin: 0.75rem 0 0;
@@ -951,10 +1014,10 @@ ul.message {
 
 .pile {
   position: relative;
-  flex: 1;
+  flex: 0 1 auto;
   width: min(88%, 24rem);
   min-height: 0;
-  max-height: 40rem;
+  aspect-ratio: 3/5;
   margin-inline: auto;
 }
 .pile__vide {
@@ -1118,9 +1181,11 @@ body:has(.profils--swipe) .main {
     width: min(100% - 4rem, 1400px);
   }
   .profils--swipe .pile {
+    flex: 1;
     width: 100%;
     height: 100%;
     max-height: none;
+    aspect-ratio: auto;
   }
   .profils--swipe .pile__vide {
     inset: 40% 0 auto;
@@ -1153,10 +1218,22 @@ body:has(.profils--swipe) .main {
     grid-row: 1;
     grid-column: 2;
     height: 100%;
+    margin: 0;
+    padding: var(--image-marge-pc);
+    background: var(--carte-fond);
+    border-radius: var(--carte-rayon);
     box-shadow: 0 4px 12px rgba(8, 7, 8, 0.18);
   }
   .profils--swipe .profil--swipe .profil__photo {
+    position: static;
     height: 100%;
+    border-radius: var(--image-rayon);
+  }
+  .profils--swipe .profil--swipe .profil__infos {
+    color: #080708;
+  }
+  .profils--swipe .profil--swipe .profil__avatar {
+    background: #080708;
   }
   .profils--swipe .profil--swipe .profil__photo--vide {
     font-size: 5rem;
@@ -1717,8 +1794,8 @@ body:has(.profils--swipe) .main {
   max-height: 85vh;
   margin: auto auto 0;
   padding: 0;
-  color: #080708;
-  background: #f0f0f0;
+  color: var(--feuille-texte);
+  background: var(--feuille-fond);
   border: none;
   border-radius: 24px 24px 0 0;
 }
@@ -1741,7 +1818,7 @@ body:has(.profils--swipe) .main {
   width: 4.5rem;
   height: 4px;
   margin: 0 auto 1rem;
-  background: color-mix(in srgb, #080708 30%, transparent);
+  background: var(--feuille-ligne);
   border-radius: 999px;
 }
 .filtres__entete {
@@ -1763,7 +1840,7 @@ body:has(.profils--swipe) .main {
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
-  color: #080708;
+  color: inherit;
   background: none;
   border: none;
   cursor: pointer;
@@ -1776,7 +1853,7 @@ body:has(.profils--swipe) .main {
   padding: 0 0 1.5rem;
   margin-bottom: 1.5rem;
   border: none;
-  border-bottom: 3px solid #dcdcdc;
+  border-bottom: 3px solid var(--feuille-ligne);
 }
 .filtres__legende {
   padding: 0;
@@ -1798,7 +1875,7 @@ body:has(.profils--swipe) .main {
 .filtres__effacer {
   font-family: inherit;
   font-size: 0.85rem;
-  color: #080708;
+  color: inherit;
 }
 .filtres__recommencer {
   min-height: 2.75rem;
@@ -1807,9 +1884,9 @@ body:has(.profils--swipe) .main {
   font: inherit;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #080708;
+  color: inherit;
   background: none;
-  border: 2px solid #080708;
+  border: 2px solid currentColor;
   border-radius: 8px;
   cursor: pointer;
 }
@@ -1823,8 +1900,8 @@ body:has(.profils--swipe) .main {
   font: inherit;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #fff;
-  background: #080708;
+  color: var(--bouton-texte);
+  background: var(--bouton-fond);
   border: none;
   border-radius: 8px;
   cursor: pointer;
@@ -1849,7 +1926,7 @@ body:has(.profils--swipe) .main {
   font-weight: 600;
   background: #dcdcdc;
   border-radius: 6px;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 .puce input:checked + span {
   color: #fff;
@@ -1858,6 +1935,20 @@ body:has(.profils--swipe) .main {
 .puce input:focus-visible + span {
   outline: 2px solid #1C4E6D;
   outline-offset: 2px;
+}
+[data-theme=sombre] .filtres .puce span {
+  color: #fff;
+  background: #1C4E6D;
+  border-radius: 4px;
+}
+[data-theme=sombre] .filtres__groupe--couleurs .puce:nth-child(3n+1) span {
+  background: #E02A88;
+}
+[data-theme=sombre] .filtres__groupe--couleurs .puce:nth-child(3n+2) span {
+  background: #50B9A8;
+}
+[data-theme=sombre] .filtres .puce input:checked + span {
+  box-shadow: 0 0 0 2px var(--feuille-fond), 0 0 0 4px var(--feuille-texte);
 }
 
 @keyframes filtres-monte {
@@ -2733,5 +2824,3 @@ fieldset {
   min-width: 0;
   margin: 0;
 }
-
-/*# sourceMappingURL=style.css.map */
