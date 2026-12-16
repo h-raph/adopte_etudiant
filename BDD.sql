@@ -187,7 +187,8 @@ INSERT INTO user (nom, prenom, pseudo, email, mot_de_passe, role) VALUES
 ('bernard', 'ines', 'DataPulse', 'jobs@datapulse.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
 ('vidal', 'marc', 'Agence Kraft', 'contact@agencekraft.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
 ('exemple', 'contact', 'Alsacréations', 'alsacreations@example.com', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
-('banquetti', 'Raphaël', 'Rafiie', 'raphael.banquetti@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant');
+('banquetti', 'Raphaël', 'Rafiie', 'raphael.banquetti@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('bequet', 'Ange', 'AngeBequet', 'ange.bequet@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant');
 
 INSERT INTO students (user_id, date_naissance, ville, formation, niveau, marketing, design, developpement, recherche, description, photo, disponible, portfolio) VALUES
 (1, '2006-03-14', 'Lyon', 'Bachelor Développement Web', 2, 0, 1, 2, 'Alternance', 'Passionné de back-end, j''aime les projets PHP bien structurés.', 'john.jpg', 1, 'https://johnportfolio.fr'),
@@ -232,7 +233,8 @@ INSERT INTO students (user_id, date_naissance, ville, formation, niveau, marketi
 (44, '2004-04-02', 'Paris', 'Bachelor Marketing Digital', 3, 3, 1, 0, 'Alternance', 'Community manager, je gère plusieurs comptes de marques.', NULL, 1, NULL),
 (45, '2007-02-20', 'Marseille', 'Bachelor Design Graphique', 1, 0, 2, 0, 'Stage', 'Je débute en UI et je maquette mes premières applis sur Figma.', NULL, 1, NULL),
 (46, '2003-09-09', 'Bordeaux', 'Mastère Data', 4, 1, 0, 3, 'Alternance', 'Data engineer, je construis des pipelines en Python et SQL.', NULL, 1, NULL),
-(47, '2004-12-10', 'Chatres', 'Developpement Data et IA', 2, 0, 1, 3, 'Stage', "J'aime les chats", NULL, 1, NULL);
+(51, '2004-12-10', 'Chatres', 'Developpement Data et IA', 2, 0, 1, 3, 'Stage', "J'aime les chats", NULL, 1, 'https://portfolio-two-zeta-45.vercel.app/'),
+(52, '2006-01-01', 'Lyon', 'Bachelor Développement Web', 2, 1, 1, 2, 'Stage', 'Étudiant en développement web, je crée des sites en PHP et JavaScript.', NULL, 1, 'https://codecapture.wstr.fr/Portfolio/');
 
 INSERT INTO entreprise (user_id, adresse, siret, certifie, siteinternet, linkedin, banniere) VALUES
 (2, '27 rue Oberkampf, 75011 Paris', '88123456700018', 0, 'https://pixelforge.fr', NULL, NULL),
@@ -293,7 +295,9 @@ INSERT INTO attributions_skills (student_id, skill_id) VALUES
 (39, 1), (39, 2), (39, 18), (39, 13), (39, 17), (39, 21),
 (40, 9), (40, 8), (40, 5), (40, 22),
 (41, 4), (41, 6),
-(42, 7), (42, 2), (42, 14), (42, 21), (42, 22);
+(42, 7), (42, 2), (42, 14), (42, 21), (42, 22),
+(43, 3), (43, 10), (43, 1), (43, 17), (43, 21), (43, 22),
+(44, 3), (44, 10), (44, 1), (44, 17), (44, 21), (44, 22);
 
 INSERT INTO experiences (student_id, poste, entreprise, date_debut, date_fin) VALUES
 (1, 'Caissier (CDI étudiant)', 'Carrefour', '2026-09-01', NULL),
