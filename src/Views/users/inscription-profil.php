@@ -12,8 +12,16 @@ use function App\Helpers\e;
 // Petit raccourci pour garder la valeur saisie dans un champ
 $val = fn (string $champ): string => e((string) ($saisie[$champ] ?? ''));
 ?>
-<section class="page-form">
-<h2 class="title"><?= $estEntreprise ? 'Créer un compte entreprise' : 'Créer un compte étudiant' ?></h2>
+<section class="page-form <?= $estEntreprise ? 'page-form--bleu' : 'page-form--turquoise' ?>">
+<div class="page-form__panneau">
+    <span class="page-form__numero" aria-hidden="true">02</span>
+    <h2 class="title"><?= $estEntreprise ? 'Créer un compte entreprise' : 'Créer un compte étudiant' ?></h2>
+    <p class="page-form__texte"><?= $estEntreprise
+        ? 'Présentez votre entreprise et choisissez votre mot de passe.'
+        : 'Parlez de vous et choisissez votre mot de passe.' ?></p>
+</div>
+
+<div class="page-form__contenu">
 
 <?php if (!empty($erreurs)): ?>
     <ul class="message message-error">
@@ -23,7 +31,7 @@ $val = fn (string $champ): string => e((string) ($saisie[$champ] ?? ''));
     </ul>
 <?php endif; ?>
 
-<form class="form form-large" action="?url=inscription-store" method="post">
+<form class="form" action="?url=inscription-store" method="post">
 
     <?php if ($estEntreprise): ?>
     <!-- Profil entreprise (table entreprise) -->
@@ -75,6 +83,7 @@ $val = fn (string $champ): string => e((string) ($saisie[$champ] ?? ''));
 </form>
 
 <p class="form-lien">Votre email : <?= $val('email') ?>. <a href="?url=inscription">Modifier</a></p>
+</div>
 </section>
 
 <script src="<?= asset('assets/js/mot-de-passe.js') ?>"></script>

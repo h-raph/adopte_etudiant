@@ -1,13 +1,13 @@
 // ==========================================================================
 // MODULE — formulaires (connexion, inscription)
 // Mobile : pleine largeur, champs sur une colonne, bouton d'envoi pleine largeur.
-// Tablette+ : carte crème, champs par deux, bouton à sa taille naturelle.
+// Tablette+ : champs par deux, bouton à sa taille naturelle.
 // Couleurs : uniquement les variables SCSS de abstracts/_variables.scss
 // ==========================================================================
 @use 'sass:color';
 @use '../abstracts' as *;
 
-$form-bordure: rgba($couleur-bleu, .25);
+$form-bordure: rgba($couleur-noir, .5);
 $form-texte-doux: rgba($couleur-noir, .6);
 
 .form {
@@ -15,21 +15,6 @@ $form-texte-doux: rgba($couleur-noir, .6);
     flex-direction: column;
     gap: 1.1rem;
     color: $couleur-noir;
-
-    @include a-partir-de('tablette') {
-        max-width: $largeur-form;
-        padding: 2rem;
-        background: $couleur-creme;
-        border-radius: $rayon-12px;
-        box-shadow: 0 10px 30px rgba($couleur-bleu, .08);
-    }
-
-    // Sous-classe : formulaire d'inscription, plus large
-    &-large {
-        @include a-partir-de('tablette') {
-            max-width: $largeur-form-large;
-        }
-    }
 
     // Bouton d'envoi : pleine largeur sur mobile
     .button {
@@ -51,7 +36,6 @@ $form-texte-doux: rgba($couleur-noir, .6);
         label {
             font-size: .95rem;
             font-weight: 600;
-            color: $couleur-bleu;
         }
 
         small {
@@ -63,14 +47,13 @@ $form-texte-doux: rgba($couleur-noir, .6);
         select,
         textarea {
             width: 100%;
-            min-height: $hauteur-tactile;
+            min-height: 3rem;
             padding: .65rem .85rem;
             font: inherit;
             font-size: 1rem; // 16px minimum : évite le zoom automatique sur iPhone
             color: $couleur-noir;
             background: #fff;
             border: 1px solid $form-bordure;
-            border-radius: $rayon-8px;
             transition: border-color .15s ease, box-shadow .15s ease;
 
             &::placeholder {
@@ -78,13 +61,13 @@ $form-texte-doux: rgba($couleur-noir, .6);
             }
 
             &:hover {
-                border-color: rgba($couleur-bleu, .5);
+                border-color: $couleur-noir;
             }
 
             &:focus {
                 outline: none;
-                border-color: $couleur-bleu;
-                box-shadow: 0 0 0 3px rgba($couleur-bleu, .2);
+                border-color: $couleur-noir;
+                box-shadow: 0 0 0 3px $couleur-rose;
             }
         }
 
@@ -122,21 +105,20 @@ $form-texte-doux: rgba($couleur-noir, .6);
         }
     }
 
-    // ---------- Groupe encadré (profil étudiant / entreprise) ----------
+    // ---------- Groupe de champs (profil étudiant / entreprise) ----------
     &-group {
         display: flex;
         flex-direction: column;
         gap: 1.1rem;
-        padding: 1.25rem 1rem 1rem;
-        background: rgba(#fff, .6);
-        border: 1px solid $form-bordure;
-        border-left: 4px solid $couleur-turquoise;
-        border-radius: $rayon-8px;
+        padding: 0;
+        border: 0;
 
         legend {
-            padding: 0 .4rem;
+            padding: 0;
+            margin-bottom: 1.1rem;
+            font-size: 1.4rem;
             font-weight: 700;
-            color: $couleur-bleu;
+            line-height: 1.2;
         }
     }
 }
@@ -148,6 +130,6 @@ $form-texte-doux: rgba($couleur-noir, .6);
 
     a {
         font-weight: 600;
-        color: $couleur-rose;
+        color: color.adjust($couleur-rose, $lightness: -8%); // plus lisible en petit
     }
 }

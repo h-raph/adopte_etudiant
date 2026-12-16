@@ -2,10 +2,9 @@
 use function App\Helpers\asset;
 
 $page = $_GET['url'] ?? 'accueil';
-$accueil = $page === 'accueil';
 $compact = $page === 'messages' || str_starts_with($page, 'quiz') || ($page === 'etudiants' && ($_GET['vue'] ?? '') !== 'grille');
 ?>
-<footer class="footer<?= $compact ? ' footer--compact' : '' ?><?= $accueil ? ' footer--accueil' : '' ?>">
+<footer class="footer<?= $compact ? ' footer--compact' : '' ?>">
     <nav class="onglets" aria-label="Navigation rapide">
         <a class="onglets__lien<?= $page === 'accueil' ? ' is-actif' : '' ?>" href="?url=accueil"<?= $page === 'accueil' ? ' aria-current="page"' : '' ?>>
             <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
@@ -27,7 +26,7 @@ $compact = $page === 'messages' || str_starts_with($page, 'quiz') || ($page === 
 
     <?php if ($compact): ?>
     <div class="footer__mini">
-        <a class="footer__logo" href="?url=accueil">PÉPITE</a>
+        <a class="logo" href="?url=accueil"><img src="<?= asset('assets/img/logo.svg') ?>" alt="Pépite" width="153" height="30"></a>
         <p>&copy; <?= date('Y') ?> Pépite · Adopte un étudiant · <a href="mailto:contact@pepite.fr">contact@pepite.fr</a></p>
         <div class="footer__reseaux footer__reseaux--mini">
             <a href="#" aria-label="Instagram">
@@ -45,11 +44,7 @@ $compact = $page === 'messages' || str_starts_with($page, 'quiz') || ($page === 
     <div class="footer__classique">
         <div class="footer__colonnes">
             <div class="footer__marque">
-                <?php if ($accueil): ?>
-                    <a class="logo" href="?url=accueil"><img src="<?= asset('assets/img/logo.svg') ?>" alt="Pépite" width="153" height="30"></a>
-                <?php else: ?>
-                    <a class="footer__logo" href="?url=accueil">PÉPITE</a>
-                <?php endif; ?>
+                <a class="logo" href="?url=accueil"><img src="<?= asset('assets/img/logo.svg') ?>" alt="Pépite" width="153" height="30"></a>
                 <p>Le talent numérique qui débloque vos projets. Des étudiants en Créa, Dev et Marketing prêts à rejoindre votre équipe.</p>
             </div>
 
