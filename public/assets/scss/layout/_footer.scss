@@ -142,6 +142,154 @@
     }
 }
 
+// ---------- Page d'accueil ----------
+// Fond clair comme le header, angles droits et couleurs des étapes 01 / 02 / 03.
+// Visible à toutes les tailles : sur mobile, il se place au-dessus des onglets.
+.footer--accueil {
+    height: auto;
+    padding-bottom: calc(4.25rem + env(safe-area-inset-bottom)); // place des onglets fixes
+    color: $couleur-noir;
+    background: #fafafa;
+
+    @include a-partir-de('desktop') {
+        padding-bottom: 0;
+    }
+
+    .footer__classique {
+        display: block;
+        width: min(100% - 2rem, #{$largeur-max});
+        margin-inline: auto;
+        padding: 3rem 0 1.5rem;
+
+        @include a-partir-de('desktop') {
+            padding: 5rem 0 2rem;
+        }
+    }
+
+    .footer__colonnes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2.25rem 1rem;
+
+        @include a-partir-de('tablette') {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        @include a-partir-de('desktop') {
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 2.5rem;
+        }
+    }
+
+    .footer__marque {
+        grid-column: 1 / -1;
+
+        @include a-partir-de('desktop') {
+            grid-column: auto;
+        }
+
+        .logo {
+            width: fit-content;
+        }
+
+        p {
+            max-width: 26rem;
+            margin-top: 1.25rem;
+            font-size: 1rem;
+            font-weight: 500;
+            line-height: 1.5;
+            opacity: 1;
+
+            @include a-partir-de('desktop') {
+                max-width: 19rem;
+            }
+        }
+    }
+
+    // Réseaux : toute la ligne sur mobile, sinon les carrés s'écrasent sur les petits écrans
+    .footer__colonne:last-child {
+        grid-column: 1 / -1;
+
+        @include a-partir-de('tablette') {
+            grid-column: auto;
+        }
+    }
+
+    .footer__titre {
+        margin-bottom: .75rem;
+        font-size: 1.05rem;
+        letter-spacing: normal;
+        text-transform: none;
+        color: inherit;
+    }
+
+    .footer__colonne ul {
+        gap: 0;
+        font-size: .95rem;
+        font-weight: 500;
+    }
+
+    .footer__colonne li {
+        padding: .35rem 0;
+    }
+
+    .footer__colonne li a {
+        display: inline-block;
+        margin-block: -.35rem;
+        padding-block: .35rem; // zone plus facile à toucher au doigt
+        color: inherit;
+
+        &:hover {
+            color: inherit;
+            text-decoration-color: $couleur-rose;
+            text-decoration-thickness: 2px;
+            text-underline-offset: .3em;
+        }
+    }
+
+    .footer__colonne a:focus-visible {
+        @include focus-visible;
+    }
+
+    .footer__reseaux {
+        gap: .5rem;
+
+        a {
+            width: $hauteur-tactile;
+            height: $hauteur-tactile;
+            color: $couleur-noir;
+            background: $couleur-rose;
+            border: 0;
+            border-radius: 0;
+
+            &:nth-child(2) {
+                background: $couleur-turquoise;
+            }
+
+            &:nth-child(3) {
+                color: #fff; // le noir ne se lit pas sur le bleu
+                background: $couleur-bleu;
+            }
+
+            &:hover {
+                color: #fff;
+                background: $couleur-noir;
+            }
+        }
+    }
+
+    .footer__bas {
+        flex-wrap: wrap;
+        gap: .25rem 1.5rem;
+        font-size: .85rem;
+        border-top-color: rgba($couleur-noir, .15);
+        opacity: 1;
+
+        @include a-partir-de('desktop') {
+            margin-top: 4rem;
+        }
+    }
+}
+
 .onglets {
     position: fixed;
     right: 0;

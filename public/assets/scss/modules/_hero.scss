@@ -1,6 +1,7 @@
 // ==========================================================================
 // MODULE — haut de la page d'accueil
-// Mobile : texte puis photo sur toute la largeur. PC : texte à gauche, photo à droite.
+// Le texte (.hero), puis la photo sur toute la largeur de l'écran (.banniere).
+// Même mise en page à toutes les tailles, en plus grand sur PC.
 // ==========================================================================
 @use '../abstracts' as *;
 
@@ -15,54 +16,12 @@ body:has(.accueil) {
 }
 
 .hero {
-    // PC : l'écran coupé en deux, la photo va jusqu'au bord droit
+    padding: 3rem 1rem; // même marge que le header
+
     @include a-partir-de('desktop') {
-        position: relative;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        height: clamp(32rem, 100vh - 3.5rem, 44rem); // 3.5rem : hauteur du header
-
-        // Carrés de couleur du logo, à cheval sur le texte et la photo
-        &::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: calc(50% - 4.5rem);
-            width: 9rem;
-            height: 9rem;
-            background:
-                linear-gradient($couleur-rose 0 0) 0 100% / 50% 50% no-repeat,
-                linear-gradient($couleur-bleu 0 0) 100% 100% / 50% 50% no-repeat,
-                linear-gradient($couleur-turquoise 0 0) 100% 0 / 50% 50% no-repeat;
-        }
-    }
-
-    &__texte {
-        padding: 3rem 1rem; // même marge que le header
-
-        @include a-partir-de('desktop') {
-            align-self: center;
-            // Le texte commence sous le logo : bord gauche du contenu ($largeur-max centrée)
-            padding: 0 2rem 3rem max(1rem, 100% - #{$largeur-max * .5});
-        }
-
-        p {
-            max-width: 26rem;
-            margin: 1.5rem 0;
-            font-weight: 500;
-
-            @include a-partir-de('desktop') {
-                margin: 1.75rem 0 2.25rem;
-                font-size: 1.2rem;
-            }
-        }
-
-        .button {
-            @include a-partir-de('desktop') {
-                min-height: 3.25rem;
-                padding-inline: 1.1rem;
-            }
-        }
+        width: min(100% - 2rem, #{$largeur-max});
+        margin-inline: auto;
+        padding: 5rem 0 4rem;
     }
 
     &__title {
@@ -78,20 +37,44 @@ body:has(.accueil) {
         }
     }
 
+    &__texte {
+        p {
+            max-width: 26rem;
+            margin: 1.5rem 0;
+            font-weight: 500;
+
+            @include a-partir-de('desktop') {
+                max-width: 32rem;
+                margin-block: 1.75rem 2.25rem;
+                font-size: 1.35rem;
+            }
+        }
+
+        .button {
+            @include a-partir-de('desktop') {
+                min-height: 3.25rem;
+                padding-inline: 1.1rem;
+            }
+        }
+    }
+}
+
+.banniere {
     &__image {
         display: block;
         width: 100%;
         aspect-ratio: 20 / 19;
         object-fit: cover;
+        object-position: left; // mobile : on garde la charnière de l'ordinateur, comme sur la maquette
 
         @include a-partir-de('tablette') {
             aspect-ratio: 16 / 9;
         }
 
         @include a-partir-de('desktop') {
-            height: 100%;
-            min-height: 0;
+            height: clamp(22rem, 36vw, 34rem);
             aspect-ratio: auto;
+            object-position: 50% 62%;
         }
     }
 }

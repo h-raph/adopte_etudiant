@@ -35,7 +35,8 @@
 
     // Page d'accueil : boutons à angles droits
     &--find,
-    &--explore {
+    &--explore,
+    &--clair {
         padding: .5rem .9rem;
         border-radius: 0;
     }
@@ -52,6 +53,16 @@
         color: $couleur-bleu;
         background: none;
         border: 1px solid $couleur-bleu;
+    }
+
+    // Sur fond noir
+    &--clair {
+        color: $couleur-noir;
+        background-color: #fff;
+
+        &:hover {
+            background-color: $couleur-creme;
+        }
     }
 
     &--explore {

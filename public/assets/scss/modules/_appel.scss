@@ -1,0 +1,45 @@
+// MODULE — bloc noir en bas de la page d'accueil : inscription, ou suite logique si on est connecté
+@use '../abstracts' as *;
+
+.appel {
+    color: #fff;
+    background: $couleur-noir;
+
+    &__contenu {
+        width: min(100% - 2rem, #{$largeur-max});
+        margin-inline: auto;
+        padding: 3.5rem 0;
+
+        @include a-partir-de('desktop') {
+            padding: 6rem 0;
+        }
+    }
+
+    &__title {
+        margin: 0;
+        font-size: clamp(1.7rem, 7vw, 2.5rem);
+        font-weight: 500;
+        line-height: 1.2;
+        text-wrap: balance;
+
+        @include a-partir-de('desktop') {
+            font-size: 3rem;
+            line-height: 1.1;
+            letter-spacing: -.02em;
+        }
+    }
+
+    p {
+        max-width: 32rem;
+        margin: 1.25rem 0 2rem;
+        font-weight: 500;
+
+        @include a-partir-de('desktop') {
+            font-size: 1.2rem;
+        }
+    }
+
+    .button:focus-visible {
+        outline-color: #fff;
+    }
+}
