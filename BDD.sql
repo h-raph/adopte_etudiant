@@ -235,7 +235,7 @@ INSERT INTO students (user_id, date_naissance, ville, formation, niveau, marketi
 (45, '2007-02-20', 'Marseille', 'Bachelor Design Graphique', 1, 0, 2, 0, 'Stage', 'Je débute en UI et je maquette mes premières applis sur Figma.', NULL, 1, NULL),
 (46, '2003-09-09', 'Bordeaux', 'Mastère Data', 4, 1, 0, 3, 'Alternance', 'Data engineer, je construis des pipelines en Python et SQL.', NULL, 1, NULL),
 (51, '2004-12-10', 'Chatres', 'Developpement Data et IA', 2, 0, 1, 3, 'Stage', "J'aime les chats", NULL, 1, 'https://portfolio-two-zeta-45.vercel.app/'),
-(52, '2006-01-01', 'Lyon', 'Bachelor Développement Web', 2, 1, 1, 2, 'Stage', 'Étudiant en développement web, je crée des sites en PHP et JavaScript.', NULL, 1, 'https://codecapture.wstr.fr/Portfolio/');
+(52, '2006-01-01', 'Chartres', 'Bachelor Développement Web', 2, 2, 1, 2, 'Stage', 'Étudiant en développement web, je crée des sites en PHP et JavaScript.', NULL, 1, 'https://codecapture.wstr.fr/Portfolio/');
 
 INSERT INTO entreprise (user_id, adresse, siret, certifie, siteinternet, linkedin, banniere) VALUES
 (2, '27 rue Oberkampf, 75011 Paris', '88123456700018', 0, 'https://pixelforge.fr', NULL, NULL),
@@ -298,7 +298,7 @@ INSERT INTO attributions_skills (student_id, skill_id) VALUES
 (41, 4), (41, 6),
 (42, 7), (42, 2), (42, 14), (42, 21), (42, 22),
 (43, 3), (43, 10), (43, 1), (43, 17), (43, 21), (43, 22),
-(44, 3), (44, 10), (44, 1), (44, 17), (44, 21), (44, 22);
+(44, 3), (44, 10), (44, 1), (44, 17), (44, 21), (44, 22), (44, 7), (44, 2), (44, 11), (44, 9);
 
 INSERT INTO experiences (student_id, poste, entreprise, date_debut, date_fin) VALUES
 (1, 'Caissier (CDI étudiant)', 'Carrefour', '2026-09-01', NULL),
