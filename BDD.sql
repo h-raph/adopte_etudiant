@@ -95,6 +95,7 @@ CREATE TABLE entreprise (
     date_creation DATETIME DEFAULT CURRENT_TIMESTAMP,
     siret VARCHAR(14) NOT NULL UNIQUE,
     certifie TINYINT(1) NOT NULL DEFAULT 0,
+    siteinternet VARCHAR(255) DEFAULT NULL,
     FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -128,6 +129,7 @@ CREATE TABLE messages (
     FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+
 /* Mot de passe de tous les comptes de test : coucou */
 INSERT INTO user (nom, prenom, pseudo, email, mot_de_passe, role) VALUES
 ('smith', 'john', 'MR.Goofy', 'johnsmith12@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
@@ -146,24 +148,24 @@ INSERT INTO user (nom, prenom, pseudo, email, mot_de_passe, role) VALUES
 ('roux', 'mehdi', 'Bleu Citron', 'rh@bleucitron.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
 ('faure', 'sophie', 'Atelier Brume', 'contact@atelierbrume.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise');
 
-INSERT INTO students (user_id, date_naissance, ville, formation, niveau, marketing, design, developpement, recherche, description, photo, disponible) VALUES
-(1, '2006-03-14', 'Lyon', 'Bachelor Développement Web', 2, 0, 1, 2, 'Alternance', 'Passionné de back-end, j''aime les projets PHP bien structurés.', 'john.jpg', 1),
-(3, '2007-06-02', 'Paris', 'Bachelor Design Graphique', 1, 1, 2, 0, 'Stage', 'Je crée des identités visuelles et des maquettes Figma soignées.', 'emma.jpg', 1),
-(4, '2004-09-21', 'Bordeaux', 'Mastère Data', 4, 1, 0, 2, 'Alternance', 'Je transforme les données en tableaux de bord utiles.', 'nathan.jpg', 1),
-(5, '2005-01-30', 'Lille', 'Bachelor Marketing Digital', 3, 3, 1, 0, 'Stage', 'Réseaux sociaux, SEO et création de contenu sont mon terrain de jeu.', 'chloe.jpg', 1),
-(6, '2006-07-11', 'Nantes', 'Bachelor Développement Web', 2, 0, 2, 2, 'Stage', 'Front-end et animations CSS, je soigne chaque pixel.', 'hugo.jpg', 1),
-(7, '2003-11-05', 'Marseille', 'Mastère Direction Artistique', 5, 2, 3, 0, 'CDI', 'Directrice artistique en devenir, je pilote des projets de A à Z.', 'lea.jpg', 0),
-(8, '2007-04-18', 'Toulouse', 'Bachelor Audiovisuel', 1, 1, 2, 0, 'Stage', 'Montage, motion design et un peu de 3D sous Blender.', 'tom.jpg', 1),
-(9, '2004-02-27', 'Lyon', 'Mastère Cybersécurité', 4, 0, 0, 3, 'Alternance', 'Je sécurise les applis web et j''adore les CTF.', 'ines.jpg', 1),
-(10, '2005-08-09', 'Rennes', 'Bachelor Jeu Vidéo', 3, 0, 2, 2, 'Alternance', 'Game designer et modélisateur 3D, fan de jeux indés.', 'louis.jpg', 1),
-(11, '2006-10-23', 'Paris', 'Bachelor Marketing Digital', 2, 2, 1, 0, 'Alternance', 'Community manager créative, toujours à l''affût des tendances.', 'jade.jpg', 1),
-(12, '2005-12-01', 'Montpellier', 'Bachelor Développement Web', 3, 2, 1, 3, 'Alternance', 'Développeur full-stack qui aime aussi le growth hacking.', 'yanis.jpg', 1);
+INSERT INTO students (user_id, date_naissance, ville, formation, niveau, marketing, design, developpement, recherche, description, photo, disponible, portfolio) VALUES
+(1, '2006-03-14', 'Lyon', 'Bachelor Développement Web', 2, 0, 1, 2, 'Alternance', 'Passionné de back-end, j''aime les projets PHP bien structurés.', 'john.jpg', 1, 'https://johnportfolio.fr'),
+(3, '2007-06-02', 'Paris', 'Bachelor Design Graphique', 1, 1, 2, 0, 'Stage', 'Je crée des identités visuelles et des maquettes Figma soignées.', 'emma.jpg', 1, 'https://emmaportfolio.fr'),
+(4, '2004-09-21', 'Bordeaux', 'Mastère Data', 4, 1, 0, 2, 'Alternance', 'Je transforme les données en tableaux de bord utiles.', 'nathan.jpg', 1, 'https://nathanportfolio.fr'),
+(5, '2005-01-30', 'Lille', 'Bachelor Marketing Digital', 3, 3, 1, 0, 'Stage', 'Réseaux sociaux, SEO et création de contenu sont mon terrain de jeu.', 'chloe.jpg', 1, 'https://chloeportfolio.fr'),
+(6, '2006-07-11', 'Nantes', 'Bachelor Développement Web', 2, 0, 2, 2, 'Stage', 'Front-end et animations CSS, je soigne chaque pixel.', 'hugo.jpg', 1, 'https://hugportfolio.fr'),
+(7, '2003-11-05', 'Marseille', 'Mastère Direction Artistique', 5, 2, 3, 0, 'CDI', 'Directrice artistique en devenir, je pilote des projets de A à Z.', 'lea.jpg', 0, 'https://leaportfolio.fr'),
+(8, '2007-04-18', 'Toulouse', 'Bachelor Audiovisuel', 1, 1, 2, 0, 'Stage', 'Montage, motion design et un peu de 3D sous Blender.', 'tom.jpg', 1, 'https://tomportfolio.fr'),
+(9, '2004-02-27', 'Lyon', 'Mastère Cybersécurité', 4, 0, 0, 3, 'Alternance', 'Je sécurise les applis web et j''adore les CTF.', 'ines.jpg', 1, 'https://inesportfolio.fr'),
+(10, '2005-08-09', 'Rennes', 'Bachelor Jeu Vidéo', 3, 0, 2, 2, 'Alternance', 'Game designer et modélisateur 3D, fan de jeux indés.', 'louis.jpg', 1, 'https://louisportfolio.fr'),
+(11, '2006-10-23', 'Paris', 'Bachelor Marketing Digital', 2, 2, 1, 0, 'Alternance', 'Community manager créative, toujours à l''affût des tendances.', 'jade.jpg', 1, 'https://jadeportfolio.fr'),
+(12, '2005-12-01', 'Montpellier', 'Bachelor Développement Web', 3, 2, 1, 3, 'Alternance', 'Développeur full-stack qui aime aussi le growth hacking.', 'yanis.jpg', 1, 'https://yanisportfolio.fr');
 
-INSERT INTO entreprise (user_id, adresse, siret, certifie) VALUES
-(2, '27 rue Oberkampf, 75011 Paris', '88123456700018', 0),
-(13, '12 rue de la République, 69002 Lyon', '81234567800012', 1),
-(14, '45 avenue Jean Jaurès, 75019 Paris', '79876543200034', 0),
-(15, '8 quai des Chartrons, 33000 Bordeaux', '84512378900056', 1);
+INSERT INTO entreprise (user_id, adresse, siret, certifie, siteinternet) VALUES
+(2, '27 rue Oberkampf, 75011 Paris', '88123456700018', 0, 'https://pixelforge.fr'),
+(13, '12 rue de la République, 69002 Lyon', '81234567800012', 1, 'https://lemanu-student.fr'),
+(14, '45 avenue Jean Jaurès, 75019 Paris', '79876543200034', 0, 'https://bleucitron.fr'),
+(15, '8 quai des Chartrons, 33000 Bordeaux', '84512378900056', 1, 'https://atelierbrume.fr');
 
 INSERT INTO skills (competence) VALUES
 ('PHP'), ('SQL'), ('HTML / CSS'), ('Figma'), ('Photoshop'), ('Illustrator'),
