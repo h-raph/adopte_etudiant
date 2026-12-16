@@ -43,7 +43,7 @@ use function App\Helpers\e;
                 <span class="step__numero" aria-hidden="true">02</span>
                 <div>
                     <h3 class="step__titre">Swipez ou filtrez</h3>
-                    <p>Parcourez librement nos étudiants ou laissez-vous guider par notre quiz en quelques secondes.</p>
+                    <p>Parcourez librement nos étudiants ou laissez-vous guider par notre Divinator en quelques secondes.</p>
                 </div>
             </li>
 
