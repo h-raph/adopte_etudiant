@@ -112,11 +112,17 @@ class QuizController
         }
 
         $bonus = $etat['bonus'] === 'oui' ? 1 : 0;
+        $profils = array_slice($this->classement($etat['reponses'], $bonus), 0, Quiz::NOMBRE_RESULTATS);
+
+        if ($bonus === 1) {
+            $ange = array_values(array_filter($profils, fn (array $profil) => $this->estAnge($profil)));
+            $profils = array_fill(0, Quiz::NOMBRE_RESULTATS, $ange[0]);
+        }
 
         render('quiz/resultats', [
             'titre' => 'Divinator',
-            'profils' => array_slice($this->classement($etat['reponses'], $bonus), 0, Quiz::NOMBRE_RESULTATS),
-            'criteres' => $this->nombreCriteres($etat['reponses']) + $bonus,
+            'profils' => $profils,
+            'criteres' => $this->nombreCriteres($etat['reponses']),
         ]);
     }
 
