@@ -87,12 +87,48 @@ class UserController
 
     /* ---------- Inscription ---------- */
 
+    /** Page 1 : prénom, nom, pseudo et email. */
     public function inscription(): void
     {
         exigerInvite();
-        $this->afficherInscription();
+        // Déjà remplie si on revient de la page 2 pour corriger
+        $this->afficherInscription($_SESSION['inscription'] ?? []);
     }
 
+    /** Envoi de la page 1 : gardée en session, rien n'est encore créé en base. */
+    public function inscriptionCompte(): void
+    {
+        exigerInvite();
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('?url=inscription');
+        }
+
+        $compte = [
+            'prenom' => trim($_POST['prenom'] ?? ''),
+            'nom' => trim($_POST['nom'] ?? ''),
+            'pseudo' => trim($_POST['pseudo'] ?? ''),
+            'email' => trim($_POST['email'] ?? ''),
+        ];
+
+        $erreurs = $this->validerCompte($compte);
+        if ($erreurs !== []) {
+            $this->afficherInscription($compte, $erreurs);
+            return;
+        }
+
+        $_SESSION['inscription'] = $compte;
+        redirect('?url=inscription-profil');
+    }
+
+    /** Page 2 : profil étudiant ou entreprise, selon l'adresse email. */
+    public function inscriptionProfil(): void
+    {
+        exigerInvite();
+        $this->afficherInscriptionProfil($this->compteEnAttente());
+    }
+
+    /** Envoi de la page 2 : crée le compte et son profil. */
     public function inscriptionStore(): void
     {
         exigerInvite();
@@ -101,12 +137,17 @@ class UserController
             redirect('?url=inscription');
         }
 
-        $saisie = [
-            'role' => $_POST['role'] ?? '',
-            'prenom' => trim($_POST['prenom'] ?? ''),
-            'nom' => trim($_POST['nom'] ?? ''),
-            'pseudo' => trim($_POST['pseudo'] ?? ''),
-            'email' => trim($_POST['email'] ?? ''),
+        $compte = $this->compteEnAttente();
+        $role = User::rolePourEmail($compte['email']);
+
+        // Le pseudo ou l'email a pu être pris entre les deux pages
+        $erreurs = $this->validerCompte($compte);
+        if ($erreurs !== []) {
+            $this->afficherInscription($compte, $erreurs);
+            return;
+        }
+
+        $saisie = $compte + [
             // Étudiant
             'date_naissance' => trim($_POST['date_naissance'] ?? ''),
             'ville' => trim($_POST['ville'] ?? ''),
@@ -125,25 +166,21 @@ class UserController
         $motDePasse = $_POST['password'] ?? '';
         $confirmation = $_POST['password_confirmation'] ?? '';
 
-        $erreurs = [
-            ...$this->validerRole($saisie),
-            ...$this->validerCompte($saisie),
-            ...$this->validerMotDePasse($motDePasse, $confirmation),
-        ];
+        $erreurs = $this->validerMotDePasse($motDePasse, $confirmation);
 
-        if ($saisie['role'] === User::ROLE_ETUDIANT) {
+        if ($role === User::ROLE_ETUDIANT) {
             $erreurs = [...$erreurs, ...$this->validerEtudiant($saisie), ...$this->validerDescription($saisie)];
-        } elseif ($saisie['role'] === User::ROLE_ENTREPRISE) {
+        } else {
             $erreurs = [...$erreurs, ...$this->validerEntreprise($saisie)];
         }
 
         if ($erreurs !== []) {
-            $this->afficherInscription($saisie, $erreurs);
+            $this->afficherInscriptionProfil($saisie, $erreurs);
             return;
         }
 
         $user = (new User())
-            ->setRole($saisie['role'])
+            ->setRole($role)
             ->setPrenom($saisie['prenom'])
             ->setNom($saisie['nom'])
             ->setPseudo($saisie['pseudo'])
@@ -187,6 +224,8 @@ class UserController
             throw $e;
         }
 
+        unset($_SESSION['inscription']);
+
         // On connecte directement le nouvel utilisateur
         connecter($user);
         flash('Votre compte a bien été créé. Bienvenue ' . $user->getPseudo() . ' !');
@@ -209,24 +248,32 @@ class UserController
 
     /* ---------- Outils ---------- */
 
+    /** Les infos de la page 1, ou retour à cette page si elle n'a pas été remplie. */
+    private function compteEnAttente(): array
+    {
+        return $_SESSION['inscription'] ?? redirect('?url=inscription');
+    }
+
     private function afficherInscription(array $saisie = [], array $erreurs = []): void
     {
         render('users/inscription', [
             'titre' => 'Créer un compte',
-            'saisie' => $saisie + ['role' => User::ROLE_ETUDIANT],
+            'saisie' => $saisie,
             'erreurs' => $erreurs,
+        ]);
+    }
+
+    private function afficherInscriptionProfil(array $saisie, array $erreurs = []): void
+    {
+        render('users/inscription-profil', [
+            'titre' => 'Créer un compte',
+            'saisie' => $saisie,
+            'erreurs' => $erreurs,
+            'estEntreprise' => User::rolePourEmail($saisie['email']) === User::ROLE_ENTREPRISE,
             'niveaux' => self::NIVEAUX,
             'capacites' => self::CAPACITES,
             'recherches' => self::RECHERCHES,
         ]);
-    }
-
-    /** @return string[] */
-    private function validerRole(array $saisie): array
-    {
-        return in_array($saisie['role'], User::ROLES, true)
-            ? []
-            : ['Choisissez un type de compte : étudiant ou entreprise.'];
     }
 
     /** @return string[] */

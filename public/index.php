@@ -23,6 +23,8 @@ match ($url) {
     'connexion' => (new UserController())->connexion(),
     'connexion-verif' => (new UserController())->connexionVerif(),
     'inscription' => (new UserController())->inscription(),
+    'inscription-compte' => (new UserController())->inscriptionCompte(),
+    'inscription-profil' => (new UserController())->inscriptionProfil(),
     'inscription-store' => (new UserController())->inscriptionStore(),
     'mon-profil' => (new ProfilController())->index(),
     'profil-enregistrer' => (new ProfilController())->enregistrer(),
