@@ -1,16 +1,13 @@
 @use '../abstracts' as *;
 
-$gris-panneau: #f0f0f0;
-$gris-puce: #dcdcdc;
-
 .filtres {
     width: 100%;
     max-width: 32rem;
     max-height: 85vh;
     margin: auto auto 0;
     padding: 0;
-    color: $couleur-noir;
-    background: $gris-panneau;
+    color: var(--feuille-texte);
+    background: var(--feuille-fond);
     border: none;
     border-radius: 24px 24px 0 0;
 
@@ -35,7 +32,7 @@ $gris-puce: #dcdcdc;
         width: 4.5rem;
         height: 4px;
         margin: 0 auto 1rem;
-        background: color-mix(in srgb, $couleur-noir 30%, transparent);
+        background: var(--feuille-ligne);
         border-radius: 999px;
     }
 
@@ -60,7 +57,7 @@ $gris-puce: #dcdcdc;
         place-items: center;
         width: $hauteur-tactile;
         height: $hauteur-tactile;
-        color: $couleur-noir;
+        color: inherit;
         background: none;
         border: none;
         cursor: pointer;
@@ -74,7 +71,7 @@ $gris-puce: #dcdcdc;
         padding: 0 0 1.5rem;
         margin-bottom: 1.5rem;
         border: none;
-        border-bottom: 3px solid $gris-puce;
+        border-bottom: 3px solid var(--feuille-ligne);
     }
 
     &__legende {
@@ -100,7 +97,7 @@ $gris-puce: #dcdcdc;
     &__effacer {
         font-family: inherit;
         font-size: .85rem;
-        color: $couleur-noir;
+        color: inherit;
     }
 
     &__recommencer {
@@ -110,9 +107,9 @@ $gris-puce: #dcdcdc;
         font: inherit;
         font-size: .85rem;
         font-weight: 600;
-        color: $couleur-noir;
+        color: inherit;
         background: none;
-        border: 2px solid $couleur-noir;
+        border: 2px solid currentColor;
         border-radius: $rayon-8px;
         cursor: pointer;
 
@@ -127,8 +124,8 @@ $gris-puce: #dcdcdc;
         font: inherit;
         font-size: .85rem;
         font-weight: 600;
-        color: #fff;
-        background: $couleur-noir;
+        color: var(--bouton-texte);
+        background: var(--bouton-fond);
         border: none;
         border-radius: $rayon-8px;
         cursor: pointer;
@@ -153,9 +150,9 @@ $gris-puce: #dcdcdc;
         padding: .3rem .6rem;
         font-size: .75rem;
         font-weight: 600;
-        background: $gris-puce;
+        background: #dcdcdc;
         border-radius: 6px;
-        transition: background .15s ease, color .15s ease;
+        transition: background .15s ease, color .15s ease, box-shadow .15s ease;
     }
 
     input:checked + span {
@@ -165,6 +162,24 @@ $gris-puce: #dcdcdc;
 
     input:focus-visible + span {
         @include focus-visible;
+    }
+
+    [data-theme='sombre'] .filtres & span {
+        color: #fff;
+        background: $couleur-bleu;
+        border-radius: 4px;
+    }
+
+    [data-theme='sombre'] .filtres__groupe--couleurs &:nth-child(3n + 1) span {
+        background: $couleur-rose;
+    }
+
+    [data-theme='sombre'] .filtres__groupe--couleurs &:nth-child(3n + 2) span {
+        background: $couleur-turquoise;
+    }
+
+    [data-theme='sombre'] .filtres & input:checked + span {
+        box-shadow: 0 0 0 2px var(--feuille-fond), 0 0 0 4px var(--feuille-texte);
     }
 }
 

@@ -1,1 +1,36 @@
-/* @forward 'theme'; */
+@use '../abstracts' as *;
+
+:root,
+[data-theme='sombre'] {
+    --carte-fond: #1e1e1e;
+    --carte-texte: #fff;
+    --carte-avatar: #fff;
+    --carte-rayon: 6px;
+    --image-rayon: 3px;
+    --image-marge: .45rem;
+    --image-marge-pc: .5rem;
+    --recherche: #{$couleur-turquoise};
+    --bouton-fond: #fff;
+    --bouton-texte: #1e1e1e;
+    --bouton-rayon: 4px;
+    --feuille-fond: #1e1e1e;
+    --feuille-texte: #fff;
+    --feuille-ligne: #3a3a3a;
+}
+
+[data-theme='clair'] {
+    --carte-fond: #f2f2f2;
+    --carte-texte: #{$couleur-noir};
+    --carte-avatar: #{$couleur-noir};
+    --carte-rayon: 18px;
+    --image-rayon: 18px;
+    --image-marge: 0px;
+    --image-marge-pc: 0px;
+    --recherche: #1fb534;
+    --bouton-fond: #{$couleur-noir};
+    --bouton-texte: #fff;
+    --bouton-rayon: #{$rayon-8px};
+    --feuille-fond: #f0f0f0;
+    --feuille-texte: #{$couleur-noir};
+    --feuille-ligne: #dcdcdc;
+}

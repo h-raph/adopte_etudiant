@@ -4,6 +4,12 @@ const choix = document.querySelector('[data-choix]');
 if (pile && choix) {
     const champId = choix.querySelector('[name="student_id"]');
     const seuil = 100;
+    const attente = 300;
+    const seuilMolette = 250;
+
+    let prochainPassage = 0;
+    let cumulMolette = 0;
+    let finMolette = null;
 
     let carteTenue = null;
     let departX = 0;
@@ -39,6 +45,11 @@ if (pile && choix) {
     const partieQuiBouge = (carte) => grandEcran.matches ? carte.querySelector('.profil__visuel') : carte;
 
     const partir = (carte, choixFait) => {
+        if (Date.now() < prochainPassage) {
+            return false;
+        }
+        prochainPassage = Date.now() + attente;
+
         const direction = choixFait === 'non' ? -1 : 1;
         const cible = partieQuiBouge(carte);
 
@@ -58,6 +69,7 @@ if (pile && choix) {
 
         envoyer(carte, choixFait);
         majFormulaire();
+        return true;
     };
 
     choix.addEventListener('submit', (event) => {
@@ -114,8 +126,7 @@ if (pile && choix) {
         carteTenue = null;
         carte.classList.remove('is-oui', 'is-non');
 
-        if (Math.abs(ecartX) > seuil) {
-            partir(carte, ecartX > 0 ? 'suivant' : 'non');
+        if (Math.abs(ecartX) > seuil && partir(carte, ecartX > 0 ? 'suivant' : 'non')) {
             return;
         }
 
@@ -156,6 +167,31 @@ if (pile && choix) {
             partir(carte, 'suivant');
         } else if (event.key === 'ArrowLeft') {
             partir(carte, 'non');
+        }
+    });
+
+    document.addEventListener('wheel', (event) => {
+        const carte = carteDuDessus();
+
+        if (!grandEcran.matches || !carte || document.querySelector('dialog[open]')) {
+            return;
+        }
+
+        if (event.deltaY <= 0 || Date.now() < prochainPassage) {
+            cumulMolette = 0;
+            return;
+        }
+
+        cumulMolette += event.deltaMode === 1 ? event.deltaY * 40 : event.deltaY;
+
+        clearTimeout(finMolette);
+        finMolette = setTimeout(() => {
+            cumulMolette = 0;
+        }, 250);
+
+        if (cumulMolette >= seuilMolette) {
+            cumulMolette = 0;
+            partir(carte, 'suivant');
         }
     });
 }
