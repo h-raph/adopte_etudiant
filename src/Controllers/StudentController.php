@@ -73,11 +73,6 @@ class StudentController
             $students = array_values(array_filter($students, fn ($student) => in_array($student->getId(), $favoris, true)));
         }
 
-        $premier = (int) ($_GET['id'] ?? 0);
-        if ($premier > 0) {
-            usort($students, fn ($a, $b) => ($b->getId() === $premier) <=> ($a->getId() === $premier));
-        }
-
         render('students/' . $vue, [
             'titre' => 'Profils',
             'students' => $students,

@@ -303,12 +303,21 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
     }
 
     &--mini {
+        position: relative;
         height: 100%; // même hauteur pour toutes les cartes d'une ligne
         transition: transform .2s ease, box-shadow .2s ease;
 
         &:hover {
             transform: translateY(-4px);
             box-shadow: 0 10px 22px rgba($couleur-noir, .2);
+        }
+
+        // Le lien du nom recouvre la carte : un clic n'importe où mène au profil
+        .profil__lien::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: auto;
         }
 
         .profil__visuel {

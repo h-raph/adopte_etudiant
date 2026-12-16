@@ -16,7 +16,7 @@ $vue = 'grille';
                 <?php $estDislike = in_array($student->getId(), $dislikes, true); ?>
                 <div class="grille__case<?= $estDislike ? ' is-dislike' : '' ?>">
                 <div class="profil profil--mini">
-                    <a class="profil__visuel" href="?url=etudiants&id=<?= $student->getId() ?>&<?= e($requete) ?>" aria-label="Voir la carte de <?= e($student->getPseudo()) ?>">
+                    <a class="profil__visuel" href="?url=profil&id=<?= $student->getId() ?>" aria-label="Voir le profil de <?= e($student->getPseudo()) ?>">
                         <?php require __DIR__ . '/_visuel.php'; ?>
 
                         <?php if (in_array($student->getId(), $favoris, true)): ?>
