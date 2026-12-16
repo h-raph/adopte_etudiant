@@ -16,6 +16,17 @@ class EntrepriseRepository
         $this->pdo = Database::getInstance()->getConnexion();
     }
 
+    public function findById(int $id): ?Entreprise
+    {
+        $query = $this->pdo->prepare("SELECT * FROM entreprise WHERE id = :id");
+        $query->bindValue(':id', $id, PDO::PARAM_INT);
+        $query->execute();
+
+        $ligne = $query->fetch(PDO::FETCH_ASSOC);
+
+        return $ligne === false ? null : hydrate(Entreprise::class, $ligne);
+    }
+
     public function findByUserId(int $userId): ?Entreprise
     {
         $query = $this->pdo->prepare("SELECT * FROM entreprise WHERE user_id = :user_id");
@@ -36,10 +47,18 @@ class EntrepriseRepository
         return (int) $query->fetchColumn() > 0;
     }
 
-    public function updateAdresse(int $id, string $adresse): void
+    /** Met à jour ce que l'entreprise peut modifier elle-même (ni le SIRET, ni `certifie`). */
+    public function update(Entreprise $entreprise): void
     {
-        $query = $this->pdo->prepare("UPDATE entreprise SET adresse = :adresse WHERE id = :id");
-        $query->execute(['adresse' => $adresse, 'id' => $id]);
+        $query = $this->pdo->prepare(
+            "UPDATE entreprise SET adresse = :adresse, siteinternet = :siteinternet, linkedin = :linkedin WHERE id = :id"
+        );
+        $query->execute([
+            'adresse' => $entreprise->getAdresse(),
+            'siteinternet' => $entreprise->getSiteinternet(),
+            'linkedin' => $entreprise->getLinkedin(),
+            'id' => $entreprise->getId(),
+        ]);
     }
 
     public function insert(Entreprise $entreprise): int

@@ -14,7 +14,16 @@ $initiales ??= fn (string $nom): string => mb_strtoupper(implode('', array_map(f
     <?php endif; ?>
     <span class="conversation__avatar" aria-hidden="true"><?= e($initiales($actif['nom'])) ?></span>
     <div class="chat__identite">
-        <strong><?= e($actif['nom']) ?></strong>
+        <?php if ($role === User::ROLE_ETUDIANT): ?>
+            <strong>
+                <a href="?url=entreprise&id=<?= (int) $actif['id'] ?>"><?= e($actif['nom']) ?></a>
+                <?php if (!empty($actif['certifie'])) {
+                    require __DIR__ . '/_verifie.php';
+                } ?>
+            </strong>
+        <?php else: ?>
+            <strong><?= e($actif['nom']) ?></strong>
+        <?php endif; ?>
         <span><?= e($actif['sous_titre']) ?></span>
     </div>
 

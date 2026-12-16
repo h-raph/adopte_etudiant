@@ -56,6 +56,26 @@ class StudentRepository
         return $ligne === false ? null : hydrate(Student::class, $ligne);
     }
 
+    /**
+     * Quelques étudiants disponibles tirés au hasard (page d'accueil).
+     * @param int $saufUserId compte à ignorer (le sien, quand un étudiant est connecté)
+     * @return Student[]
+     */
+    public function findAuHasard(int $nombre, int $saufUserId = 0): array
+    {
+        $query = $this->pdo->prepare(
+            self::SELECT . " WHERE s.disponible = 1 AND s.user_id <> :sauf_user_id ORDER BY RAND() LIMIT :nombre"
+        );
+        $query->bindValue(':sauf_user_id', $saufUserId, PDO::PARAM_INT);
+        $query->bindValue(':nombre', $nombre, PDO::PARAM_INT);
+        $query->execute();
+
+        return array_map(
+            fn (array $ligne): Student => hydrate(Student::class, $ligne),
+            $query->fetchAll(PDO::FETCH_ASSOC)
+        );
+    }
+
     public function findAProposer(int $entrepriseId, array $niveaux, array $formations, array $recherches, array $exclus): array
     {
         $sql = self::SELECT . " WHERE s.disponible = 1

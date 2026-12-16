@@ -101,12 +101,7 @@ class ProfilController
 
         $erreurs = [...$this->validerCompte($saisie, $this->user->getId()), ...$this->validerEtudiant($saisie)];
 
-        // http(s) uniquement : un lien « javascript: » serait exécuté chez le visiteur
-        if ($saisie['portfolio'] !== '' && (
-            !filter_var($saisie['portfolio'], FILTER_VALIDATE_URL)
-            || !preg_match('#^https?://#i', $saisie['portfolio'])
-            || mb_strlen($saisie['portfolio']) > 255
-        )) {
+        if ($saisie['portfolio'] !== '' && !$this->lienValide($saisie['portfolio'])) {
             $erreurs[] = "Le lien du portfolio n'est pas valide (exemple : https://mon-portfolio.fr).";
         }
 
@@ -180,18 +175,24 @@ class ProfilController
 
     private function enregistrerEntreprise(Entreprise $entreprise): void
     {
-        $saisie = $this->lire(['prenom', 'nom', 'pseudo', 'email', 'adresse']);
-        $erreurs = [...$this->validerCompte($saisie, $this->user->getId()), ...$this->validerAdresse($saisie)];
+        $saisie = $this->lire(['prenom', 'nom', 'pseudo', 'email', 'adresse', 'siteinternet', 'linkedin']);
+        $erreurs = [
+            ...$this->validerCompte($saisie, $this->user->getId()),
+            ...$this->validerAdresse($saisie),
+            ...$this->validerSite($saisie),
+            ...$this->validerLinkedin($saisie),
+        ];
 
         if ($erreurs !== []) {
             $this->afficher('form-infos', $saisie, $erreurs);
             return;
         }
 
-        $this->enregistrerCompte(
-            $saisie,
-            fn () => (new EntrepriseRepository())->updateAdresse($entreprise->getId(), $saisie['adresse'])
-        );
+        $entreprise->setAdresse($saisie['adresse']);
+        $entreprise->setSiteinternet($saisie['siteinternet'] === '' ? null : $saisie['siteinternet']);
+        $entreprise->setLinkedin($saisie['linkedin'] === '' ? null : $saisie['linkedin']);
+
+        $this->enregistrerCompte($saisie, fn () => (new EntrepriseRepository())->update($entreprise));
 
         $this->terminer('Vos informations ont bien été modifiées.');
     }
@@ -405,9 +406,14 @@ class ProfilController
 
         if ($this->profil instanceof Entreprise) {
             render('users/profil-entreprise', $commun + [
+                'estMoi' => true,
                 'user' => $this->user,
                 'entreprise' => $this->profil,
-                'infos' => $compte + ['adresse' => $this->profil->getAdresse()],
+                'infos' => $compte + [
+                    'adresse' => $this->profil->getAdresse(),
+                    'siteinternet' => $this->profil->getSiteinternet(),
+                    'linkedin' => $this->profil->getLinkedin(),
+                ],
             ]);
             return;
         }

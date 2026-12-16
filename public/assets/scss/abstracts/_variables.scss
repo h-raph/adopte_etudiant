@@ -22,10 +22,6 @@ $font- : 'Futura, PT';
 // Futura (installée sur Mac), puis Trebuchet MS (Windows), puis la police système.
 $police-principale: 'futura-pt', Futura, 'Trebuchet MS', system-ui, sans-serif;
 
-// Exile (Google Fonts, chargée dans layout.php) : police « pochoir » d'affichage,
-// à réserver aux titres. Une seule graisse existe (400).
-$police-titre: 'Exile', $police-principale;
-
 // ---------- Formes et tailles ----------
 $rayon-8px: 8px;
 $rayon-12px: 12px;

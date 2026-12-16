@@ -27,6 +27,18 @@
             height: 14rem;
             border-radius: 0 0 18px 18px;
         }
+
+        // Image du site de l'entreprise : on garde le haut de la page, à toutes les largeurs
+        &--image {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 19 / 7;
+            object-fit: cover;
+            object-position: top;
+            background: none;
+            border: 1px solid $couleur-noir;
+        }
     }
 
     &__entete {
@@ -422,6 +434,18 @@
         padding: 0;
         overflow-wrap: anywhere;
         list-style: none;
+    }
+
+    &__carte {
+        display: block;
+        width: 100%;
+        height: 18rem;
+        border: 0;
+        border-radius: $rayon-12px;
+
+        @include a-partir-de('desktop') {
+            height: 24rem;
+        }
     }
 
     &__competences {

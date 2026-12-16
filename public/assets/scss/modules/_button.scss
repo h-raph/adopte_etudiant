@@ -33,8 +33,20 @@
         }
     }
 
+    // Page d'accueil : boutons à angles droits
+    &--find,
+    &--explore,
+    &--clair {
+        padding: .5rem .9rem;
+        border-radius: 0;
+    }
+
     &--find {
-        background-color: $couleur-bleu;
+        background-color: $couleur-rose;
+
+        &:hover {
+            background-color: color.adjust($couleur-rose, $lightness: -8%);
+        }
     }
 
     &--annuler {
@@ -43,8 +55,21 @@
         border: 1px solid $couleur-bleu;
     }
 
+    // Sur fond noir
+    &--clair {
+        color: $couleur-noir;
+        background-color: #fff;
+
+        &:hover {
+            background-color: $couleur-creme;
+        }
+    }
+
     &--explore {
-        background-color: $couleur-blanc;
-        color: $couleur-bleu;
+        background-color: #1c1c1c;
+
+        &:hover {
+            background-color: $couleur-noir;
+        }
     }
 }

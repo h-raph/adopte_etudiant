@@ -1,10 +1,11 @@
-<?php use function App\Helpers\e;
+<?php use function App\Helpers\asset;
+use function App\Helpers\e;
 use function App\Helpers\utilisateurConnecte; ?>
 <?php $connecte = utilisateurConnecte(); ?>
 <?php $page = $_GET['url'] ?? 'accueil'; ?>
 <header class="header">
     <div class="header-inner">
-        <a class="logo" href="?url=accueil">PÉPITE</a>
+        <a class="logo" href="?url=accueil"><img src="<?= asset('assets/img/logo.svg') ?>" alt="Pépite" width="153" height="30"></a>
 
         <nav class="header-onglets" aria-label="Navigation principale">
             <?php foreach (['accueil' => 'Accueil', 'etudiants' => 'Profils', 'messages' => 'Messages'] as $lien => $libelle): ?>

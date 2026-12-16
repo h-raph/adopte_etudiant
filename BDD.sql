@@ -94,8 +94,12 @@ CREATE TABLE entreprise (
     adresse VARCHAR(255) NOT NULL,
     date_creation DATETIME DEFAULT CURRENT_TIMESTAMP,
     siret VARCHAR(14) NOT NULL UNIQUE,
+    /* 1 = entreprise vérifiée par l'école : affiche le badge sur sa page et dans les messages */
     certifie TINYINT(1) NOT NULL DEFAULT 0,
     siteinternet VARCHAR(255) DEFAULT NULL,
+    linkedin VARCHAR(255) DEFAULT NULL,
+    /* image du site de l'entreprise : nom du fichier dans public/assets/img/entreprises/ */
+    banniere VARCHAR(255) DEFAULT NULL,
     FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -146,7 +150,9 @@ INSERT INTO user (nom, prenom, pseudo, email, mot_de_passe, role) VALUES
 ('lefebvre', 'yanis', 'YanisDev', 'yanis.lefebvre@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
 ('garnier', 'claire', 'Pixel Forge', 'contact@pixelforge.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
 ('roux', 'mehdi', 'Bleu Citron', 'rh@bleucitron.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
-('faure', 'sophie', 'Atelier Brume', 'contact@atelierbrume.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise');
+('faure', 'sophie', 'Atelier Brume', 'contact@atelierbrume.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
+/* Vraie entreprise, infos publiques ; le contact et l'email sont fictifs */
+('exemple', 'contact', 'Alsacréations', 'alsacreations@example.com', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise');
 
 INSERT INTO students (user_id, date_naissance, ville, formation, niveau, marketing, design, developpement, recherche, description, photo, disponible, portfolio) VALUES
 (1, '2006-03-14', 'Lyon', 'Bachelor Développement Web', 2, 0, 1, 2, 'Alternance', 'Passionné de back-end, j''aime les projets PHP bien structurés.', 'john.jpg', 1, 'https://johnportfolio.fr'),
@@ -161,11 +167,12 @@ INSERT INTO students (user_id, date_naissance, ville, formation, niveau, marketi
 (11, '2006-10-23', 'Paris', 'Bachelor Marketing Digital', 2, 2, 1, 0, 'Alternance', 'Community manager créative, toujours à l''affût des tendances.', 'jade.jpg', 1, 'https://jadeportfolio.fr'),
 (12, '2005-12-01', 'Montpellier', 'Bachelor Développement Web', 3, 2, 1, 3, 'Alternance', 'Développeur full-stack qui aime aussi le growth hacking.', 'yanis.jpg', 1, 'https://yanisportfolio.fr');
 
-INSERT INTO entreprise (user_id, adresse, siret, certifie, siteinternet) VALUES
-(2, '27 rue Oberkampf, 75011 Paris', '88123456700018', 0, 'https://pixelforge.fr'),
-(13, '12 rue de la République, 69002 Lyon', '81234567800012', 1, 'https://lemanu-student.fr'),
-(14, '45 avenue Jean Jaurès, 75019 Paris', '79876543200034', 0, 'https://bleucitron.fr'),
-(15, '8 quai des Chartrons, 33000 Bordeaux', '84512378900056', 1, 'https://atelierbrume.fr');
+INSERT INTO entreprise (user_id, adresse, siret, certifie, siteinternet, linkedin, banniere) VALUES
+(2, '27 rue Oberkampf, 75011 Paris', '88123456700018', 0, 'https://pixelforge.fr', NULL, NULL),
+(13, '12 rue de la République, 69002 Lyon', '81234567800012', 1, 'https://lemanu-student.fr', 'https://www.linkedin.com/company/pixel-forge-exemple', NULL),
+(14, '45 avenue Jean Jaurès, 75019 Paris', '79876543200034', 0, 'https://bleucitron.fr', NULL, NULL),
+(15, '8 quai des Chartrons, 33000 Bordeaux', '84512378900056', 1, 'https://atelierbrume.fr', 'https://www.linkedin.com/company/atelier-brume-exemple', NULL),
+(16, '10 place du Temple Neuf, 67000 Strasbourg', '48794250000033', 1, 'https://www.alsacreations.fr', 'https://www.linkedin.com/company/alsacreations/', 'alsacreations.jpg');
 
 INSERT INTO skills (competence) VALUES
 ('PHP'), ('SQL'), ('HTML / CSS'), ('Figma'), ('Photoshop'), ('Illustrator'),

@@ -8,42 +8,41 @@
     position: sticky;
     top: 0;
     z-index: 10;
-    color: $couleur-blanc;
-    background: $couleur-bleu;
+    color: $couleur-noir;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba($couleur-noir, .35);
 
     &-onglets {
         display: none;
 
         @include a-partir-de('desktop') {
             display: flex;
-            gap: .5rem;
+            gap: 2rem;
             margin-left: auto;
-            margin-right: 1.5rem;
+            margin-right: 2rem;
         }
 
         &__lien {
-            padding: .5rem 1rem;
+            padding: .5rem 0;
             font-family: $police-principale;
             font-size: .95rem;
             font-weight: 600;
-            color: rgba($couleur-blanc, .75);
+            color: rgba($couleur-noir, .7);
             text-decoration: none;
-            border-radius: 999px;
-            transition: color .15s ease, background .15s ease;
+            border-bottom: 3px solid transparent;
+            transition: color .15s ease, border-color .15s ease;
 
             &:hover {
-                color: $couleur-blanc;
-                background: rgba($couleur-blanc, .1);
+                color: $couleur-noir;
             }
 
             &.is-actif {
-                color: $couleur-bleu;
-                background: $couleur-blanc;
+                color: $couleur-noir;
+                border-color: $couleur-rose;
             }
 
             &:focus-visible {
-                outline: 2px solid $couleur-blanc;
-                outline-offset: 2px;
+                @include focus-visible;
             }
         }
     }
