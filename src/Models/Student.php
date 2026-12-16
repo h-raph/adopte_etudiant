@@ -27,6 +27,7 @@ class Student
     private string $recherche = '';
     private string $description = '';
     private ?string $photo = null;
+    private ?string $banniere = null;
     private bool $disponible = false;
     private ?string $portfolio = null;
     private ?string $cv = null;
@@ -227,6 +228,16 @@ class Student
     public function setPhoto(?string $photo): void
     {
         $this->photo = $photo;
+    }
+
+    public function getBanniere(): ?string
+    {
+        return $this->banniere;
+    }
+
+    public function setBanniere(?string $banniere): void
+    {
+        $this->banniere = $banniere;
     }
 
     public function getPortfolio(): ?string
