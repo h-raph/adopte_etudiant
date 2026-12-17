@@ -27,6 +27,7 @@ use function App\Helpers\e; ?>
 </form>
 
 <p class="form-lien">Pas encore de compte ? <a href="?url=inscription">Créer un compte</a></p>
+</div>
 </section>
 
 <script src="<?= asset('assets/js/mot-de-passe.js') ?>"></script>

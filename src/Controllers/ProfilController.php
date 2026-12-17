@@ -122,7 +122,11 @@ class ProfilController
         $saisie['nom'] = formaterNom($saisie['nom']);
         $saisie['ville'] = $saisie['code_postal'] === '' ? $student->getVille() : (Localisation::villeProche($saisie['code_postal']) ?? '');
 
-        $erreurs = [...$this->validerCompte($saisie, $this->user->getId()), ...$this->validerEtudiant($saisie)];
+        $erreurs = [
+            ...$this->validerCompte($saisie, $this->user->getId()),
+            ...$this->validerEmailRole($saisie['email'], $this->user->getRole()),
+            ...$this->validerEtudiant($saisie),
+        ];
 
         if ($saisie['portfolio'] !== '' && !$this->lienValide($saisie['portfolio'])) {
             $erreurs[] = "Le lien du portfolio n'est pas valide (exemple : https://mon-portfolio.fr).";
@@ -201,6 +205,7 @@ class ProfilController
         $saisie['nom'] = formaterNom($saisie['nom']);
         $erreurs = [
             ...$this->validerCompte($saisie, $this->user->getId()),
+            ...$this->validerEmailRole($saisie['email'], $this->user->getRole()),
             ...$this->validerAdresse($saisie),
             ...$this->validerSite($saisie),
             ...$this->validerLinkedin($saisie),

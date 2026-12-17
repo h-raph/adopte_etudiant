@@ -1,7 +1,7 @@
 // ==========================================================================
 // MODULE — formulaires (connexion, inscription)
 // Mobile : pleine largeur, champs sur une colonne, bouton d'envoi pleine largeur.
-// Tablette+ : carte crème, champs par deux, bouton à sa taille naturelle.
+// Tablette+ : champs par deux, bouton à sa taille naturelle.
 // Couleurs : uniquement les variables SCSS de abstracts/_variables.scss
 // ==========================================================================
 @use 'sass:color';
@@ -63,7 +63,7 @@ $form-texte-doux: rgba($couleur-noir, .6);
         select,
         textarea {
             width: 100%;
-            min-height: $hauteur-tactile;
+            min-height: 3rem;
             padding: .65rem .85rem;
             font: inherit;
             font-size: 1rem; // 16px minimum : évite le zoom automatique sur iPhone
@@ -124,7 +124,7 @@ $form-texte-doux: rgba($couleur-noir, .6);
         }
     }
 
-    // ---------- Groupe encadré (profil étudiant / entreprise) ----------
+    // ---------- Groupe de champs (profil étudiant / entreprise) ----------
     &-group {
         display: flex;
         flex-direction: column;
@@ -204,7 +204,7 @@ $form-texte-doux: rgba($couleur-noir, .6);
 
     a {
         font-weight: 600;
-        color: $couleur-rose;
+        color: color.adjust($couleur-rose, $lightness: -8%); // plus lisible en petit
     }
 }
 

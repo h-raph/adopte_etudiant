@@ -9,7 +9,6 @@
     color: var(--feuille-texte);
     background: var(--feuille-fond);
     border: none;
-    border-radius: 24px 24px 0 0;
 
     &::backdrop {
         background: rgba($couleur-noir, .45);
@@ -21,7 +20,6 @@
 
     @include a-partir-de('tablette') {
         margin: auto;
-        border-radius: 24px;
     }
 
     &__form {
@@ -33,7 +31,6 @@
         height: 4px;
         margin: 0 auto 1rem;
         background: var(--feuille-ligne);
-        border-radius: 999px;
     }
 
     &__entete {
@@ -110,7 +107,6 @@
         color: inherit;
         background: none;
         border: 2px solid currentColor;
-        border-radius: $rayon-8px;
         cursor: pointer;
 
         &:focus-visible {
@@ -127,7 +123,6 @@
         color: var(--bouton-texte);
         background: var(--bouton-fond);
         border: none;
-        border-radius: $rayon-8px;
         cursor: pointer;
 
         &:focus-visible {
@@ -151,7 +146,6 @@
         font-size: .75rem;
         font-weight: 600;
         background: #dcdcdc;
-        border-radius: 6px;
         transition: background .15s ease, color .15s ease, box-shadow .15s ease;
     }
 
@@ -167,7 +161,6 @@
     [data-theme='sombre'] .filtres & span {
         color: #fff;
         background: $couleur-bleu;
-        border-radius: 4px;
     }
 
     [data-theme='sombre'] .filtres & input[value='Design Création Numérique'] + span {

@@ -18,6 +18,16 @@ body {
     font-family: $police-principale;
     font-size: 1rem;
     line-height: 1.5;
+    color: $couleur-noir;
+    background: $couleur-fond;
+}
+
+// Angles droits partout (iOS arrondit les champs par défaut)
+button,
+input,
+select,
+textarea {
+    border-radius: 0;
 }
 
 img {

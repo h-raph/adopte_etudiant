@@ -7,7 +7,6 @@
 .message {
     padding: .75rem 1rem;
     border: 1px solid transparent;
-    border-radius: $rayon-8px;
 
     @include a-partir-de('tablette') {
         max-width: $largeur-form;

@@ -1,22 +1,115 @@
 // ==========================================================================
 // LAYOUT — pages de formulaire (connexion, inscription)
-// Remet des marges et centre le contenu, puisque .container n'est plus utilisé.
-// <section class="page-form"> … </section>  (+ page-form--etroit pour la connexion)
+// Même style que l'accueil : aplats de couleur, angles droits, texte noir.
+// Un panneau de couleur, puis le formulaire : l'un sous l'autre sur mobile, côte à côte sur PC.
+// <section class="page-form page-form--rose">
+//     <div class="page-form__panneau"> … </div>
+//     <div class="page-form__contenu"> … </div>
+// </section>
 // ==========================================================================
 @use '../abstracts' as *;
 
 .page-form {
     width: min(100% - 2rem, #{$largeur-form-large});
     margin-inline: auto;
-    padding-block: 1.5rem 2.5rem;
+    padding-block: 1.5rem 3rem;
+    color: $couleur-noir;
 
     @include a-partir-de('tablette') {
-        padding-block: 2.5rem 3.5rem;
+        padding-block: 2.5rem 4rem;
     }
 
-    // Connexion : même largeur que le petit formulaire
-    &--etroit {
-        width: min(100% - 2rem, #{$largeur-form});
+    @include a-partir-de('desktop') {
+        display: grid;
+        grid-template-columns: 20rem 1fr;
+        gap: 4rem;
+        width: min(100% - 2rem, #{$largeur-max}); // aligné sur le header
+        padding-block: 4rem 6rem;
+    }
+
+    // ---------- Panneau de couleur ----------
+    &__panneau {
+        padding: 1.5rem;
+
+        @include a-partir-de('desktop') {
+            min-height: 26rem;
+            padding: 2rem;
+        }
+    }
+
+    &--rose &__panneau {
+        background: $couleur-rose;
+    }
+
+    &--turquoise &__panneau {
+        background: $couleur-turquoise;
+    }
+
+    &--bleu &__panneau {
+        color: #fff; // le noir ne se lit pas sur le bleu
+        background: $couleur-bleu;
+    }
+
+    &--noir &__panneau {
+        color: #fff;
+        background: $couleur-noir;
+    }
+
+    &__numero {
+        display: block;
+        margin-bottom: 1rem;
+        font-size: 2.9rem;
+        font-weight: 500;
+        line-height: 1;
+
+        @include a-partir-de('desktop') {
+            margin-bottom: 2.5rem;
+            font-size: 5rem;
+        }
+    }
+
+    .title {
+        margin: 0;
+        font-size: clamp(1.7rem, 7vw, 2.5rem);
+        font-weight: 500;
+        line-height: 1.1;
+        letter-spacing: -.02em;
+        text-wrap: balance;
+    }
+
+    &__texte {
+        margin: .75rem 0 0;
+        font-weight: 500;
+        text-wrap: pretty;
+
+        @include a-partir-de('desktop') {
+            margin-top: 1.25rem;
+            font-size: 1.1rem;
+        }
+    }
+
+    // ---------- Formulaire ----------
+    &__contenu {
+        min-width: 0;
+        margin-top: 2rem;
+
+        @include a-partir-de('desktop') {
+            margin-top: 0;
+        }
+    }
+
+    .button {
+        min-height: 3.25rem;
+    }
+
+    .message {
+        max-width: none;
+        margin: 0 0 1.5rem;
+    }
+
+    .form-lien {
+        margin-bottom: 0;
+        overflow-wrap: anywhere; // un long email ne déborde pas sur mobile
     }
 }
 

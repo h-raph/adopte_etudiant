@@ -15,7 +15,6 @@
     font-size: medium;
     font-weight: 600;
     color: #fff;
-    border-radius: $rayon-8px;
     text-decoration: none;
     cursor: pointer;
     border: none;
@@ -33,12 +32,11 @@
         }
     }
 
-    // Page d'accueil : boutons à angles droits
+    // Page d'accueil
     &--find,
     &--explore,
     &--clair {
         padding: .5rem .9rem;
-        border-radius: 0;
     }
 
     &--find {
@@ -50,9 +48,9 @@
     }
 
     &--annuler {
-        color: $couleur-bleu;
+        color: $couleur-noir;
         background: none;
-        border: 1px solid $couleur-bleu;
+        border: 1px solid $couleur-noir;
     }
 
     // Sur fond noir

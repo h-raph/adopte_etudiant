@@ -43,6 +43,8 @@ $retourGalerie = '?url=etudiants&vue=grille&' . http_build_query($optionsGalerie
                             </a>
                         </h2>
                         <p class="profil__formation"><?= e($student->getFormation()) ?> - <?= e($student->getNiveauLabel()) ?></p>
+                        <?php // Mobile : ouvre le profil, où se trouve le bouton de messagerie ?>
+                        <a class="profil__contacter" href="?url=profil&id=<?= $student->getId() ?>" aria-label="Contacter <?= e($student->getPseudo()) ?>">Contacter</a>
                     </div>
                 </div>
 

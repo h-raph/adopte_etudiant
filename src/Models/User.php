@@ -14,6 +14,8 @@ class User
     public const ROLE_ENTREPRISE = 'entreprise';
     public const ROLE_ADMIN = 'admin';
     public const ROLES = [self::ROLE_ETUDIANT, self::ROLE_ENTREPRISE];
+
+    // Fin des adresses email données par l'école : c'est elle qui identifie un étudiant
     public const DOMAINE_ETUDIANT = '@lamanu-student.fr';
 
     private ?int $id = null;

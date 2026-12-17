@@ -6,11 +6,6 @@
 @use 'sass:list';
 @use '../abstracts' as *;
 
-// Fond de toute la page, y compris sous le contenu sur les grands écrans
-body:has(.accueil) {
-    background: #fafafa;
-}
-
 .accueil {
     font-family: $police-principale;
     color: $couleur-noir;

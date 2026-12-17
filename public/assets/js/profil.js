@@ -84,6 +84,15 @@ document.querySelectorAll('[data-fichier]').forEach((champ) => {
     });
 });
 
+// Photo et bannière : envoyées dès que l'image est choisie
+document.querySelectorAll('[data-envoi-auto]').forEach((champ) => {
+    champ.addEventListener('change', () => {
+        if (champ.files[0] && champ.checkValidity()) {
+            champ.form.requestSubmit();
+        }
+    });
+});
+
 document.querySelectorAll('[data-confirmer]').forEach((formulaire) => {
     formulaire.addEventListener('submit', (event) => {
         if (!window.confirm(formulaire.dataset.confirmer)) {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Models\User;
 use App\Models\UserRepository;
 use DateTime;
 
@@ -58,6 +59,26 @@ trait ValidationProfil
             $alternance => 'Alternance',
             default => '',
         };
+    }
+
+    /**
+     * L'email doit correspondre au type de compte : une adresse de l'école
+     * pour un étudiant, n'importe quelle autre pour une entreprise.
+     * @return string[]
+     */
+    private function validerEmailRole(string $email, string $role): array
+    {
+        $emailEtudiant = User::estEmailEtudiant($email);
+
+        if ($role === User::ROLE_ETUDIANT && !$emailEtudiant) {
+            return ['Un compte étudiant doit utiliser une adresse email ' . User::DOMAINE_ETUDIANT . '.'];
+        }
+
+        if ($role === User::ROLE_ENTREPRISE && $emailEtudiant) {
+            return ['Les adresses email ' . User::DOMAINE_ETUDIANT . ' sont réservées aux comptes étudiants.'];
+        }
+
+        return [];
     }
 
     /** @return string[] */

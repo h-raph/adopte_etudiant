@@ -4,7 +4,7 @@ use function App\Helpers\e;
 /**
  * Champs du compte (table user), communs à l'inscription et à la modification du profil.
  * @var \Closure $val
- * @var bool $estEntreprise
+ * @var string $aidePseudo  précision à côté du pseudo (vide pour un étudiant)
  */
 ?>
     <div class="form-row">

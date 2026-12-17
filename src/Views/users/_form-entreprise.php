@@ -4,7 +4,7 @@ use function App\Helpers\e;
 $formulaire = 'form-infos';
 $saisie = $ouvert === $formulaire ? $saisieErreur : $infos;
 $val = fn (string $champ): string => e((string) ($saisie[$champ] ?? ''));
-$estEntreprise = true;
+$aidePseudo = "(nom affiché de l'entreprise)";
 ?>
 <form class="form fiche__form" id="form-infos" action="?url=profil-enregistrer<?= $suffixeAdmin ?? '' ?>" method="post" enctype="multipart/form-data" data-form<?= $ouvert === $formulaire ? '' : ' hidden' ?>>
     <?php require __DIR__ . '/_erreurs.php'; ?>

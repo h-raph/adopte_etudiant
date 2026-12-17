@@ -5,6 +5,7 @@ $couleur-bleu: #1C4E6D;
 $couleur-turquoise: #50B9A8;
 $couleur-blanc: #F5F5F5;
 $couleur-creme: #F7EDE2;
+$couleur-fond: #fafafa; // fond de toutes les pages
 
 $couleur-erreur: #a12626;
 $couleur-erreur-fond: #fdecec;
@@ -23,6 +24,7 @@ $font- : 'Futura, PT';
 $police-principale: 'futura-pt', Futura, 'Trebuchet MS', system-ui, sans-serif;
 
 // ---------- Formes et tailles ----------
+// Rayons utilisés par les modules de la refonte inscription (admin, vérification…)
 $rayon-8px: 8px;
 $rayon-12px: 12px;
 $hauteur-tactile: 2.75rem; // 44px : taille minimale conseillée pour un doigt

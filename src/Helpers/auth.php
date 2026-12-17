@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Helpers;
 
 use App\Models\DemandeVerificationRepository;
+use App\Models\StudentRepository;
 use App\Models\User;
 
 /** Enregistre l'utilisateur en session après une connexion ou une inscription réussie. */
@@ -44,6 +45,18 @@ function estConnecte(): bool
 function utilisateurConnecte(): ?array
 {
     return $_SESSION['user'] ?? null;
+}
+
+/** Photo de l'étudiant connecté, lue en base pour être toujours à jour (les entreprises n'en ont pas). */
+function photoConnecte(): ?string
+{
+    $user = utilisateurConnecte();
+
+    if ($user === null || $user['role'] !== User::ROLE_ETUDIANT) {
+        return null;
+    }
+
+    return (new StudentRepository())->findByUserId($user['id'])?->getPhoto();
 }
 
 /** À appeler en haut d'une action réservée aux utilisateurs connectés. */

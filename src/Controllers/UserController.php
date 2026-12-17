@@ -91,6 +91,7 @@ class UserController
 
     /* ---------- Inscription ---------- */
 
+    /** Page 1 : prénom, nom, pseudo et email. */
     public function inscription(): void
     {
         exigerInvite();
@@ -135,6 +136,7 @@ class UserController
         echo Localisation::villeProche(trim($_GET['cp'] ?? '')) ?? '';
     }
 
+    /** Envoi de la page 2 : crée le compte et son profil. */
     public function inscriptionStore(): void
     {
         exigerInvite();
@@ -146,8 +148,8 @@ class UserController
         $compte = $this->compteEnAttente();
         $role = User::rolePourEmail($compte['email']);
 
+        // Le pseudo ou l'email a pu être pris entre les deux pages
         $erreurs = $this->validerCompte($compte);
-
         if ($erreurs !== []) {
             $this->afficherInscription($compte, $erreurs);
             return;
@@ -255,6 +257,7 @@ class UserController
 
     /* ---------- Outils ---------- */
 
+    /** Les infos de la page 1, ou retour à cette page si elle n'a pas été remplie. */
     private function compteEnAttente(): array
     {
         return $_SESSION['inscription'] ?? redirect('?url=inscription');
