@@ -8,6 +8,6 @@ if (boutonTheme) {
 
         document.documentElement.dataset.theme = nouveau;
         document.cookie = 'theme=' + nouveau + '; path=/; max-age=31536000; SameSite=Lax';
-        texteTheme.textContent = nouveau === 'clair' ? 'Thème sombre' : 'Thème clair';
+        texteTheme.textContent = nouveau === 'clair' ? 'PÉPITE theme' : 'Classic theme';
     });
 }

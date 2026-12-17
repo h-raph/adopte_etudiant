@@ -28,9 +28,11 @@ class Student
     private string $description = '';
     private ?string $photo = null;
     private ?string $banniere = null;
+    private ?string $projet = null;
     private bool $disponible = false;
+    private bool $masque = false;
+    private string $role = '';
     private ?string $portfolio = null;
-    private ?string $cv = null;
 
     public function __construct(string $nom = '', string $prenom = '', string $email = '', string $dateNaissance = '', string $ville = '', string $formation = '', int $niveau = 0, int $marketing = 0, int $design = 0, int $developpement = 0, string $recherche = '', string $description = '', ?string $photo = null, bool $disponible = false)
     {
@@ -87,6 +89,15 @@ class Student
             1, 2, 3 => 'B' . $this->niveau,
             4, 5 => 'M' . ($this->niveau - 3),
             default => '?',
+        };
+    }
+
+    public function getRechercheLabel(): string
+    {
+        return match ($this->recherche) {
+            'Alternance' => "d'une alternance",
+            'Stage ou alternance' => "d'un stage ou d'une alternance",
+            default => "d'un " . mb_strtolower($this->recherche),
         };
     }
 
@@ -240,6 +251,16 @@ class Student
         $this->banniere = $banniere;
     }
 
+    public function getProjet(): ?string
+    {
+        return $this->projet;
+    }
+
+    public function setProjet(?string $projet): void
+    {
+        $this->projet = $projet;
+    }
+
     public function getPortfolio(): ?string
     {
         return $this->portfolio;
@@ -250,16 +271,6 @@ class Student
         $this->portfolio = $portfolio;
     }
 
-    public function getCv(): ?string
-    {
-        return $this->cv;
-    }
-
-    public function setCv(?string $cv): void
-    {
-        $this->cv = $cv;
-    }
-
     public function isDisponible(): bool
     {
         return $this->disponible;
@@ -268,5 +279,30 @@ class Student
     public function setDisponible(bool $disponible): void
     {
         $this->disponible = $disponible;
+    }
+
+    public function isMasque(): bool
+    {
+        return $this->masque;
+    }
+
+    public function setMasque(bool $masque): void
+    {
+        $this->masque = $masque;
+    }
+
+    public function getRole(): string
+    {
+        return $this->role;
+    }
+
+    public function setRole(string $role): void
+    {
+        $this->role = $role;
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
     }
 }

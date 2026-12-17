@@ -1,8 +1,11 @@
 <?php
 use function App\Helpers\asset;
+use function App\Helpers\estAdmin;
+use function App\Helpers\pastilleDemandes;
 
 $page = $_GET['url'] ?? 'accueil';
-$compact = $page === 'messages' || str_starts_with($page, 'quiz') || ($page === 'etudiants' && ($_GET['vue'] ?? '') !== 'grille');
+$accueil = $page === 'accueil';
+$compact = in_array($page, ['messages', 'verification', 'connexion', 'inscription', 'connexion-verif', 'inscription-compte', 'inscription-profil', 'inscription-store', 'mon-profil', 'profil-enregistrer', 'profil', 'entreprise'], true) || str_starts_with($page, 'quiz') || ($page === 'etudiants' && ($_GET['vue'] ?? '') !== 'grille');
 ?>
 <footer class="footer<?= $compact ? ' footer--compact' : '' ?>">
     <nav class="onglets" aria-label="Navigation rapide">
@@ -22,6 +25,15 @@ $compact = $page === 'messages' || str_starts_with($page, 'quiz') || ($page === 
             <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
             <span>Messages</span>
         </a>
+        <?php if (estAdmin()): ?>
+            <a class="onglets__lien<?= $page === 'admin' ? ' is-actif' : '' ?>" href="?url=admin"<?= $page === 'admin' ? ' aria-current="page"' : '' ?>>
+                <span class="onglets__icone">
+                    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <?= pastilleDemandes() ?>
+                </span>
+                <span>Demandes</span>
+            </a>
+        <?php endif; ?>
     </nav>
 
     <?php if ($compact): ?>

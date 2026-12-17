@@ -14,7 +14,7 @@ class Entreprise
     private bool $certifie = false;
     private ?string $siteinternet = null;
     private ?string $linkedin = null;
-    private ?string $banniere = null;
+    private ?string $photo = null;
     private ?string $dateCreation = null;
 
     public function getId(): ?int
@@ -83,6 +83,17 @@ class Entreprise
         return $this;
     }
 
+    public function getPhoto(): ?string
+    {
+        return $this->photo;
+    }
+
+    public function setPhoto(?string $photo): self
+    {
+        $this->photo = $photo;
+        return $this;
+    }
+
     public function getSiteinternet(): ?string
     {
         return $this->siteinternet;
@@ -94,16 +105,6 @@ class Entreprise
         return $this;
     }
 
-    public function getBanniere(): ?string
-    {
-        return $this->banniere;
-    }
-
-    public function setBanniere(?string $banniere): self
-    {
-        $this->banniere = $banniere;
-        return $this;
-    }
 
     public function getDateCreation(): ?string
     {

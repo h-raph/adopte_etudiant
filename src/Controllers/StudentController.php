@@ -9,10 +9,11 @@ use App\Models\Entreprise;
 use App\Models\EntrepriseRepository;
 use App\Models\ExperienceRepository;
 use App\Models\FavoriteRepository;
-use App\Models\ProjetRepository;
+use App\Models\Student;
 use App\Models\StudentRepository;
 use App\Models\User;
 
+use function App\Helpers\estAdmin;
 use function App\Helpers\flash;
 use function App\Helpers\redirect;
 use function App\Helpers\render;
@@ -20,7 +21,7 @@ use function App\Helpers\utilisateurConnecte;
 
 class StudentController
 {
-    public const ANNEES = [1 => 'Bac +1', 2 => 'Bac +2', 3 => 'Bac +3', 4 => 'Bac +4', 5 => 'Bac +5'];
+    public const ANNEES = [1 => 'B1', 2 => 'B2', 3 => 'B3', 4 => 'M1', 5 => 'M2'];
 
     private StudentRepository $students;
     private EntrepriseRepository $entreprises;
@@ -63,7 +64,8 @@ class StudentController
             $filtres['niveau'],
             $filtres['formation'],
             $filtres['recherche'],
-            $exclus
+            $exclus,
+            estAdmin()
         );
 
         $favoris = $entreprise === null ? [] : $this->favoris->findStudentIdsEntreprise($entreprise->getId());
@@ -76,7 +78,6 @@ class StudentController
         render('students/' . $vue, [
             'titre' => 'Profils',
             'students' => $students,
-            'imagesProjets' => (new ProjetRepository())->findImagesPhares(),
             'filtres' => $filtres,
             'requete' => http_build_query($filtres),
             'annees' => self::ANNEES,
@@ -89,6 +90,8 @@ class StudentController
             'tous' => $tous,
             'connecte' => $user !== null,
             'role' => utilisateurConnecte()['role'] ?? null,
+            'estAdmin' => estAdmin(),
+            'retourAdmin' => '?' . ($_SERVER['QUERY_STRING'] ?? ''),
         ]);
     }
 
@@ -101,19 +104,33 @@ class StudentController
             redirect('?url=mon-profil');
         }
 
+        if ($student !== null && estAdmin()) {
+            redirect('?url=mon-profil&compte=' . $student->getUserId());
+        }
+
+        if ($student !== null && ($student->isMasque() || $student->isAdmin())) {
+            (new HomeController())->notFound();
+            return;
+        }
+
         // Un étudiant indisponible n'apparaît pas dans les listes : sa page non plus
         if ($student === null || !$student->isDisponible()) {
             (new HomeController())->notFound();
             return;
         }
 
+        $retour = $_GET['retour'] ?? '';
+        $competences = $this->students->findCompetencesParEtudiant();
+
         render('students/profil', [
             'titre' => $student->getPseudo(),
+            'retour' => str_starts_with($retour, '?url=etudiants') ? $retour : null,
             'student' => $student,
             'competences' => $this->students->findCompetences($student->getId()),
             'experiences' => (new ExperienceRepository())->findByStudentId($student->getId()),
-            'projets' => (new ProjetRepository())->findByStudentId($student->getId()),
             'estMoi' => false,
+            'recommandations' => $this->recommandations($student, $competences),
+            'themes' => $this->themesRares($competences),
             'role' => utilisateurConnecte()['role'] ?? null,
         ]);
     }
@@ -141,6 +158,11 @@ class StudentController
 
         parse_str($_POST['retour'] ?? '', $retour);
         $filtres = $this->recupFiltres($retour, $this->students->findFormations());
+
+        if (($_POST['vue'] ?? '') === 'grille') {
+            $options = array_filter(['favoris' => $retour['favoris'] ?? null, 'tous' => $retour['tous'] ?? null]);
+            redirect('?url=etudiants&vue=grille&' . http_build_query($options + $filtres));
+        }
 
         redirect('?url=etudiants&' . http_build_query($filtres));
     }
@@ -185,6 +207,108 @@ class StudentController
         $options = array_filter(['favoris' => $retour['favoris'] ?? null, 'tous' => $retour['tous'] ?? null]);
 
         redirect('?url=etudiants&vue=grille&' . http_build_query($options + $filtres));
+    }
+
+    private function recommandations(Student $student, array $competences): array
+    {
+        $siennes = $competences[$student->getId()] ?? [];
+
+        $candidats = [];
+        foreach ($this->students->findRecommandables($student->getId(), utilisateurConnecte()['id'] ?? 0) as $autre) {
+            $candidats[] = $this->comparer($student, $autre, $siennes, $competences[$autre->getId()] ?? []);
+        }
+
+        if ($candidats === []) {
+            return [];
+        }
+
+        usort($candidats, fn (array $a, array $b): int => $a['ecart'] <=> $b['ecart']);
+
+        $proche = array_shift($candidats);
+        $recommandations = [$proche['student']];
+
+        $variantes = array_filter($candidats, fn (array $c): bool => $c['gros'] >= 2 && $c['student']->getFormation() === $student->getFormation());
+        if ($variantes === []) {
+            $variantes = array_filter($candidats, fn (array $c): bool => $c['gros'] >= 2);
+        }
+        if ($variantes === []) {
+            $variantes = $candidats;
+        }
+
+        if ($variantes !== []) {
+            $cle = array_key_first($variantes);
+            $recommandations[] = $candidats[$cle]['student'];
+            unset($candidats[$cle]);
+        }
+
+        $ailleurs = array_filter($candidats, fn (array $c): bool => $c['student']->getFormation() !== $student->getFormation());
+        if ($ailleurs === []) {
+            $ailleurs = $candidats;
+        }
+
+        if ($ailleurs !== []) {
+            $recommandations[] = $ailleurs[array_rand($ailleurs)]['student'];
+        }
+
+        return $recommandations;
+    }
+
+    private function themesRares(array $competences): array
+    {
+        $frequences = array_count_values(array_merge(...array_values($competences)));
+
+        $themes = [];
+        foreach ($competences as $studentId => $liste) {
+            $liste = array_diff($liste, ['Présentiel', 'Télétravail']);
+            usort($liste, fn (string $a, string $b): int => $frequences[$a] <=> $frequences[$b]);
+            $themes[$studentId] = array_slice($liste, 0, 3);
+        }
+
+        return $themes;
+    }
+
+    private function comparer(Student $student, Student $autre, array $siennes, array $leurs): array
+    {
+        $ecart = 0;
+        $gros = 0;
+
+        if ($autre->getFormation() !== $student->getFormation()) {
+            $ecart += 6;
+            $gros++;
+        }
+
+        $niveaux = [
+            [$student->getNiveau(), $autre->getNiveau()],
+            [$student->getMarketing(), $autre->getMarketing()],
+            [$student->getDesign(), $autre->getDesign()],
+            [$student->getDeveloppement(), $autre->getDeveloppement()],
+        ];
+
+        foreach ($niveaux as [$sien, $leur]) {
+            $difference = abs($sien - $leur);
+            $ecart += $difference;
+            if ($difference >= 2) {
+                $gros++;
+            }
+        }
+
+        if ($autre->getRecherche() !== $student->getRecherche()) {
+            $ecart += 2;
+            $gros++;
+        }
+
+        if ($autre->getVille() !== $student->getVille()) {
+            $ecart += 1;
+            $gros++;
+        }
+
+        $communes = count(array_intersect($siennes, $leurs));
+        $ecart += count($siennes) + count($leurs) - 2 * $communes;
+        if ($siennes !== [] && $leurs !== [] && $communes === 0) {
+            $gros++;
+        }
+
+        return ['student' => $autre, 'ecart' => $ecart, 'gros' => $gros];
     }
 
     private function entrepriseConnectee(): ?Entreprise

@@ -51,7 +51,7 @@
         padding: 3rem 0 1.5rem;
 
         @include a-partir-de('desktop') {
-            padding: 5rem 0 2rem;
+            padding: 3.75rem 0 1.5rem;
         }
     }
 
@@ -189,7 +189,7 @@
         }
 
         @include a-partir-de('desktop') {
-            margin-top: 4rem;
+            margin-top: 3rem;
         }
     }
 }
@@ -241,6 +241,53 @@
 
         &:focus-visible {
             @include focus-visible;
+        }
+    }
+}
+
+
+// Téléphone : footer d'accueil réduit au logo, aux réseaux et au copyright
+@media (max-width: 639px) {
+    .footer--accueil {
+        .footer__classique {
+            padding: 2rem 0 1.25rem;
+            text-align: center;
+        }
+
+        .footer__colonnes {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.25rem;
+        }
+
+        .footer__marque {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+
+            p {
+                margin-top: .75rem;
+                font-size: .9rem;
+            }
+        }
+
+        .footer__colonne:not(:last-child),
+        .footer__titre {
+            display: none;
+        }
+
+        .footer__reseaux {
+            justify-content: center;
+        }
+
+        .footer__bas {
+            flex-direction: column;
+            align-items: center;
+            gap: .25rem;
+            margin-top: 1.25rem;
+            padding-top: 1rem;
+            font-size: .8rem;
         }
     }
 }

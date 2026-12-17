@@ -5,37 +5,50 @@ use App\Models\User;
 use function App\Helpers\e;
 
 $initiales ??= fn (string $nom): string => mb_strtoupper(implode('', array_map(fn ($mot) => mb_substr($mot, 0, 1), array_slice(explode(' ', trim($nom)), 0, 2))));
+$lienAutre = match ($role) {
+    User::ROLE_ADMIN => '?url=entreprise&id=' . (int) $actif['entreprise_id'],
+    User::ROLE_ETUDIANT => '?url=entreprise&id=' . (int) $actif['id'],
+    default => '?url=profil&id=' . (int) $actif['id'],
+};
+$indisponible = isset($actif['disponible']) && !$actif['disponible'];
+$lienMoi = $role === User::ROLE_ADMIN ? '?url=profil&id=' . (int) $actif['student_id'] : '?url=mon-profil';
 ?>
-<header class="chat__entete">
+<header class="chat__entete<?= $indisponible ? ' is-indisponible' : '' ?>">
     <?php if (!empty($chatAvecRetour)): ?>
     <a class="chat__retour" href="?url=messages" aria-label="Retour aux conversations">
         <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
     <?php endif; ?>
-    <?php
-    $avatar = ['classe' => 'conversation__avatar', 'photo' => $actif['photo'] ?? null, 'initiales' => $initiales($actif['nom'])];
-    require __DIR__ . '/../partials/_avatar.php';
-    ?>
+    <?php if ($indisponible): ?>
+        <?= $avatar($actif['photo'] ?? null, $dossierAutre, $actif['nom'], 'chat__avatar') ?>
+    <?php else: ?>
+        <a class="avatar-lien" href="<?= e($lienAutre) ?>" aria-label="Voir le profil de <?= e($actif['nom']) ?>"><?= $avatar($actif['photo'] ?? null, $dossierAutre, $actif['nom'], 'chat__avatar') ?></a>
+    <?php endif; ?>
     <div class="chat__identite">
-        <?php if ($role === User::ROLE_ETUDIANT): ?>
+        <?php if ($role === User::ROLE_ADMIN): ?>
             <strong>
-                <a href="?url=entreprise&id=<?= (int) $actif['id'] ?>"><?= e($actif['nom']) ?></a>
                 <?php if (!empty($actif['certifie'])) {
                     require __DIR__ . '/_verifie.php';
                 } ?>
+                <a href="?url=entreprise&id=<?= (int) $actif['entreprise_id'] ?>"><?= e($actif['entreprise']) ?></a>
+            </strong>
+            <span>avec <a href="?url=profil&id=<?= (int) $actif['student_id'] ?>"><?= e($actif['etudiant']) ?></a> · lecture seule</span>
+        <?php elseif ($role === User::ROLE_ETUDIANT): ?>
+            <strong>
+                <?php if (!empty($actif['certifie'])) {
+                    require __DIR__ . '/_verifie.php';
+                } ?>
+                <a href="?url=entreprise&id=<?= (int) $actif['id'] ?>"><?= e($actif['nom']) ?></a>
             </strong>
         <?php else: ?>
             <strong><?= e($actif['nom']) ?></strong>
         <?php endif; ?>
-        <span><?= e($actif['sous_titre']) ?></span>
+        <?php if ($role !== User::ROLE_ADMIN): ?>
+            <span><?= $indisponible ? 'Profil indisponible' : e($actif['sous_titre']) ?></span>
+        <?php endif; ?>
     </div>
 
     <?php if ($role === User::ROLE_ETUDIANT && !empty($moiEtudiant)): ?>
-        <button class="chat__partager" type="button" data-ouvrir-partage>
-            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="11" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.8 16.5c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h4M14.5 13.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            Partager mes coordonnées
-        </button>
-
         <dialog class="partage" id="partage">
             <form class="partage__form" action="?url=message-partager" method="post">
                 <input type="hidden" name="avec" value="<?= (int) $actif['id'] ?>">
@@ -57,7 +70,7 @@ $initiales ??= fn (string $nom): string => mb_strtoupper(implode('', array_map(f
 
                 <div class="partage__actions">
                     <button class="partage__annuler" type="button" data-fermer-partage>Annuler</button>
-                    <button class="filtres__appliquer" type="submit">Oui, envoyer</button>
+                    <button class="partage__envoyer" type="submit">Oui, envoyer</button>
                 </div>
             </form>
         </dialog>
@@ -77,7 +90,15 @@ $initiales ??= fn (string $nom): string => mb_strtoupper(implode('', array_map(f
     <?php endif; ?>
 
     <?php foreach ($fil as $message): ?>
-        <div class="bulle <?= $message->getExpediteur() === $role ? 'bulle--moi' : 'bulle--autre' ?><?= $message->getType() === 'coordonnees' ? ' bulle--carte' : '' ?>">
+        <?php $deMoi = $message->getExpediteur() === ($role === User::ROLE_ADMIN ? User::ROLE_ETUDIANT : $role); ?>
+        <div class="ligne-bulle <?= $deMoi ? 'ligne-bulle--moi' : 'ligne-bulle--autre' ?>">
+        <?php $visuel = $deMoi ? $avatar($maPhoto ?? null, $dossierMoi, $moiNom ?? 'Moi', 'ligne-bulle__avatar') : $avatar($actif['photo'] ?? null, $dossierAutre, $actif['nom'], 'ligne-bulle__avatar'); ?>
+        <?php if (!$deMoi && $indisponible): ?>
+            <?= $visuel ?>
+        <?php else: ?>
+            <a class="avatar-lien" href="<?= e($deMoi ? $lienMoi : $lienAutre) ?>" tabindex="-1" aria-hidden="true"><?= $visuel ?></a>
+        <?php endif; ?>
+        <div class="bulle <?= $deMoi ? 'bulle--moi' : 'bulle--autre' ?><?= $message->getType() === 'coordonnees' ? ' bulle--carte' : '' ?>">
             <?php if ($message->getType() === 'coordonnees'): ?>
                 <p class="bulle__carte-titre">
                     <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="11" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14.5 10h4M14.5 13.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -87,14 +108,24 @@ $initiales ??= fn (string $nom): string => mb_strtoupper(implode('', array_map(f
             <p class="bulle__texte"><?= nl2br(e($message->getContenu())) ?></p>
             <time class="bulle__date"><?= e($formaterDate($message->getDateEnvoi())) ?></time>
         </div>
+        </div>
     <?php endforeach; ?>
 </div>
 
+<?php if ($role === User::ROLE_ADMIN): ?>
+<p class="chat__lecture">Vous consultez cette conversation en tant qu'administrateur : vous ne pouvez pas y répondre.</p>
+<?php else: ?>
 <form class="chat__form" action="?url=message-envoyer" method="post" data-chat-form>
     <input type="hidden" name="avec" value="<?= (int) $actif['id'] ?>">
+    <?php if ($role === User::ROLE_ETUDIANT && !empty($moiEtudiant)): ?>
+        <button class="chat__plus" type="button" data-ouvrir-partage aria-label="Partager mes coordonnées" title="Partager mes coordonnées">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+        </button>
+    <?php endif; ?>
     <label class="chat__label" for="contenu">Votre message</label>
-    <textarea class="chat__champ" name="contenu" id="contenu" rows="1" maxlength="2000" placeholder="Écrire un message…" required></textarea>
+    <textarea class="chat__champ" name="contenu" id="contenu" rows="1" maxlength="2000" placeholder="Message" required></textarea>
     <button class="chat__envoyer" type="submit" aria-label="Envoyer">
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l18-9-7 18-2.5-7.5z" fill="currentColor"/></svg>
     </button>
 </form>
+<?php endif; ?>

@@ -6,6 +6,7 @@ use function App\Helpers\asset;
 use function App\Helpers\e;
 
 $vue = 'swipe';
+$iconePortfolio = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 ?>
 <section class="profils profils--swipe">
     <?php require __DIR__ . '/_outils.php'; ?>
@@ -23,7 +24,7 @@ $vue = 'swipe';
         <?php foreach (array_reverse($students) as $student): ?>
             <article class="profil profil--swipe<?= $student === $students[0] ? ' is-dessus' : '' ?>" data-carte data-id="<?= $student->getId() ?>">
                 <div class="profil__visuel">
-                    <?php require __DIR__ . '/_visuel.php'; ?>
+                    <?php require __DIR__ . '/_photo.php'; ?>
 
                     <?php if ($peutFavori): ?>
                     <form class="profil__favori" action="?url=swipe" method="post" data-favori>
@@ -35,15 +36,19 @@ $vue = 'swipe';
                         </button>
                     </form>
                     <?php endif; ?>
+
+                        <?php if ($estAdmin ?? false): ?>
+                            <?php require __DIR__ . '/../admin/_menu-carte.php'; ?>
+                        <?php endif; ?>
+                    <?php if ($student->isMasque()): ?>
+                        <span class="admin-statut admin-statut--refusee admin-statut--carte">Masqué</span>
+                    <?php endif; ?>
                 </div>
 
                 <div class="profil__infos">
                     <h2 class="profil__nom">
-                        <a class="profil__lien" href="?url=profil&id=<?= $student->getId() ?>" draggable="false">
-                            <?php
-                            $avatar = ['classe' => 'profil__avatar', 'photo' => $student->getPhoto(), 'initiales' => ''];
-                            require __DIR__ . '/../partials/_avatar.php';
-                            ?>
+                        <a class="profil__lien-nom" href="?url=profil&id=<?= $student->getId() ?>" draggable="false">
+                            <span class="profil__avatar" aria-hidden="true"></span>
                             <?= e($student->getPseudo()) ?>
                         </a>
                     </h2>
@@ -51,11 +56,17 @@ $vue = 'swipe';
 
                     <div class="profil__details">
                         <div class="profil__details-contenu">
-                            <p class="profil__recherche">En recherche d'un<?= $student->getRecherche() === 'Alternance' ? 'e' : '' ?> <?= e(mb_strtolower($student->getRecherche())) ?></p>
+                            <p class="profil__recherche">En recherche <?= e($student->getRechercheLabel()) ?></p>
                             <p class="profil__description"><?= e($student->getDescription()) ?></p>
 
-                            <?php // Mobile : ouvre le profil, où se trouve le bouton de messagerie ?>
-                            <a class="profil__contacter" href="?url=profil&id=<?= $student->getId() ?>" aria-label="Contacter <?= e($student->getPseudo()) ?>">Contacter</a>
+                            <div class="profil__boutons">
+                                <?php if ($student->getPortfolio()): ?>
+                                    <a class="profil__portfolio" href="<?= e($student->getPortfolio()) ?>" target="_blank" rel="noopener" aria-label="Portfolio de <?= e($student->getPseudo()) ?>" draggable="false"><?= $iconePortfolio ?></a>
+                                <?php else: ?>
+                                    <span class="profil__portfolio" aria-disabled="true" aria-label="Pas de portfolio"><?= $iconePortfolio ?></span>
+                                <?php endif; ?>
+                                <a class="profil__contacter" href="?url=profil&id=<?= $student->getId() ?>" draggable="false">Voir le profil</a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -71,6 +82,18 @@ $vue = 'swipe';
                             </button>
                             <span class="action__libelle">Favori</span>
                         </form>
+                    <?php endif; ?>
+
+                    <?php if ($student->getPortfolio()): ?>
+                        <a class="action" href="<?= e($student->getPortfolio()) ?>" target="_blank" rel="noopener" draggable="false">
+                            <span class="action__rond"><?= $iconePortfolio ?></span>
+                            <span class="action__libelle">Portfolio</span>
+                        </a>
+                    <?php else: ?>
+                        <span class="action">
+                            <span class="action__rond" aria-disabled="true"><?= $iconePortfolio ?></span>
+                            <span class="action__libelle">Portfolio</span>
+                        </span>
                     <?php endif; ?>
 
                     <?php if ($role === User::ROLE_ETUDIANT): ?>

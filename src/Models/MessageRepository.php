@@ -20,12 +20,13 @@ class MessageRepository
     public function findConversationsEntreprise(int $entrepriseId): array
     {
         $query = $this->pdo->prepare(
-            "SELECT s.id, u.pseudo AS nom, s.formation AS sous_titre, s.photo,
+            "SELECT s.id, u.pseudo AS nom, s.photo, s.disponible,
+                    CONCAT(s.formation, ' - ', IF(s.niveau <= 3, CONCAT('B', s.niveau), CONCAT('M', s.niveau - 3))) AS sous_titre,
                     m.contenu, m.date_envoi, m.expediteur
              FROM messages m
              JOIN students s ON s.id = m.student_id
              JOIN `user` u ON u.id = s.user_id
-             WHERE m.entreprise_id = :entreprise_id
+             WHERE m.entreprise_id = :entreprise_id AND u.role <> 'admin'
                AND m.id = (SELECT MAX(m2.id) FROM messages m2
                            WHERE m2.entreprise_id = m.entreprise_id AND m2.student_id = m.student_id)
              ORDER BY m.date_envoi DESC, m.id DESC"
@@ -38,7 +39,7 @@ class MessageRepository
     public function findConversationsEtudiant(int $studentId): array
     {
         $query = $this->pdo->prepare(
-            "SELECT e.id, u.pseudo AS nom, e.adresse AS sous_titre, e.certifie,
+            "SELECT e.id, u.pseudo AS nom, e.adresse AS sous_titre, e.certifie, e.photo,
                     m.contenu, m.date_envoi, m.expediteur,
                     EXISTS (SELECT 1 FROM favorite f
                             WHERE f.student_id = m.student_id AND f.entreprise_id = e.id AND f.sens = 1) AS favori
@@ -51,6 +52,27 @@ class MessageRepository
              ORDER BY favori DESC, m.date_envoi DESC, m.id DESC"
         );
         $query->execute(['student_id' => $studentId]);
+
+        return $query->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function findToutesConversations(): array
+    {
+        $query = $this->pdo->prepare(
+            "SELECT m.entreprise_id, m.student_id,
+                    ue.pseudo AS entreprise, e.photo AS photo_entreprise, e.certifie,
+                    us.pseudo AS etudiant, s.photo AS photo_etudiant,
+                    m.contenu, m.date_envoi, m.expediteur
+             FROM messages m
+             JOIN entreprise e ON e.id = m.entreprise_id
+             JOIN `user` ue ON ue.id = e.user_id
+             JOIN students s ON s.id = m.student_id
+             JOIN `user` us ON us.id = s.user_id
+             WHERE m.id = (SELECT MAX(m2.id) FROM messages m2
+                           WHERE m2.entreprise_id = m.entreprise_id AND m2.student_id = m.student_id)
+             ORDER BY m.date_envoi DESC, m.id DESC"
+        );
+        $query->execute();
 
         return $query->fetchAll(PDO::FETCH_ASSOC);
     }

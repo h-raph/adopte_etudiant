@@ -84,7 +84,7 @@ if (pile && choix) {
     pile.addEventListener('pointerdown', (event) => {
         const carte = carteDuDessus();
 
-        if (!carte || !carte.contains(event.target) || event.target.closest('a, button, form')) {
+        if (!carte || !carte.contains(event.target) || event.target.closest('a, button, form, details')) {
             return;
         }
 
@@ -177,21 +177,23 @@ if (pile && choix) {
             return;
         }
 
-        if (event.deltaY <= 0 || Date.now() < prochainPassage) {
+        const delta = event.deltaMode === 1 ? event.deltaY * 40 : event.deltaY;
+
+        if (delta === 0 || Date.now() < prochainPassage || Math.sign(delta) !== Math.sign(cumulMolette || delta)) {
             cumulMolette = 0;
             return;
         }
 
-        cumulMolette += event.deltaMode === 1 ? event.deltaY * 40 : event.deltaY;
+        cumulMolette += delta;
 
         clearTimeout(finMolette);
         finMolette = setTimeout(() => {
             cumulMolette = 0;
         }, 250);
 
-        if (cumulMolette >= seuilMolette) {
+        if (Math.abs(cumulMolette) >= seuilMolette) {
+            partir(carte, cumulMolette > 0 ? 'suivant' : 'non');
             cumulMolette = 0;
-            partir(carte, 'suivant');
         }
     });
 }

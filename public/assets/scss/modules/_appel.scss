@@ -11,7 +11,25 @@
         padding: 3.5rem 0;
 
         @include a-partir-de('desktop') {
-            padding: 6rem 0;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            grid-template-areas: 'titre actions' 'texte actions';
+            align-items: center;
+            column-gap: 3rem;
+            padding: 5rem 0;
+
+            .appel__title {
+                grid-area: titre;
+            }
+
+            p {
+                grid-area: texte;
+                margin-bottom: 0;
+            }
+
+            .actions {
+                grid-area: actions;
+            }
         }
     }
 
@@ -36,6 +54,13 @@
 
         @include a-partir-de('desktop') {
             font-size: 1.2rem;
+        }
+    }
+
+    .button {
+        @include a-partir-de('desktop') {
+            min-height: 3.25rem;
+            padding-inline: 1.25rem;
         }
     }
 

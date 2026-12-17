@@ -1,12 +1,7 @@
 <?php use function App\Helpers\asset;
 use function App\Helpers\e; ?>
-<section class="page-form page-form--noir">
-<div class="page-form__panneau">
-    <h2 class="title">Connexion</h2>
-    <p class="page-form__texte">Retrouvez votre profil et vos messages.</p>
-</div>
-
-<div class="page-form__contenu">
+<section class="page-form page-form--etroit page-form--pixels">
+<h2 class="title">Connexion</h2>
 
 <?php if (isset($erreur)): ?>
     <p class="message message-error"><?= e($erreur) ?></p>

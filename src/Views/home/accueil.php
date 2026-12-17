@@ -10,21 +10,24 @@ use function App\Helpers\asset;
 use function App\Helpers\e;
 ?>
 <div class="accueil">
-    <section class="hero">
-        <h1 class="hero__title">Trouvez votre nouvelle pépite&nbsp;!</h1>
+    <div class="ouverture">
+        <section class="hero">
+            <h1 class="hero__title">Trouvez votre nouvelle pépite&nbsp;!</h1>
 
-        <div class="hero__texte">
-            <p>Des étudiants opérationnels en Créa, Dev et Marketing, prêts à rejoindre votre équipe.</p>
+            <div class="hero__texte">
+                <p>Des étudiants opérationnels en Créa, Dev et Marketing, prêts à rejoindre votre équipe.</p>
 
-            <div class="actions">
-                <a class="button button--find" href="?url=quiz">Trouver ma pépite</a>
-                <a class="button button--explore" href="?url=etudiants">Explorer les profils</a>
+                <div class="actions">
+                    <a class="button button--find" href="?url=quiz">Trouver ma pépite</a>
+                    <a class="button button--explore" href="?url=etudiants">Explorer les profils</a>
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <div class="banniere">
-        <img class="banniere__image" src="<?= asset('assets/img/accueil.jpg') ?>" alt="" width="2400" height="1600">
+        <div class="banniere">
+            <img class="banniere__image" src="<?= asset('assets/img/accueil.jpg') ?>" alt="" width="2400" height="1600">
+        </div>
+
     </div>
 
     <section class="steps">

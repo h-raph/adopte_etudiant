@@ -112,3 +112,270 @@
         overflow-wrap: anywhere; // un long email ne déborde pas sur mobile
     }
 }
+
+$carre: 1.25rem;
+
+.page-form--pixels {
+    .title {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+
+        &::before {
+            content: '';
+            flex-shrink: 0;
+            width: .6em;
+            height: .6em;
+            background: $couleur-rose;
+            box-shadow: .6em 0 0 $couleur-turquoise;
+            margin-right: .6em;
+        }
+    }
+
+    .form {
+        @include a-partir-de('tablette') {
+            position: relative;
+
+            &::before,
+            &::after {
+                content: '';
+                position: absolute;
+                width: $carre;
+                height: $carre;
+                pointer-events: none;
+            }
+
+            &::before {
+                top: calc(-#{$carre} - 6px);
+                right: calc(-#{$carre} - 6px);
+                background: $couleur-rose;
+                box-shadow: ($carre * -2) 0 0 $couleur-turquoise, 0 ($carre * 2) 0 $couleur-bleu, $carre (-$carre) 0 $couleur-turquoise;
+            }
+
+            &::after {
+                bottom: calc(-#{$carre} - 6px);
+                left: calc(-#{$carre} - 6px);
+                background: $couleur-bleu;
+                box-shadow: ($carre * 2) 0 0 $couleur-rose, 0 ($carre * -2) 0 $couleur-turquoise, (-$carre) $carre 0 $couleur-rose;
+            }
+        }
+    }
+
+    .form-lien {
+        @include a-partir-de('tablette') {
+            margin-top: 2.25rem;
+        }
+    }
+}
+
+$case: 1.5rem;
+
+.etapes {
+    --etape: #{$couleur-rose};
+    --etape-texte: #{$couleur-noir};
+    --etape-accent: #{$couleur-turquoise};
+    width: min(100% - 2rem, #{$largeur-max});
+    margin-inline: auto;
+    padding-block: 1.5rem 3rem;
+
+    @include a-partir-de('desktop') {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: 5rem;
+        align-items: start;
+        padding-block: 3.5rem 5rem;
+    }
+
+    &--turquoise {
+        --etape: #{$couleur-turquoise};
+        --etape-accent: #{$couleur-rose};
+    }
+
+    &--bleu {
+        --etape: #{$couleur-bleu};
+        --etape-texte: #fff;
+        --etape-accent: #{$couleur-turquoise};
+    }
+
+    &__panneau {
+        position: relative;
+        margin-bottom: 2.5rem;
+        padding: 1.75rem 1.5rem 2rem;
+        color: var(--etape-texte);
+        background: var(--etape);
+
+        @include a-partir-de('desktop') {
+            min-height: 26rem;
+            margin-bottom: 0;
+            padding: 2.75rem 2.5rem 4rem;
+        }
+
+        > * {
+            position: relative;
+        }
+
+        &::before {
+            content: '';
+            display: none;
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            width: $case;
+            height: $case;
+            background: #fff;
+            box-shadow:
+                ($case * -1) ($case * -1) 0 #fff,
+                ($case * -3) 0 0 #fff,
+                ($case * -1) 0 0 #fff;
+
+            @include a-partir-de('desktop') {
+                display: block;
+            }
+        }
+
+        &::after {
+            content: '';
+            display: none;
+            position: absolute;
+            right: -$case;
+            bottom: 0;
+            width: $case;
+            height: $case;
+            background: none;
+            box-shadow:
+                ($case * -4) ($case * -1) 0 var(--etape-accent),
+                0 ($case * -1) 0 var(--etape),
+                ($case * -2) $case 0 var(--etape),
+                $case $case 0 var(--etape-accent),
+                ($case * -5) ($case * 2) 0 var(--etape),
+                ($case * -3) ($case * 2) 0 var(--etape),
+                ($case * -1) ($case * 2) 0 var(--etape-accent),
+                ($case * 2) ($case * 2) 0 var(--etape),
+                ($case * 2) ($case * 3) 0 var(--etape-accent),
+                ($case * -3) ($case * 4) 0 var(--etape-accent),
+                0 ($case * 4) 0 var(--etape),
+                ($case * -1) ($case * 5) 0 var(--etape),
+                $case ($case * 6) 0 var(--etape-accent);
+
+            @include a-partir-de('desktop') {
+                display: block;
+            }
+        }
+    }
+
+    &__numero {
+        display: block;
+        font-size: 3.5rem;
+        font-weight: 700;
+        line-height: 1;
+
+        @include a-partir-de('desktop') {
+            font-size: 6rem;
+        }
+    }
+
+    &__titre {
+        margin: 1.25rem 0 .75rem;
+        font-size: 1.75rem;
+        line-height: 1.1;
+
+        @include a-partir-de('desktop') {
+            margin-top: 2.5rem;
+            font-size: 2.75rem;
+        }
+    }
+
+    &__texte {
+        margin: 0;
+        line-height: 1.5;
+
+        @include a-partir-de('desktop') {
+            font-size: 1.15rem;
+        }
+    }
+
+    &__sous-titre {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        margin: 0;
+        font-size: 1.5rem;
+
+        &::before {
+            content: '';
+            width: .5em;
+            height: .5em;
+            background: var(--etape);
+        }
+    }
+
+    .form {
+        max-width: none;
+        padding: 0;
+        background: none;
+        border: 0;
+    }
+
+    .form-lien {
+        margin-top: 1.5rem;
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea,
+    .form-niveaux__ligne,
+    .form-recherche {
+        border-bottom: 0;
+        background-image: linear-gradient(var(--trait), var(--trait));
+        background-repeat: no-repeat;
+        background-position: left bottom;
+        background-size: 100% 3px;
+    }
+
+    .form-field {
+        --trait: #{$couleur-bleu};
+    }
+
+    .form-field + .form-field,
+    .form-recherche,
+    .form-niveaux__ligne,
+    .form-row .form-field:first-child {
+        --trait: #{$couleur-rose};
+    }
+
+    .form-row .form-field:last-child,
+    .form-row + .form-row .form-field:first-child,
+    .form-niveaux__ligne:nth-of-type(2) {
+        --trait: #{$couleur-turquoise};
+    }
+
+    .form-row + .form-row .form-field:last-child,
+    .form-niveaux__ligne:nth-of-type(3) {
+        --trait: #{$couleur-bleu};
+    }
+
+    .form-field input:focus,
+    .form-field select:focus,
+    .form-field textarea:focus,
+    .form-niveaux__ligne:focus-within {
+        background-size: 100% 5px;
+    }
+
+    .form-niveaux__ligne:focus-within label {
+        color: inherit;
+    }
+
+    .form-niveaux__ligne label::before {
+        content: '';
+        display: inline-block;
+        width: .55em;
+        height: .55em;
+        margin-right: .55em;
+        background: var(--trait);
+    }
+
+    .form-recherche__choix:nth-of-type(2) input:checked + span::before {
+        background: $couleur-turquoise;
+        box-shadow: 3px 3px 0 $couleur-bleu;
+    }
+}

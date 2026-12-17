@@ -3,3 +3,7 @@
 .DS_Store
 # Fichiers envoyés par les utilisateurs (CV, photos, bannières, images de projets)
 /public/assets/uploads/
+/public/assets/img/etudiants/u-*
+/public/assets/img/entreprises/u-*
+/public/assets/img/projets/u-*
+/storage/

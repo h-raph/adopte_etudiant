@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Models\Database;
 use App\Models\Entreprise;
 use App\Models\EntrepriseRepository;
+use App\Models\Localisation;
 use App\Models\Student;
 use App\Models\StudentRepository;
 use App\Models\User;
@@ -17,6 +18,8 @@ use function App\Helpers\connecter;
 use function App\Helpers\deconnecter;
 use function App\Helpers\exigerInvite;
 use function App\Helpers\flash;
+use function App\Helpers\formaterNom;
+use function App\Helpers\formaterPrenom;
 use function App\Helpers\redirect;
 use function App\Helpers\render;
 
@@ -27,7 +30,8 @@ class UserController
     private const MDP_LONGUEUR_MIN = 8;
 
     // Choix proposés dans le formulaire d'inscription étudiant
-    public const RECHERCHES = ['Stage', 'Alternance', 'CDI'];
+    public const FORMATIONS = ['Développement IA et Data', 'Design Création Numérique', 'Marketing Digital'];
+    public const RECHERCHES = ['Stage', 'Alternance', 'Stage ou alternance'];
     public const NIVEAUX = [1 => 'B1', 2 => 'B2', 3 => 'B3', 4 => 'M1', 5 => 'M2'];
     public const CAPACITES = [
         0 => 'Pas du tout au niveau',
@@ -91,11 +95,9 @@ class UserController
     public function inscription(): void
     {
         exigerInvite();
-        // Déjà remplie si on revient de la page 2 pour corriger
         $this->afficherInscription($_SESSION['inscription'] ?? []);
     }
 
-    /** Envoi de la page 1 : gardée en session, rien n'est encore créé en base. */
     public function inscriptionCompte(): void
     {
         exigerInvite();
@@ -105,13 +107,14 @@ class UserController
         }
 
         $compte = [
-            'prenom' => trim($_POST['prenom'] ?? ''),
-            'nom' => trim($_POST['nom'] ?? ''),
+            'prenom' => formaterPrenom(trim($_POST['prenom'] ?? '')),
+            'nom' => formaterNom(trim($_POST['nom'] ?? '')),
             'pseudo' => trim($_POST['pseudo'] ?? ''),
             'email' => trim($_POST['email'] ?? ''),
         ];
 
         $erreurs = $this->validerCompte($compte);
+
         if ($erreurs !== []) {
             $this->afficherInscription($compte, $erreurs);
             return;
@@ -121,11 +124,16 @@ class UserController
         redirect('?url=inscription-profil');
     }
 
-    /** Page 2 : profil étudiant ou entreprise, selon l'adresse email. */
     public function inscriptionProfil(): void
     {
         exigerInvite();
         $this->afficherInscriptionProfil($this->compteEnAttente());
+    }
+
+    public function villeProche(): void
+    {
+        header('Content-Type: text/plain; charset=utf-8');
+        echo Localisation::villeProche(trim($_GET['cp'] ?? '')) ?? '';
     }
 
     /** Envoi de la page 2 : crée le compte et son profil. */
@@ -150,19 +158,20 @@ class UserController
         $saisie = $compte + [
             // Étudiant
             'date_naissance' => trim($_POST['date_naissance'] ?? ''),
-            'ville' => trim($_POST['ville'] ?? ''),
+            'code_postal' => trim($_POST['code_postal'] ?? ''),
             'formation' => trim($_POST['formation'] ?? ''),
             'niveau' => $_POST['niveau'] ?? '',
             'marketing' => $_POST['marketing'] ?? '',
             'design' => $_POST['design'] ?? '',
             'developpement' => $_POST['developpement'] ?? '',
-            'recherche' => $_POST['recherche'] ?? '',
+            'recherche' => $this->lireRecherche(),
             'description' => trim($_POST['description'] ?? ''),
             // Entreprise
             'adresse' => trim($_POST['adresse'] ?? ''),
             // On accepte « 123 456 789 00012 » : on retire les espaces
             'siret' => str_replace(' ', '', $_POST['siret'] ?? ''),
         ];
+        $saisie['ville'] = Localisation::villeProche($saisie['code_postal']) ?? '';
         $motDePasse = $_POST['password'] ?? '';
         $confirmation = $_POST['password_confirmation'] ?? '';
 
@@ -273,6 +282,7 @@ class UserController
             'niveaux' => self::NIVEAUX,
             'capacites' => self::CAPACITES,
             'recherches' => self::RECHERCHES,
+            'formations' => self::FORMATIONS,
         ]);
     }
 

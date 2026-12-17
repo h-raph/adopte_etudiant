@@ -1,0 +1,175 @@
+@use '../abstracts' as *;
+
+.fiche__banniere-zone,
+.fiche__avatar-zone {
+    position: relative;
+}
+
+.fiche__changer {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    color: $couleur-noir;
+    background: #fff;
+    border: 3px solid $couleur-noir;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+
+    &:hover {
+        color: #fff;
+        background: $couleur-rose;
+    }
+
+    &:focus-visible {
+        @include focus-visible;
+    }
+
+    &--banniere {
+        top: .75rem;
+        right: .75rem;
+    }
+
+    &--photo {
+        top: 0;
+        right: -.5rem;
+        width: 2.1rem;
+        height: 2.1rem;
+
+        @include a-partir-de('desktop') {
+            top: .25rem;
+            right: .25rem;
+            width: 2.5rem;
+            height: 2.5rem;
+        }
+    }
+}
+
+.recadrage {
+    width: min(100% - 2rem, 36rem);
+    padding: 0;
+    color: $couleur-noir;
+    background: #fff;
+    border: 3px solid $couleur-noir;
+    border-radius: 8px;
+    box-shadow: 6px 6px 0 $couleur-noir;
+
+    &.is-banniere {
+        width: min(100% - 2rem, 52rem);
+    }
+
+    &::backdrop {
+        background: rgba($couleur-noir, .6);
+    }
+
+    &__contenu {
+        padding: 1.5rem;
+    }
+
+    &__titre {
+        margin: 0 0 1rem;
+        font-size: 1.2rem;
+        font-weight: 800;
+    }
+
+    &__scene {
+        position: relative;
+        height: min(60vh, 24rem);
+        overflow: hidden;
+        background: $couleur-noir;
+        border: 3px solid $couleur-noir;
+        border-radius: 6px;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+
+        &.is-glisse {
+            cursor: grabbing;
+        }
+    }
+
+    &__image {
+        position: absolute;
+        top: 0;
+        left: 0;
+        max-width: none;
+        transform-origin: 0 0;
+        pointer-events: none;
+    }
+
+    &__cadre {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        border: 2px solid #fff;
+        box-shadow: 0 0 0 100vmax rgba($couleur-noir, .6);
+        pointer-events: none;
+    }
+
+    &.is-rond &__cadre {
+        border-radius: 50%;
+    }
+
+    &__zoom {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-top: 1.25rem;
+        font-size: .85rem;
+        font-weight: 700;
+
+        input {
+            flex: 1;
+            accent-color: $couleur-rose;
+        }
+    }
+
+    &__aide {
+        margin: .75rem 0 0;
+        font-size: .8rem;
+        opacity: .7;
+    }
+
+    &__actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: .75rem;
+        margin-top: 1.5rem;
+    }
+
+    &__annuler,
+    &__valider {
+        min-height: $hauteur-tactile;
+        padding: 0 1.2rem;
+        font: inherit;
+        font-size: .9rem;
+        font-weight: 700;
+        border: 3px solid $couleur-noir;
+        border-radius: 6px;
+        cursor: pointer;
+
+        &:focus-visible {
+            @include focus-visible;
+        }
+    }
+
+    &__annuler {
+        color: $couleur-noir;
+        background: #fff;
+    }
+
+    &__valider {
+        color: #fff;
+        background: $couleur-rose;
+
+        &:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+    }
+}

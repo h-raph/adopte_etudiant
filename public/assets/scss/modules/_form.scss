@@ -7,7 +7,6 @@
 @use 'sass:color';
 @use '../abstracts' as *;
 
-$form-bordure: rgba($couleur-noir, .5);
 $form-texte-doux: rgba($couleur-noir, .6);
 
 .form {
@@ -16,10 +15,26 @@ $form-texte-doux: rgba($couleur-noir, .6);
     gap: 1.1rem;
     color: $couleur-noir;
 
+    @include a-partir-de('tablette') {
+        max-width: $largeur-form;
+        padding: 2rem;
+        background: #fff;
+        border: 6px solid $couleur-noir;
+        border-radius: 4px;
+    }
+
+    // Sous-classe : formulaire d'inscription, plus large
+    &-large {
+        @include a-partir-de('tablette') {
+            max-width: $largeur-form-large;
+        }
+    }
+
     // Bouton d'envoi : pleine largeur sur mobile
     .button {
         width: 100%;
         margin-top: .25rem;
+        border-radius: 4px;
 
         @include a-partir-de('tablette') {
             width: auto;
@@ -35,7 +50,8 @@ $form-texte-doux: rgba($couleur-noir, .6);
 
         label {
             font-size: .95rem;
-            font-weight: 600;
+            font-weight: 700;
+            color: $couleur-noir;
         }
 
         small {
@@ -52,22 +68,25 @@ $form-texte-doux: rgba($couleur-noir, .6);
             font: inherit;
             font-size: 1rem; // 16px minimum : évite le zoom automatique sur iPhone
             color: $couleur-noir;
-            background: #fff;
-            border: 1px solid $form-bordure;
-            transition: border-color .15s ease, box-shadow .15s ease;
+            padding-inline: .25rem;
+            background: transparent;
+            border: 0;
+            border-bottom: 2px solid $couleur-rose;
+            border-radius: 0;
+            transition: border-color .15s ease;
 
             &::placeholder {
                 color: $form-texte-doux;
             }
 
-            &:hover {
-                border-color: $couleur-noir;
-            }
-
             &:focus {
                 outline: none;
-                border-color: $couleur-noir;
-                box-shadow: 0 0 0 3px $couleur-rose;
+                border-bottom-color: $couleur-rose;
+            }
+
+            &:-webkit-autofill {
+                -webkit-box-shadow: 0 0 0 100px #fff inset;
+                -webkit-text-fill-color: $couleur-noir;
             }
         }
 
@@ -110,15 +129,70 @@ $form-texte-doux: rgba($couleur-noir, .6);
         display: flex;
         flex-direction: column;
         gap: 1.1rem;
+        padding: 1.25rem 1rem 1rem;
+        background: #fff;
+        border: 4px solid $couleur-noir;
+        border-radius: 4px;
+
+        legend {
+            padding: 0 .4rem;
+            font-weight: 800;
+            color: $couleur-noir;
+        }
+    }
+
+    // ---------- Choix du rôle : deux grandes cases faciles à toucher ----------
+    &-roles {
+        display: flex;
+        gap: .75rem;
         padding: 0;
         border: 0;
 
         legend {
             padding: 0;
-            margin-bottom: 1.1rem;
-            font-size: 1.4rem;
+            margin-bottom: .6rem;
+            font-weight: 800;
+            color: $couleur-noir;
+        }
+    }
+
+    &-role {
+        flex: 1;
+        cursor: pointer;
+
+        // Le vrai bouton radio est caché visuellement mais reste utilisable au clavier
+        input {
+            position: absolute;
+            opacity: 0;
+        }
+
+        span {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 3rem;
+            padding: .5rem;
             font-weight: 700;
-            line-height: 1.2;
+            text-align: center;
+            color: $couleur-noir;
+            background: #fff;
+            border: 4px solid $couleur-noir;
+            border-radius: 4px;
+            transition: background .15s ease, border-color .15s ease, color .15s ease;
+        }
+
+        &:hover span {
+            background: $couleur-creme;
+        }
+
+        input:checked + span {
+            color: $couleur-blanc;
+            background: $couleur-rose;
+        }
+
+        input:focus-visible + span {
+            outline: 2px solid $couleur-rose;
+            outline-offset: 2px;
         }
     }
 }
@@ -131,5 +205,117 @@ $form-texte-doux: rgba($couleur-noir, .6);
     a {
         font-weight: 600;
         color: color.adjust($couleur-rose, $lightness: -8%); // plus lisible en petit
+    }
+}
+
+.form-niveaux {
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    legend {
+        margin-bottom: .4rem;
+        padding: 0;
+        font-size: .95rem;
+        font-weight: 700;
+        color: $couleur-noir;
+    }
+
+    &__ligne {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+        align-items: center;
+        gap: 1rem;
+        border-bottom: 2px solid $couleur-rose;
+
+        label {
+            font-weight: 600;
+        }
+
+        select {
+            width: 100%;
+            min-height: $hauteur-tactile;
+            padding: .5rem .25rem;
+            font: inherit;
+            color: $couleur-noir;
+            background: transparent;
+            border: 0;
+            cursor: pointer;
+
+            &:focus {
+                outline: none;
+            }
+        }
+
+        &:focus-within label {
+            color: $couleur-rose;
+        }
+    }
+}
+
+.form-recherche {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem 2.5rem;
+    margin: 0;
+    padding: 0 .25rem;
+    border: 0;
+    border-bottom: 2px solid $couleur-rose;
+
+    legend {
+        margin-bottom: .4rem;
+        padding: 0;
+        font-size: .95rem;
+        font-weight: 700;
+        color: $couleur-noir;
+
+        small {
+            font-weight: 400;
+            color: $form-texte-doux;
+        }
+    }
+
+    &__choix {
+        position: relative;
+        display: flex;
+        align-items: center;
+        min-height: $hauteur-tactile;
+        cursor: pointer;
+
+        input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        span {
+            display: flex;
+            align-items: center;
+            gap: .65rem;
+            font-weight: 600;
+            color: $couleur-noir;
+
+            &::before {
+                content: '';
+                width: 1.1rem;
+                height: 1.1rem;
+                background: #fff;
+                box-shadow: inset 0 0 0 2px $couleur-noir;
+                transition: background-color .15s ease, box-shadow .15s ease;
+            }
+        }
+
+        &:hover span::before {
+            box-shadow: inset 0 0 0 2px $couleur-rose;
+        }
+
+        input:checked + span::before {
+            background: $couleur-rose;
+            box-shadow: 3px 3px 0 $couleur-turquoise;
+        }
+
+        input:focus-visible + span {
+            @include focus-visible(3px);
+        }
     }
 }

@@ -108,6 +108,12 @@ class UserRepository
         $query->execute();
     }
 
+    public function updateMasque(int $id, bool $masque): void
+    {
+        $query = $this->pdo->prepare("UPDATE `user` SET masque = :masque WHERE id = :id");
+        $query->execute(['masque' => $masque ? 1 : 0, 'id' => $id]);
+    }
+
     public function delete(int $id): void
     {
         // Son profil étudiant / entreprise part avec lui (ON DELETE CASCADE)

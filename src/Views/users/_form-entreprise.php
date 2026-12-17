@@ -6,9 +6,21 @@ $saisie = $ouvert === $formulaire ? $saisieErreur : $infos;
 $val = fn (string $champ): string => e((string) ($saisie[$champ] ?? ''));
 $aidePseudo = "(nom affiché de l'entreprise)";
 ?>
-<form class="form fiche__form" id="form-infos" action="?url=profil-enregistrer" method="post" data-form<?= $ouvert === $formulaire ? '' : ' hidden' ?>>
+<form class="form fiche__form" id="form-infos" action="?url=profil-enregistrer<?= $suffixeAdmin ?? '' ?>" method="post" enctype="multipart/form-data" data-form<?= $ouvert === $formulaire ? '' : ' hidden' ?>>
     <?php require __DIR__ . '/_erreurs.php'; ?>
     <?php require __DIR__ . '/_champs-compte.php'; ?>
+
+    <div class="form-field">
+        <label for="photo">Photo de profil <small>(JPG, PNG ou WebP, 5 Mo maximum)</small></label>
+        <input type="file" name="photo" id="photo" accept="image/jpeg,image/png,image/webp" data-fichier>
+    </div>
+
+    <?php if ($entreprise->getPhoto() !== null): ?>
+        <label class="form-check">
+            <input type="checkbox" name="photo_supprimer" value="1">
+            Supprimer ma photo actuelle
+        </label>
+    <?php endif; ?>
 
     <div class="form-field">
         <label for="adresse">Adresse</label>

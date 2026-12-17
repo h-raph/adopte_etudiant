@@ -23,7 +23,10 @@ $font- : 'Futura, PT';
 // Futura (installée sur Mac), puis Trebuchet MS (Windows), puis la police système.
 $police-principale: 'futura-pt', Futura, 'Trebuchet MS', system-ui, sans-serif;
 
-// ---------- Tailles ----------
+// ---------- Formes et tailles ----------
+// Rayons utilisés par les modules de la refonte inscription (admin, vérification…)
+$rayon-8px: 8px;
+$rayon-12px: 12px;
 $hauteur-tactile: 2.75rem; // 44px : taille minimale conseillée pour un doigt
 $largeur-max: 960px;
 $largeur-form: 420px;

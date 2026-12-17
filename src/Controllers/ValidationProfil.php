@@ -47,6 +47,20 @@ trait ValidationProfil
         return $erreurs;
     }
 
+    private function lireRecherche(): string
+    {
+        $choix = (array) ($_POST['recherche_choix'] ?? []);
+        $stage = in_array('Stage', $choix, true);
+        $alternance = in_array('Alternance', $choix, true);
+
+        return match (true) {
+            $stage && $alternance => 'Stage ou alternance',
+            $stage => 'Stage',
+            $alternance => 'Alternance',
+            default => '',
+        };
+    }
+
     /**
      * L'email doit correspondre au type de compte : une adresse de l'école
      * pour un étudiant, n'importe quelle autre pour une entreprise.
@@ -79,12 +93,14 @@ trait ValidationProfil
             $erreurs[] = 'La date de naissance doit être dans le passé.';
         }
 
-        foreach (['ville' => 'La ville', 'formation' => 'La formation'] as $champ => $libelle) {
-            if ($saisie[$champ] === '') {
-                $erreurs[] = "$libelle est obligatoire.";
-            } elseif (mb_strlen($saisie[$champ]) > 100) {
-                $erreurs[] = "$libelle ne doit pas dépasser 100 caractères.";
-            }
+        if (!in_array($saisie['formation'], UserController::FORMATIONS, true)) {
+            $erreurs[] = 'Choisissez votre formation.';
+        }
+
+        if ($saisie['code_postal'] !== '' && !preg_match('/^\d{5}$/', $saisie['code_postal'])) {
+            $erreurs[] = 'Le code postal doit contenir 5 chiffres.';
+        } elseif ($saisie['ville'] === '') {
+            $erreurs[] = $saisie['code_postal'] === '' ? 'Le code postal est obligatoire.' : 'Ce code postal est introuvable.';
         }
 
         if (!array_key_exists((int) $saisie['niveau'], UserController::NIVEAUX) || !ctype_digit((string) $saisie['niveau'])) {
