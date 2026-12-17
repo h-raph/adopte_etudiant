@@ -384,3 +384,25 @@
         }
     }
 }
+
+
+@media (max-width: 639px) {
+    .podium {
+        display: grid;
+        justify-items: center;
+        width: 100vw;
+        margin-inline: calc(50% - 50vw);
+        padding-top: 1rem;
+        overflow-x: clip;
+    }
+
+    .podium > .profil--podium[data-carte-podium] {
+        grid-area: 1 / 1;
+        z-index: calc(3 - var(--distance, 0));
+        width: 15rem;
+        margin-inline: 0;
+        zoom: 1.2;
+        transform: translateX(calc(var(--decalage, 0) * 20%)) translateY(calc(var(--distance, 0) * .75rem)) rotate(calc(var(--decalage, 0) * 4deg)) scale(calc(1 - var(--distance, 0) * .08));
+        transition: transform .3s ease, box-shadow .3s ease;
+    }
+}

@@ -46,3 +46,23 @@ if (partage && boutonPartage) {
         }
     });
 }
+
+const recherche = document.querySelector('[data-recherche-conversation]');
+
+if (recherche) {
+    const lignes = document.querySelectorAll('.messagerie__conversations [data-nom]');
+    const aucun = document.querySelector('[data-aucun-resultat]');
+
+    recherche.addEventListener('input', () => {
+        const texte = recherche.value.trim().toLowerCase();
+        let visibles = 0;
+
+        lignes.forEach((ligne) => {
+            const garde = ligne.dataset.nom.includes(texte);
+            ligne.hidden = !garde;
+            visibles += garde ? 1 : 0;
+        });
+
+        aucun.hidden = visibles > 0;
+    });
+}

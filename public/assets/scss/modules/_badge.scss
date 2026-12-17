@@ -10,23 +10,14 @@
     color: $couleur-bleu;
     background: $couleur-creme;
     border-radius: 999px;
-
-    // Entreprise vérifiée par l'école (page entreprise)
-    &--verifie {
-        display: inline-flex;
-        align-items: center;
-        gap: .35rem;
-        margin: .5rem 0 0;
-        padding: .25rem .75rem;
-        font-size: .85rem;
-        color: $couleur-succes;
-        background: $couleur-succes-fond;
-        border: 1px solid $couleur-succes-bordure;
-    }
 }
 
 // Version courte du badge : la coche seule, à côté du nom (messagerie)
 .verifie {
     flex-shrink: 0;
-    color: $couleur-succes;
+    width: .95em;
+    height: .95em;
+    margin-right: .3em;
+    vertical-align: -.1em;
+    color: $couleur-rose;
 }

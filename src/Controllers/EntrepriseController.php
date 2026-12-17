@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Models\EntrepriseRepository;
 use App\Models\UserRepository;
 
+use function App\Helpers\estAdmin;
 use function App\Helpers\redirect;
 use function App\Helpers\render;
 use function App\Helpers\utilisateurConnecte;
@@ -27,7 +28,16 @@ class EntrepriseController
             redirect('?url=mon-profil');
         }
 
+        if (estAdmin()) {
+            redirect('?url=mon-profil&compte=' . $entreprise->getUserId());
+        }
+
         $user = (new UserRepository())->findById($entreprise->getUserId());
+
+        if ($user->isMasque()) {
+            (new HomeController())->notFound();
+            return;
+        }
 
         render('users/profil-entreprise', [
             'titre' => $user->getPseudo(),

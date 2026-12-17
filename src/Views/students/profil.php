@@ -11,16 +11,34 @@ use function App\Helpers\e;
 $portfolio = $student->getPortfolio();
 $banniere = $student->getBanniere();
 ?>
-<article class="fiche">
-    <?php if ($banniere !== null): ?>
-        <img class="fiche__banniere fiche__banniere--image" src="<?= e(asset('assets/img/etudiants/' . $banniere)) ?>" alt="">
-    <?php else: ?>
-        <div class="fiche__banniere"></div>
+<?php if (($compteAdmin ?? null) !== null): ?>
+    <?php require __DIR__ . '/../admin/_barre.php'; ?>
+<?php elseif ($masque ?? false): ?>
+    <p class="message message-error admin-masque">Votre compte a été masqué par un administrateur : les autres utilisateurs ne peuvent plus le voir.</p>
+<?php endif; ?>
+<article class="fiche fiche--etudiant">
+    <?php if (($retour ?? null) !== null): ?>
+        <a class="fiche__retour" href="<?= e($retour) ?>" aria-label="Retour à la galerie"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     <?php endif; ?>
+    <div class="fiche__banniere-zone">
+        <?php if ($banniere !== null): ?>
+            <img class="fiche__banniere fiche__banniere--image" src="<?= e(asset('assets/img/etudiants/' . $banniere)) ?>" alt="">
+        <?php else: ?>
+            <div class="fiche__banniere"></div>
+        <?php endif; ?>
+        <?php if ($estMoi): ?>
+            <button class="fiche__changer fiche__changer--banniere" type="button" data-changer-image="banniere" aria-label="Modifier la bannière" title="Modifier la bannière"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16.5 3.5a2.1 2.1 0 0 1 3 0l1 1a2.1 2.1 0 0 1 0 3L9 19z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></button>
+        <?php endif; ?>
+    </div>
 
     <header class="fiche__entete">
-        <div class="fiche__avatar">
-            <?php require __DIR__ . '/_photo.php'; ?>
+        <div class="fiche__avatar-zone">
+            <div class="fiche__avatar">
+                <?php require __DIR__ . '/_photo.php'; ?>
+            </div>
+            <?php if ($estMoi): ?>
+                <button class="fiche__changer fiche__changer--photo" type="button" data-changer-image="photo" aria-label="Modifier la photo de profil" title="Modifier la photo de profil"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16.5 3.5a2.1 2.1 0 0 1 3 0l1 1a2.1 2.1 0 0 1 0 3L9 19z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></button>
+            <?php endif; ?>
         </div>
         <div class="fiche__identite">
             <h1 class="fiche__nom"><?= e($student->getPseudo()) ?></h1>
@@ -28,24 +46,45 @@ $banniere = $student->getBanniere();
         </div>
     </header>
 
-    <?php if ($estMoi && !$student->isDisponible()): ?>
-        <p class="fiche__masque">Votre profil est masqué : les entreprises ne le voient pas.</p>
+    <?php if ($estMoi): ?>
+        <form class="recherche" action="?url=recherche-enregistrer<?= $suffixeAdmin ?? '' ?>" method="post">
+            <fieldset class="recherche__groupe">
+                <legend class="recherche__titre">Je recherche</legend>
+                <div class="recherche__curseur">
+                    <?php foreach (['Stage' => 'Un stage', 'Stage ou alternance' => 'Les deux', 'Alternance' => 'Une alternance'] as $valeur => $libelle): ?>
+                        <label class="recherche__choix">
+                            <input type="radio" name="recherche" value="<?= e($valeur) ?>" <?= $student->getRecherche() === $valeur ? 'checked' : '' ?> data-envoi-auto>
+                            <span><?= e($libelle) ?></span>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+            </fieldset>
+            <noscript><button class="fiche__action" type="submit">Enregistrer</button></noscript>
+        </form>
+    <?php else: ?>
+        <p class="recherche recherche--badge">En recherche <strong><?= e($student->getRechercheLabel()) ?></strong></p>
+    <?php endif; ?>
+
+    <?php if ($estMoi): ?>
+        <form class="dispo" action="?url=disponible-enregistrer<?= $suffixeAdmin ?? '' ?>" method="post">
+            <label class="dispo__switch">
+                <input type="checkbox" name="disponible" value="1" role="switch" <?= $student->isDisponible() ? 'checked' : '' ?> data-envoi-auto>
+                <span class="dispo__piste" aria-hidden="true"></span>
+                <span class="dispo__texte"><?= $student->isDisponible() ? 'Disponible' : 'Indisponible' ?></span>
+            </label>
+            <noscript><button class="fiche__action" type="submit">Enregistrer</button></noscript>
+        </form>
+        <?php if (!$student->isDisponible()): ?>
+            <p class="fiche__masque">Votre profil est indisponible : il n'apparaît plus dans les listes. Les entreprises avec qui vous échangez vous voient en grisé.</p>
+        <?php endif; ?>
     <?php endif; ?>
 
     <div class="fiche__contact" data-bloc>
         <div class="fiche__contact-ligne" data-affichage>
             <ul class="fiche__liens">
-                <li>Recherche : <?= e($student->getRecherche()) ?></li>
                 <li>Portfolio :
-                    <?php if ($portfolio !== null): ?>
+                    <?php if ($portfolio): ?>
                         <a href="<?= e($portfolio) ?>" target="_blank" rel="noopener nofollow"><?= e($portfolio) ?></a>
-                    <?php else: ?>
-                        non renseigné
-                    <?php endif; ?>
-                </li>
-                <li>CV :
-                    <?php if ($student->getCv() !== null): ?>
-                        <a href="assets/uploads/cv/<?= e($student->getCv()) ?>" target="_blank" rel="noopener">voir le CV (PDF)</a>
                     <?php else: ?>
                         non renseigné
                     <?php endif; ?>
@@ -72,7 +111,7 @@ $banniere = $student->getBanniere();
 
             <?php if ($estMoi): ?>
                 <?php $formulaire = 'form-bio'; ?>
-                <form class="form fiche__form" id="form-bio" action="?url=profil-enregistrer" method="post" data-form<?= $ouvert === $formulaire ? '' : ' hidden' ?>>
+                <form class="form fiche__form" id="form-bio" action="?url=profil-enregistrer<?= $suffixeAdmin ?? '' ?>" method="post" data-form<?= $ouvert === $formulaire ? '' : ' hidden' ?>>
                     <?php require __DIR__ . '/../users/_erreurs.php'; ?>
                     <input type="hidden" name="section" value="bio">
                     <div class="form-field">
@@ -88,7 +127,7 @@ $banniere = $student->getBanniere();
         </section>
 
         <div class="fiche__plus" id="fiche-plus"<?= $estMoi ? '' : ' hidden' ?>>
-            <section class="fiche__section" data-bloc>
+            <section class="fiche__section fiche__section--experiences" data-bloc>
                 <div class="fiche__titre fiche__titre--rose">
                     <h2>Expériences</h2>
                     <?php if ($estMoi): ?>
@@ -112,7 +151,7 @@ $banniere = $student->getBanniere();
                                         <h3><?= e($experience->getPoste()) ?></h3>
                                         <?php if ($estMoi): ?>
                                             <button class="fiche__icone" type="button" data-ouvrir="form-experience-<?= $experience->getId() ?>" aria-label="Modifier <?= e($experience->getPoste()) ?>"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16.5 3.5a2.1 2.1 0 0 1 3 0l1 1a2.1 2.1 0 0 1 0 3L9 19z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></button>
-                                            <form action="?url=experience-supprimer" method="post" data-confirmer="Supprimer cette expérience ?">
+                                            <form action="?url=experience-supprimer<?= $suffixeAdmin ?? '' ?>" method="post" data-confirmer="Supprimer cette expérience ?">
                                                 <input type="hidden" name="id" value="<?= $experience->getId() ?>">
                                                 <button class="fiche__icone fiche__icone--supprimer" type="submit" aria-label="Supprimer <?= e($experience->getPoste()) ?>"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                                             </form>
@@ -145,16 +184,19 @@ $banniere = $student->getBanniere();
                     <?php if ($competences === []): ?>
                         <p class="fiche__vide">Aucune compétence renseignée pour le moment.</p>
                     <?php else: ?>
-                        <ul class="fiche__competences">
+                        <ul class="fiche__competences" id="liste-competences">
                             <?php foreach ($competences as $competence): ?>
                                 <li><?= e($competence) ?></li>
                             <?php endforeach; ?>
                         </ul>
+                        <?php if (count($competences) > 10): ?>
+                            <button class="fiche__voir-competences" type="button" aria-expanded="false" aria-controls="liste-competences" data-voir-competences>Voir plus (<?= count($competences) - 10 ?>)</button>
+                        <?php endif; ?>
                     <?php endif; ?>
                 </div>
 
                 <?php if ($estMoi): ?>
-                    <form class="form fiche__form" id="form-competences" action="?url=profil-enregistrer" method="post" data-form hidden>
+                    <form class="form fiche__form" id="form-competences" action="?url=profil-enregistrer<?= $suffixeAdmin ?? '' ?>" method="post" data-form hidden>
                         <input type="hidden" name="section" value="competences">
                         <div class="filtres__puces">
                             <?php foreach ($skills as $id => $competence): ?>
@@ -187,12 +229,8 @@ $banniere = $student->getBanniere();
 
             <?php if ($estMoi): ?>
                 <?php $formulaire = 'form-projet'; ?>
-                <form class="form fiche__form" id="form-projet" action="?url=projet-ajouter" method="post" enctype="multipart/form-data" data-form<?= $ouvert === $formulaire ? '' : ' hidden' ?>>
+                <form class="form fiche__form" id="form-projet" action="?url=projet-ajouter<?= $suffixeAdmin ?? '' ?>" method="post" enctype="multipart/form-data" data-form<?= $ouvert === $formulaire ? '' : ' hidden' ?>>
                     <?php require __DIR__ . '/../users/_erreurs.php'; ?>
-                    <div class="form-field">
-                        <label for="titre">Titre du projet</label>
-                        <input type="text" name="titre" id="titre" maxlength="150" value="<?= e($ouvert === $formulaire ? $saisieErreur['titre'] : '') ?>" required>
-                    </div>
                     <div class="form-field">
                         <label for="image">Image <small>(JPG, PNG ou WebP, 5 Mo maximum)</small></label>
                         <input type="file" name="image" id="image" accept="image/jpeg,image/png,image/webp" data-fichier required>
@@ -204,26 +242,48 @@ $banniere = $student->getBanniere();
                 </form>
             <?php endif; ?>
 
-            <?php if ($projets === []): ?>
+            <?php if ($student->getProjet() === null): ?>
                 <p class="fiche__vide">Aucun projet renseigné pour le moment.</p>
             <?php else: ?>
                 <ul class="fiche__projets">
-                    <?php foreach ($projets as $projet): ?>
                         <li>
-                            <img src="assets/uploads/projets/<?= e($projet['image']) ?>" alt="<?= e($projet['titre']) ?>" loading="lazy">
+                            <img src="assets/img/projets/<?= e($student->getProjet()) ?>" alt="Projet phare de <?= e($student->getPseudo()) ?>" loading="lazy">
                             <?php // La poubelle n'apparaît que quand on modifie les projets (voir _fiche.scss) ?>
                             <?php if ($estMoi): ?>
-                                <form action="?url=projet-supprimer" method="post" data-confirmer="Supprimer ce projet ?">
-                                    <input type="hidden" name="id" value="<?= (int) $projet['id'] ?>">
-                                    <button class="fiche__icone fiche__icone--supprimer" type="submit" aria-label="Supprimer <?= e($projet['titre']) ?>"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                                <form action="?url=projet-supprimer<?= $suffixeAdmin ?? '' ?>" method="post" data-confirmer="Supprimer ce projet ?">
+                                    <button class="fiche__icone fiche__icone--supprimer" type="submit" aria-label="Supprimer le projet"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                                 </form>
                             <?php endif; ?>
                         </li>
-                    <?php endforeach; ?>
                 </ul>
             <?php endif; ?>
         </section>
     </div>
 </article>
 
+<?php if (($recommandations ?? []) !== []): ?>
+    <section class="pepites pepites--profil">
+        <h2 class="pepites__title">D'autres pépites</h2>
+        <ul class="pepites__liste">
+            <?php foreach ($recommandations as $student): ?>
+                <li>
+                    <a class="pepite" href="?url=profil&id=<?= $student->getId() ?>">
+                        <span class="pepite__visuel"><?php require __DIR__ . '/_photo.php'; ?></span>
+                        <strong class="pepite__nom"><?= e($student->getPseudo()) ?></strong>
+                        <span class="pepite__formation"><?= e($student->getFormation()) ?></span>
+                        <?php if (($themes[$student->getId()] ?? []) !== []): ?>
+                            <span class="pepite__themes"><?= e(implode(' · ', $themes[$student->getId()])) ?></span>
+                        <?php endif; ?>
+                        <span class="pepite__recherche"><?= e($student->getRecherche()) ?></span>
+                    </a>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    </section>
+<?php endif; ?>
+
+<?php if ($estMoi): ?>
+    <?php require __DIR__ . '/../partials/_recadrage.php'; ?>
+    <script src="<?= asset('assets/js/recadrage.js') ?>"></script>
+<?php endif; ?>
 <script src="<?= asset('assets/js/profil.js') ?>"></script>

@@ -12,7 +12,9 @@ class User
 {
     public const ROLE_ETUDIANT = 'etudiant';
     public const ROLE_ENTREPRISE = 'entreprise';
+    public const ROLE_ADMIN = 'admin';
     public const ROLES = [self::ROLE_ETUDIANT, self::ROLE_ENTREPRISE];
+    public const DOMAINE_ETUDIANT = '@lamanu-student.fr';
 
     private ?int $id = null;
     private string $nom = '';
@@ -23,11 +25,23 @@ class User
     private string $motDePasse = '';
     private string $role = self::ROLE_ETUDIANT;
     private ?string $dateCreation = null;
+    private bool $masque = false;
+
+    public static function estEmailEtudiant(string $email): bool
+    {
+        return str_ends_with(mb_strtolower($email), self::DOMAINE_ETUDIANT);
+    }
+
+    public static function rolePourEmail(string $email): string
+    {
+        return self::estEmailEtudiant($email) ? self::ROLE_ETUDIANT : self::ROLE_ENTREPRISE;
+    }
 
     public function getRoleLabel(): string
     {
         return match ($this->role) {
             self::ROLE_ENTREPRISE => 'Entreprise',
+            self::ROLE_ADMIN => 'Admin',
             default => 'Étudiant',
         };
     }
@@ -40,6 +54,22 @@ class User
     public function isEntreprise(): bool
     {
         return $this->role === self::ROLE_ENTREPRISE;
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === self::ROLE_ADMIN;
+    }
+
+    public function isMasque(): bool
+    {
+        return $this->masque;
+    }
+
+    public function setMasque(bool $masque): self
+    {
+        $this->masque = $masque;
+        return $this;
     }
 
     public function getId(): ?int

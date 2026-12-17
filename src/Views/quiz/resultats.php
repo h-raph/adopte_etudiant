@@ -2,6 +2,8 @@
 
 use function App\Helpers\asset;
 use function App\Helpers\e;
+
+$iconePortfolio = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 ?>
 <section class="quiz quiz--resultats">
     <h1 class="quiz__question">Vos profils idéaux</h1>
@@ -40,16 +42,14 @@ use function App\Helpers\e;
 
                     <div class="profil__infos">
                         <h2 class="profil__nom">
-                            <a class="profil__lien" href="?url=profil&id=<?= $student->getId() ?>">
-                                <span class="profil__avatar" aria-hidden="true"></span>
-                                <?= e($student->getPseudo()) ?>
-                            </a>
+                            <span class="profil__avatar" aria-hidden="true"></span>
+                            <?= e($student->getPseudo()) ?>
                         </h2>
                         <p class="profil__formation"><?= e($student->getFormation()) ?> - <?= e($student->getNiveauLabel()) ?></p>
 
                         <div class="profil__details">
                             <div class="profil__details-contenu">
-                                <p class="profil__recherche">En recherche d'un<?= $student->getRecherche() === 'Alternance' ? 'e' : '' ?> <?= e(mb_strtolower($student->getRecherche())) ?></p>
+                                <p class="profil__recherche">En recherche <?= e($student->getRechercheLabel()) ?></p>
                                 <p class="profil__description"><?= e($student->getDescription()) ?></p>
 
                                 <?php if ($profil['competences'] !== []): ?>
@@ -60,7 +60,14 @@ use function App\Helpers\e;
                                     </ul>
                                 <?php endif; ?>
 
-                                <a class="profil__contacter" href="?url=profil&id=<?= $student->getId() ?>">Voir le profil</a>
+                                <div class="profil__boutons">
+                                    <?php if ($student->getPortfolio()): ?>
+                                        <a class="profil__portfolio" href="<?= e($student->getPortfolio()) ?>" target="_blank" rel="noopener" aria-label="Portfolio de <?= e($student->getPseudo()) ?>"><?= $iconePortfolio ?></a>
+                                    <?php else: ?>
+                                        <span class="profil__portfolio" aria-disabled="true" aria-label="Pas de portfolio"><?= $iconePortfolio ?></span>
+                                    <?php endif; ?>
+                                    <a class="profil__contacter" href="?url=profil&id=<?= $student->getId() ?>">Voir le profil</a>
+                                </div>
                             </div>
                         </div>
 

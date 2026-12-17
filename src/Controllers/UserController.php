@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Models\Database;
 use App\Models\Entreprise;
 use App\Models\EntrepriseRepository;
+use App\Models\Localisation;
 use App\Models\Student;
 use App\Models\StudentRepository;
 use App\Models\User;
@@ -17,6 +18,8 @@ use function App\Helpers\connecter;
 use function App\Helpers\deconnecter;
 use function App\Helpers\exigerInvite;
 use function App\Helpers\flash;
+use function App\Helpers\formaterNom;
+use function App\Helpers\formaterPrenom;
 use function App\Helpers\redirect;
 use function App\Helpers\render;
 
@@ -27,7 +30,8 @@ class UserController
     private const MDP_LONGUEUR_MIN = 8;
 
     // Choix proposés dans le formulaire d'inscription étudiant
-    public const RECHERCHES = ['Stage', 'Alternance', 'CDI'];
+    public const FORMATIONS = ['Développement IA et Data', 'Design Création Numérique', 'Marketing Digital'];
+    public const RECHERCHES = ['Stage', 'Alternance', 'Stage ou alternance'];
     public const NIVEAUX = [1 => 'B1', 2 => 'B2', 3 => 'B3', 4 => 'M1', 5 => 'M2'];
     public const CAPACITES = [
         0 => 'Pas du tout au niveau',
@@ -90,7 +94,45 @@ class UserController
     public function inscription(): void
     {
         exigerInvite();
-        $this->afficherInscription();
+        $this->afficherInscription($_SESSION['inscription'] ?? []);
+    }
+
+    public function inscriptionCompte(): void
+    {
+        exigerInvite();
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('?url=inscription');
+        }
+
+        $compte = [
+            'prenom' => formaterPrenom(trim($_POST['prenom'] ?? '')),
+            'nom' => formaterNom(trim($_POST['nom'] ?? '')),
+            'pseudo' => trim($_POST['pseudo'] ?? ''),
+            'email' => trim($_POST['email'] ?? ''),
+        ];
+
+        $erreurs = $this->validerCompte($compte);
+
+        if ($erreurs !== []) {
+            $this->afficherInscription($compte, $erreurs);
+            return;
+        }
+
+        $_SESSION['inscription'] = $compte;
+        redirect('?url=inscription-profil');
+    }
+
+    public function inscriptionProfil(): void
+    {
+        exigerInvite();
+        $this->afficherInscriptionProfil($this->compteEnAttente());
+    }
+
+    public function villeProche(): void
+    {
+        header('Content-Type: text/plain; charset=utf-8');
+        echo Localisation::villeProche(trim($_GET['cp'] ?? '')) ?? '';
     }
 
     public function inscriptionStore(): void
@@ -101,49 +143,51 @@ class UserController
             redirect('?url=inscription');
         }
 
-        $saisie = [
-            'role' => $_POST['role'] ?? '',
-            'prenom' => trim($_POST['prenom'] ?? ''),
-            'nom' => trim($_POST['nom'] ?? ''),
-            'pseudo' => trim($_POST['pseudo'] ?? ''),
-            'email' => trim($_POST['email'] ?? ''),
+        $compte = $this->compteEnAttente();
+        $role = User::rolePourEmail($compte['email']);
+
+        $erreurs = $this->validerCompte($compte);
+
+        if ($erreurs !== []) {
+            $this->afficherInscription($compte, $erreurs);
+            return;
+        }
+
+        $saisie = $compte + [
             // Étudiant
             'date_naissance' => trim($_POST['date_naissance'] ?? ''),
-            'ville' => trim($_POST['ville'] ?? ''),
+            'code_postal' => trim($_POST['code_postal'] ?? ''),
             'formation' => trim($_POST['formation'] ?? ''),
             'niveau' => $_POST['niveau'] ?? '',
             'marketing' => $_POST['marketing'] ?? '',
             'design' => $_POST['design'] ?? '',
             'developpement' => $_POST['developpement'] ?? '',
-            'recherche' => $_POST['recherche'] ?? '',
+            'recherche' => $this->lireRecherche(),
             'description' => trim($_POST['description'] ?? ''),
             // Entreprise
             'adresse' => trim($_POST['adresse'] ?? ''),
             // On accepte « 123 456 789 00012 » : on retire les espaces
             'siret' => str_replace(' ', '', $_POST['siret'] ?? ''),
         ];
+        $saisie['ville'] = Localisation::villeProche($saisie['code_postal']) ?? '';
         $motDePasse = $_POST['password'] ?? '';
         $confirmation = $_POST['password_confirmation'] ?? '';
 
-        $erreurs = [
-            ...$this->validerRole($saisie),
-            ...$this->validerCompte($saisie),
-            ...$this->validerMotDePasse($motDePasse, $confirmation),
-        ];
+        $erreurs = $this->validerMotDePasse($motDePasse, $confirmation);
 
-        if ($saisie['role'] === User::ROLE_ETUDIANT) {
+        if ($role === User::ROLE_ETUDIANT) {
             $erreurs = [...$erreurs, ...$this->validerEtudiant($saisie), ...$this->validerDescription($saisie)];
-        } elseif ($saisie['role'] === User::ROLE_ENTREPRISE) {
+        } else {
             $erreurs = [...$erreurs, ...$this->validerEntreprise($saisie)];
         }
 
         if ($erreurs !== []) {
-            $this->afficherInscription($saisie, $erreurs);
+            $this->afficherInscriptionProfil($saisie, $erreurs);
             return;
         }
 
         $user = (new User())
-            ->setRole($saisie['role'])
+            ->setRole($role)
             ->setPrenom($saisie['prenom'])
             ->setNom($saisie['nom'])
             ->setPseudo($saisie['pseudo'])
@@ -187,6 +231,8 @@ class UserController
             throw $e;
         }
 
+        unset($_SESSION['inscription']);
+
         // On connecte directement le nouvel utilisateur
         connecter($user);
         flash('Votre compte a bien été créé. Bienvenue ' . $user->getPseudo() . ' !');
@@ -209,24 +255,32 @@ class UserController
 
     /* ---------- Outils ---------- */
 
+    private function compteEnAttente(): array
+    {
+        return $_SESSION['inscription'] ?? redirect('?url=inscription');
+    }
+
     private function afficherInscription(array $saisie = [], array $erreurs = []): void
     {
         render('users/inscription', [
             'titre' => 'Créer un compte',
-            'saisie' => $saisie + ['role' => User::ROLE_ETUDIANT],
+            'saisie' => $saisie,
             'erreurs' => $erreurs,
-            'niveaux' => self::NIVEAUX,
-            'capacites' => self::CAPACITES,
-            'recherches' => self::RECHERCHES,
         ]);
     }
 
-    /** @return string[] */
-    private function validerRole(array $saisie): array
+    private function afficherInscriptionProfil(array $saisie, array $erreurs = []): void
     {
-        return in_array($saisie['role'], User::ROLES, true)
-            ? []
-            : ['Choisissez un type de compte : étudiant ou entreprise.'];
+        render('users/inscription-profil', [
+            'titre' => 'Créer un compte',
+            'saisie' => $saisie,
+            'erreurs' => $erreurs,
+            'estEntreprise' => User::rolePourEmail($saisie['email']) === User::ROLE_ENTREPRISE,
+            'niveaux' => self::NIVEAUX,
+            'capacites' => self::CAPACITES,
+            'recherches' => self::RECHERCHES,
+            'formations' => self::FORMATIONS,
+        ]);
     }
 
     /** @return string[] */

@@ -26,7 +26,7 @@ if ($ouvert === $formulaire) {
     ];
 }
 ?>
-<form class="form fiche__form" id="<?= $formulaire ?>" action="?url=experience-enregistrer" method="post" data-form<?= $ouvert === $formulaire ? '' : ' hidden' ?>>
+<form class="form fiche__form" id="<?= $formulaire ?>" action="?url=experience-enregistrer<?= $suffixeAdmin ?? '' ?>" method="post" data-form<?= $ouvert === $formulaire ? '' : ' hidden' ?>>
     <?php require __DIR__ . '/../users/_erreurs.php'; ?>
     <input type="hidden" name="id" value="<?= $idExperience ?>">
 

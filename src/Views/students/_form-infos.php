@@ -6,7 +6,7 @@ $saisie = $ouvert === $formulaire ? $saisieErreur : $infos;
 $val = fn (string $champ): string => e((string) ($saisie[$champ] ?? ''));
 $estEntreprise = false;
 ?>
-<form class="form fiche__form" id="<?= $formulaire ?>" action="?url=profil-enregistrer" method="post" enctype="multipart/form-data" data-form<?= $ouvert === $formulaire ? '' : ' hidden' ?>>
+<form class="form fiche__form" id="<?= $formulaire ?>" action="?url=profil-enregistrer<?= $suffixeAdmin ?? '' ?>" method="post" enctype="multipart/form-data" data-form<?= $ouvert === $formulaire ? '' : ' hidden' ?>>
     <?php require __DIR__ . '/../users/_erreurs.php'; ?>
     <input type="hidden" name="section" value="infos">
 
@@ -19,21 +19,28 @@ $estEntreprise = false;
     </div>
 
     <div class="form-field">
-        <label for="cv">CV <small>(PDF, 5 Mo maximum, visible par tous les visiteurs)</small></label>
-        <input type="file" name="cv" id="cv" accept="application/pdf" data-fichier>
+        <label for="photo">Photo de profil <small>(JPG, PNG ou WebP, 5 Mo maximum)</small></label>
+        <input type="file" name="photo" id="photo" accept="image/jpeg,image/png,image/webp" data-fichier>
     </div>
 
-    <?php if ($student->getCv() !== null): ?>
+    <?php if ($student->getPhoto() !== null): ?>
         <label class="form-check">
-            <input type="checkbox" name="cv_supprimer" value="1">
-            Supprimer mon CV actuel
+            <input type="checkbox" name="photo_supprimer" value="1">
+            Supprimer ma photo actuelle
         </label>
     <?php endif; ?>
 
-    <label class="form-check">
-        <input type="checkbox" name="disponible" value="1" <?= $saisie['disponible'] ? 'checked' : '' ?>>
-        Je suis disponible : mon profil est visible dans les recherches
-    </label>
+    <div class="form-field">
+        <label for="banniere">Bannière <small>(JPG, PNG ou WebP, 5 Mo maximum)</small></label>
+        <input type="file" name="banniere" id="banniere" accept="image/jpeg,image/png,image/webp" data-fichier>
+    </div>
+
+    <?php if ($student->getBanniere() !== null): ?>
+        <label class="form-check">
+            <input type="checkbox" name="banniere_supprimer" value="1">
+            Supprimer ma bannière actuelle
+        </label>
+    <?php endif; ?>
 
     <div class="actions">
         <button class="button button--primary" type="submit">Enregistrer</button>

@@ -115,3 +115,21 @@ if (enErreur) {
 } else if (position !== null) {
     window.scrollTo(0, Number(position));
 }
+
+document.querySelectorAll('[data-envoi-auto]').forEach((champ) => {
+    champ.addEventListener('change', () => champ.form.requestSubmit());
+});
+
+const boutonCompetences = document.querySelector('[data-voir-competences]');
+
+if (boutonCompetences) {
+    const liste = document.getElementById(boutonCompetences.getAttribute('aria-controls'));
+    const texteFerme = boutonCompetences.textContent;
+
+    boutonCompetences.addEventListener('click', () => {
+        const ouverte = liste.classList.toggle('is-ouverte');
+        boutonCompetences.setAttribute('aria-expanded', String(ouverte));
+        boutonCompetences.textContent = ouverte ? 'Voir moins' : texteFerme;
+        liste.scrollTop = 0;
+    });
+}

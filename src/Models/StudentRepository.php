@@ -10,7 +10,7 @@ use function App\Helpers\hydrate;
 class StudentRepository
 {
     // Colonnes du profil + celles du compte associé
-    private const SELECT = "SELECT s.*, u.nom, u.prenom, u.pseudo, u.email
+    private const SELECT = "SELECT s.*, u.nom, u.prenom, u.pseudo, u.email, u.masque, u.role
                             FROM students s
                             JOIN `user` u ON u.id = s.user_id";
 
@@ -24,7 +24,7 @@ class StudentRepository
     /** @return Student[] */
     public function findAll(): array
     {
-        $query = $this->pdo->query(self::SELECT . " ORDER BY u.nom, u.prenom");
+        $query = $this->pdo->query(self::SELECT . " WHERE u.role <> 'admin' ORDER BY u.nom, u.prenom");
 
         $students = [];
         foreach ($query->fetchAll(PDO::FETCH_ASSOC) as $ligne) {
@@ -64,7 +64,7 @@ class StudentRepository
     public function findAuHasard(int $nombre, int $saufUserId = 0): array
     {
         $query = $this->pdo->prepare(
-            self::SELECT . " WHERE s.disponible = 1 AND s.user_id <> :sauf_user_id ORDER BY RAND() LIMIT :nombre"
+            self::SELECT . " WHERE s.disponible = 1 AND u.role <> 'admin' AND s.user_id <> :sauf_user_id ORDER BY RAND() LIMIT :nombre"
         );
         $query->bindValue(':sauf_user_id', $saufUserId, PDO::PARAM_INT);
         $query->bindValue(':nombre', $nombre, PDO::PARAM_INT);
@@ -76,9 +76,26 @@ class StudentRepository
         );
     }
 
-    public function findAProposer(int $entrepriseId, array $niveaux, array $formations, array $recherches, array $exclus): array
+    public function findRecommandables(int $saufId, int $saufUserId): array
     {
-        $sql = self::SELECT . " WHERE s.disponible = 1
+        $query = $this->pdo->prepare(
+            self::SELECT . " WHERE s.disponible = 1 AND u.masque = 0 AND u.role <> 'admin' AND s.id <> :sauf_id AND s.user_id <> :sauf_user_id"
+        );
+        $query->bindValue(':sauf_id', $saufId, PDO::PARAM_INT);
+        $query->bindValue(':sauf_user_id', $saufUserId, PDO::PARAM_INT);
+        $query->execute();
+
+        $students = [];
+        foreach ($query->fetchAll(PDO::FETCH_ASSOC) as $ligne) {
+            $students[] = hydrate(Student::class, $ligne);
+        }
+
+        return $students;
+    }
+
+    public function findAProposer(int $entrepriseId, array $niveaux, array $formations, array $recherches, array $exclus, bool $avecMasques = false): array
+    {
+        $sql = self::SELECT . " WHERE s.disponible = 1 AND u.role <> 'admin'" . ($avecMasques ? '' : ' AND u.masque = 0') . "
                 AND s.id NOT IN (SELECT f.student_id FROM favorite f WHERE f.entreprise_id = :entreprise_id AND f.sens = 0)";
         $parametres = ['entreprise_id' => $entrepriseId];
 
@@ -87,7 +104,11 @@ class StudentRepository
             $parametres['exclu' . $i] = $id;
         }
 
-        $filtres = ['niveau' => $niveaux, 'formation' => $formations, 'recherche' => $recherches];
+        if (array_intersect(['Stage', 'Alternance'], $recherches) !== []) {
+            $recherches[] = 'Stage ou alternance';
+        }
+
+        $filtres = ['niveau' => $niveaux, 'formation' => $formations, 'recherche' => array_unique($recherches)];
 
         foreach ($filtres as $colonne => $valeurs) {
             if ($valeurs === []) {
@@ -114,6 +135,32 @@ class StudentRepository
         return $students;
     }
 
+    public function updateDisponible(int $id, bool $disponible): void
+    {
+        $query = $this->pdo->prepare('UPDATE students SET disponible = :disponible WHERE id = :id');
+        $query->execute(['disponible' => $disponible ? 1 : 0, 'id' => $id]);
+    }
+
+    public function updateRecherche(int $id, string $recherche): void
+    {
+        $query = $this->pdo->prepare("UPDATE students SET recherche = :recherche WHERE id = :id");
+        $query->execute(['recherche' => $recherche, 'id' => $id]);
+    }
+
+    public function findVilles(): array
+    {
+        $query = $this->pdo->prepare("SELECT DISTINCT s.ville FROM students s JOIN `user` u ON u.id = s.user_id WHERE s.disponible = 1 AND u.masque = 0 AND u.role <> 'admin' ORDER BY s.ville");
+        $query->execute();
+
+        return $query->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    public function updateProjet(int $id, ?string $projet): void
+    {
+        $query = $this->pdo->prepare("UPDATE students SET projet = :projet WHERE id = :id");
+        $query->execute(['projet' => $projet, 'id' => $id]);
+    }
+
     public function updateTelephone(int $id, ?string $telephone): void
     {
         $query = $this->pdo->prepare("UPDATE students SET telephone = :telephone WHERE id = :id");
@@ -122,7 +169,7 @@ class StudentRepository
 
     public function findFormations(): array
     {
-        $query = $this->pdo->prepare("SELECT DISTINCT formation FROM students ORDER BY formation");
+        $query = $this->pdo->prepare("SELECT DISTINCT s.formation FROM students s JOIN `user` u ON u.id = s.user_id WHERE u.role <> 'admin' ORDER BY s.formation");
         $query->execute();
 
         return $query->fetchAll(PDO::FETCH_COLUMN);
@@ -190,7 +237,7 @@ class StudentRepository
              SET date_naissance = :date_naissance, ville = :ville, formation = :formation, niveau = :niveau,
                  marketing = :marketing, design = :design, developpement = :developpement,
                  recherche = :recherche, description = :description, disponible = :disponible,
-                 portfolio = :portfolio, cv = :cv
+                 portfolio = :portfolio, photo = :photo, banniere = :banniere
              WHERE id = :id"
         );
         $query->execute([
@@ -205,8 +252,9 @@ class StudentRepository
             'description' => $student->getDescription(),
             'disponible' => $student->isDisponible() ? 1 : 0,
             'portfolio' => $student->getPortfolio(),
-            'cv' => $student->getCv(),
             'id' => $student->getId(),
+            'photo' => $student->getPhoto(),
+            'banniere' => $student->getBanniere(),
         ]);
     }
 

@@ -170,11 +170,15 @@
         border-radius: 4px;
     }
 
-    [data-theme='sombre'] .filtres__groupe--couleurs &:nth-child(3n + 1) span {
+    [data-theme='sombre'] .filtres & input[value='Design Création Numérique'] + span {
         background: $couleur-rose;
     }
 
-    [data-theme='sombre'] .filtres__groupe--couleurs &:nth-child(3n + 2) span {
+    [data-theme='sombre'] .filtres & input[value='Développement IA et Data'] + span {
+        background: $couleur-bleu;
+    }
+
+    [data-theme='sombre'] .filtres & input[value='Marketing Digital'] + span {
         background: $couleur-turquoise;
     }
 

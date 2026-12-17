@@ -7,7 +7,6 @@
 @use 'sass:color';
 @use '../abstracts' as *;
 
-$form-bordure: rgba($couleur-bleu, .25);
 $form-texte-doux: rgba($couleur-noir, .6);
 
 .form {
@@ -19,9 +18,9 @@ $form-texte-doux: rgba($couleur-noir, .6);
     @include a-partir-de('tablette') {
         max-width: $largeur-form;
         padding: 2rem;
-        background: $couleur-creme;
-        border-radius: $rayon-12px;
-        box-shadow: 0 10px 30px rgba($couleur-bleu, .08);
+        background: #fff;
+        border: 6px solid $couleur-noir;
+        border-radius: 4px;
     }
 
     // Sous-classe : formulaire d'inscription, plus large
@@ -35,6 +34,7 @@ $form-texte-doux: rgba($couleur-noir, .6);
     .button {
         width: 100%;
         margin-top: .25rem;
+        border-radius: 4px;
 
         @include a-partir-de('tablette') {
             width: auto;
@@ -50,8 +50,8 @@ $form-texte-doux: rgba($couleur-noir, .6);
 
         label {
             font-size: .95rem;
-            font-weight: 600;
-            color: $couleur-bleu;
+            font-weight: 700;
+            color: $couleur-noir;
         }
 
         small {
@@ -68,23 +68,25 @@ $form-texte-doux: rgba($couleur-noir, .6);
             font: inherit;
             font-size: 1rem; // 16px minimum : évite le zoom automatique sur iPhone
             color: $couleur-noir;
-            background: #fff;
-            border: 1px solid $form-bordure;
-            border-radius: $rayon-8px;
-            transition: border-color .15s ease, box-shadow .15s ease;
+            padding-inline: .25rem;
+            background: transparent;
+            border: 0;
+            border-bottom: 2px solid $couleur-rose;
+            border-radius: 0;
+            transition: border-color .15s ease;
 
             &::placeholder {
                 color: $form-texte-doux;
             }
 
-            &:hover {
-                border-color: rgba($couleur-bleu, .5);
-            }
-
             &:focus {
                 outline: none;
-                border-color: $couleur-bleu;
-                box-shadow: 0 0 0 3px rgba($couleur-bleu, .2);
+                border-bottom-color: $couleur-rose;
+            }
+
+            &:-webkit-autofill {
+                -webkit-box-shadow: 0 0 0 100px #fff inset;
+                -webkit-text-fill-color: $couleur-noir;
             }
         }
 
@@ -128,15 +130,14 @@ $form-texte-doux: rgba($couleur-noir, .6);
         flex-direction: column;
         gap: 1.1rem;
         padding: 1.25rem 1rem 1rem;
-        background: rgba(#fff, .6);
-        border: 1px solid $form-bordure;
-        border-left: 4px solid $couleur-turquoise;
-        border-radius: $rayon-8px;
+        background: #fff;
+        border: 4px solid $couleur-noir;
+        border-radius: 4px;
 
         legend {
             padding: 0 .4rem;
-            font-weight: 700;
-            color: $couleur-bleu;
+            font-weight: 800;
+            color: $couleur-noir;
         }
     }
 
@@ -150,8 +151,8 @@ $form-texte-doux: rgba($couleur-noir, .6);
         legend {
             padding: 0;
             margin-bottom: .6rem;
-            font-weight: 700;
-            color: $couleur-bleu;
+            font-weight: 800;
+            color: $couleur-noir;
         }
     }
 
@@ -171,23 +172,22 @@ $form-texte-doux: rgba($couleur-noir, .6);
             justify-content: center;
             min-height: 3rem;
             padding: .5rem;
-            font-weight: 600;
+            font-weight: 700;
             text-align: center;
-            color: $couleur-bleu;
+            color: $couleur-noir;
             background: #fff;
-            border: 2px solid $form-bordure;
-            border-radius: $rayon-8px;
+            border: 4px solid $couleur-noir;
+            border-radius: 4px;
             transition: background .15s ease, border-color .15s ease, color .15s ease;
         }
 
         &:hover span {
-            border-color: $couleur-bleu;
+            background: $couleur-creme;
         }
 
         input:checked + span {
             color: $couleur-blanc;
-            background: $couleur-bleu;
-            border-color: $couleur-bleu;
+            background: $couleur-rose;
         }
 
         input:focus-visible + span {
@@ -205,5 +205,117 @@ $form-texte-doux: rgba($couleur-noir, .6);
     a {
         font-weight: 600;
         color: $couleur-rose;
+    }
+}
+
+.form-niveaux {
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    legend {
+        margin-bottom: .4rem;
+        padding: 0;
+        font-size: .95rem;
+        font-weight: 700;
+        color: $couleur-noir;
+    }
+
+    &__ligne {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+        align-items: center;
+        gap: 1rem;
+        border-bottom: 2px solid $couleur-rose;
+
+        label {
+            font-weight: 600;
+        }
+
+        select {
+            width: 100%;
+            min-height: $hauteur-tactile;
+            padding: .5rem .25rem;
+            font: inherit;
+            color: $couleur-noir;
+            background: transparent;
+            border: 0;
+            cursor: pointer;
+
+            &:focus {
+                outline: none;
+            }
+        }
+
+        &:focus-within label {
+            color: $couleur-rose;
+        }
+    }
+}
+
+.form-recherche {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem 2.5rem;
+    margin: 0;
+    padding: 0 .25rem;
+    border: 0;
+    border-bottom: 2px solid $couleur-rose;
+
+    legend {
+        margin-bottom: .4rem;
+        padding: 0;
+        font-size: .95rem;
+        font-weight: 700;
+        color: $couleur-noir;
+
+        small {
+            font-weight: 400;
+            color: $form-texte-doux;
+        }
+    }
+
+    &__choix {
+        position: relative;
+        display: flex;
+        align-items: center;
+        min-height: $hauteur-tactile;
+        cursor: pointer;
+
+        input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        span {
+            display: flex;
+            align-items: center;
+            gap: .65rem;
+            font-weight: 600;
+            color: $couleur-noir;
+
+            &::before {
+                content: '';
+                width: 1.1rem;
+                height: 1.1rem;
+                background: #fff;
+                box-shadow: inset 0 0 0 2px $couleur-noir;
+                transition: background-color .15s ease, box-shadow .15s ease;
+            }
+        }
+
+        &:hover span::before {
+            box-shadow: inset 0 0 0 2px $couleur-rose;
+        }
+
+        input:checked + span::before {
+            background: $couleur-rose;
+            box-shadow: 3px 3px 0 $couleur-turquoise;
+        }
+
+        input:focus-visible + span {
+            @include focus-visible(3px);
+        }
     }
 }

@@ -8,7 +8,7 @@
     @include a-partir-de('desktop') {
         width: min(100% - 2rem, #{$largeur-max});
         margin-inline: auto;
-        padding: 6rem 0 7rem;
+        padding: 5rem 0 6rem;
     }
 
     &__title {
@@ -30,7 +30,8 @@
         list-style: none;
 
         @include a-partir-de('desktop') {
-            gap: 2.5rem;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1.5rem;
         }
     }
 }
@@ -41,7 +42,9 @@
     gap: clamp(1.25rem, 8vw, 2.75rem);
 
     @include a-partir-de('desktop') {
-        gap: 4rem;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.75rem;
     }
 
     &__numero {
@@ -55,9 +58,9 @@
         line-height: 1;
 
         @include a-partir-de('desktop') {
-            width: 10rem;
-            height: 10rem;
-            font-size: 5rem;
+            width: 7rem;
+            height: 7rem;
+            font-size: 3.5rem;
         }
     }
 
@@ -81,7 +84,7 @@
 
         @include a-partir-de('desktop') {
             margin-bottom: .6rem;
-            font-size: 1.9rem;
+            font-size: 1.5rem;
             line-height: 1.2;
         }
     }
@@ -92,8 +95,8 @@
         text-wrap: pretty; // évite un mot seul sur la dernière ligne
 
         @include a-partir-de('desktop') {
-            max-width: 34rem;
-            font-size: 1.2rem;
+            font-size: 1.05rem;
+            line-height: 1.5;
         }
     }
 }

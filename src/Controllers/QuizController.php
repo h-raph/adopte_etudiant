@@ -21,7 +21,7 @@ class QuizController
     {
         $this->students = new StudentRepository();
         $this->experiences = new ExperienceRepository();
-        $this->quiz = new Quiz();
+        $this->quiz = new Quiz($this->students->findVilles());
     }
 
     public function index(): void
@@ -52,7 +52,7 @@ class QuizController
             return;
         }
 
-        if ($etat['courante'] === null || !isset(Quiz::QUESTIONS[$etat['courante']])) {
+        if ($etat['courante'] === null || !isset($this->quiz->questions()[$etat['courante']])) {
             $etat['courante'] = $this->choisirQuestion($this->profils(), $etat['reponses']);
             $etat['fini'] = $etat['courante'] === null;
             $_SESSION['quiz'] = $etat;
@@ -71,8 +71,8 @@ class QuizController
 
         render('quiz/question', [
             'titre' => 'Divinator',
-            'question' => Quiz::QUESTIONS[$etat['courante']]['texte'],
-            'theme' => Quiz::THEMES[Quiz::QUESTIONS[$etat['courante']]['theme']]['titre'],
+            'question' => $this->quiz->questions()[$etat['courante']]['texte'],
+            'theme' => Quiz::THEMES[$this->quiz->questions()[$etat['courante']]['theme']]['titre'],
             'etapes' => $etapes,
             'numero' => count($etat['reponses']) + 1,
         ]);
@@ -112,17 +112,21 @@ class QuizController
         }
 
         $bonus = $etat['bonus'] === 'oui' ? 1 : 0;
-        $profils = array_slice($this->classement($etat['reponses'], $bonus), 0, Quiz::NOMBRE_RESULTATS);
+        $criteres = $this->nombreCriteres($etat['reponses']);
+        $profils = $this->classement($etat['reponses'], $bonus);
 
         if ($bonus === 1) {
-            $ange = array_values(array_filter($profils, fn (array $profil) => $this->estAnge($profil)));
-            $profils = array_fill(0, Quiz::NOMBRE_RESULTATS, $ange[0]);
+            usort($profils, fn (array $a, array $b) => [$b['accords'], $this->estAnge($b), $a['ecarts']] <=> [$a['accords'], $this->estAnge($a), $b['ecarts']]);
+
+            if ($profils[0]['accords'] > $criteres) {
+                $profils = array_fill(0, Quiz::NOMBRE_RESULTATS, $profils[0]);
+            }
         }
 
         render('quiz/resultats', [
             'titre' => 'Divinator',
-            'profils' => $profils,
-            'criteres' => $this->nombreCriteres($etat['reponses']),
+            'profils' => array_slice($profils, 0, Quiz::NOMBRE_RESULTATS),
+            'criteres' => $criteres,
         ]);
     }
 
@@ -184,8 +188,8 @@ class QuizController
     {
         $manques = [];
         foreach ($reponses as $id => $reponse) {
-            if ($reponse !== 'jsp' && isset(Quiz::QUESTIONS[$id]) && $this->respecte($profil, $id) !== ($reponse === 'oui')) {
-                $manques[] = $this->quiz->ecart(Quiz::QUESTIONS[$id], $reponse);
+            if ($reponse !== 'jsp' && isset($this->quiz->questions()[$id]) && $this->respecte($profil, $id) !== ($reponse === 'oui')) {
+                $manques[] = $this->quiz->ecart($this->quiz->questions()[$id], $reponse);
             }
         }
 
@@ -199,7 +203,7 @@ class QuizController
 
         $profils = [];
         foreach ($this->students->findAll() as $student) {
-            if (!$student->isDisponible()) {
+            if (!$student->isDisponible() || $student->isMasque()) {
                 continue;
             }
 
@@ -215,14 +219,14 @@ class QuizController
 
     private function respecte(array $profil, string $id): bool
     {
-        return $this->quiz->correspond(Quiz::QUESTIONS[$id], $profil['student'], $profil['competences'], $profil['experiences']);
+        return $this->quiz->correspond($this->quiz->questions()[$id], $profil['student'], $profil['competences'], $profil['experiences']);
     }
 
     private function ecarts(array $profil, array $reponses): int
     {
         $ecarts = 0;
         foreach ($reponses as $id => $reponse) {
-            if ($reponse !== 'jsp' && isset(Quiz::QUESTIONS[$id]) && $this->respecte($profil, $id) !== ($reponse === 'oui')) {
+            if ($reponse !== 'jsp' && isset($this->quiz->questions()[$id]) && $this->respecte($profil, $id) !== ($reponse === 'oui')) {
                 $ecarts++;
             }
         }
@@ -234,7 +238,7 @@ class QuizController
     {
         $accords = 0;
         foreach ($reponses as $id => $reponse) {
-            if ($reponse !== 'jsp' && isset(Quiz::QUESTIONS[$id]) && $this->respecte($profil, $id) === ($reponse === 'oui')) {
+            if ($reponse !== 'jsp' && isset($this->quiz->questions()[$id]) && $this->respecte($profil, $id) === ($reponse === 'oui')) {
                 $accords++;
             }
         }
@@ -250,17 +254,7 @@ class QuizController
         }
         $total = array_sum($poids);
 
-        $theme = $this->quiz->themeCourant($reponses);
-        if ($theme === null) {
-            return null;
-        }
-
-        $ids = $this->quiz->questionsPosables($theme, $reponses);
-        foreach ($ids as $id) {
-            if (Quiz::QUESTIONS[$id]['prioritaire'] ?? false) {
-                return $id;
-            }
-        }
+        $ids = $this->quiz->questionsPosables($reponses);
         shuffle($ids);
 
         $notes = [];

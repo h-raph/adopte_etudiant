@@ -1,18 +1,8 @@
-DROP DATABASE IF EXISTS adopte_un_etudiant;
 SET NAMES utf8mb4;
+DROP DATABASE IF EXISTS adopte_un_etudiant;
 CREATE DATABASE IF NOT EXISTS adopte_un_etudiant;
 USE adopte_un_etudiant;
 
-DROP TABLE IF EXISTS projets;
-DROP TABLE IF EXISTS experiences;
-DROP TABLE IF EXISTS messages;
-DROP TABLE IF EXISTS dislike;
-DROP TABLE IF EXISTS attributions_skills;
-DROP TABLE IF EXISTS skills;
-DROP TABLE IF EXISTS favorite;
-DROP TABLE IF EXISTS students;
-DROP TABLE IF EXISTS entreprise;
-DROP TABLE IF EXISTS user;
 
 CREATE TABLE user (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -22,7 +12,8 @@ CREATE TABLE user (
     email VARCHAR(150) NOT NULL UNIQUE,
     mot_de_passe VARCHAR(255) NOT NULL,
     /* type de compte : un étudiant a une ligne dans `students`, une entreprise dans `entreprise` */
-    role ENUM('etudiant', 'entreprise') NOT NULL,
+    role ENUM('etudiant', 'entreprise', 'admin') NOT NULL,
+    masque TINYINT(1) NOT NULL DEFAULT 0,
     date_creation DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -47,10 +38,9 @@ CREATE TABLE students (
     description TEXT NOT NULL,
     photo VARCHAR(255) DEFAULT NULL,
     banniere VARCHAR(255) DEFAULT NULL,
+    projet VARCHAR(255) DEFAULT NULL,
     disponible TINYINT(1) NOT NULL DEFAULT 1,
     portfolio VARCHAR(255) DEFAULT NULL,
-    /* nom du fichier dans public/assets/uploads/cv/ */
-    cv VARCHAR(255) DEFAULT NULL,
     FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -63,15 +53,6 @@ CREATE TABLE experiences (
     date_debut DATE NOT NULL,
     /* NULL = toujours en poste */
     date_fin DATE DEFAULT NULL,
-    FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-CREATE TABLE projets (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    student_id INT NOT NULL,
-    titre VARCHAR(150) NOT NULL,
-    /* nom du fichier dans public/assets/uploads/projets/ */
-    image VARCHAR(255) NOT NULL,
     FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -99,9 +80,21 @@ CREATE TABLE entreprise (
     certifie TINYINT(1) NOT NULL DEFAULT 0,
     siteinternet VARCHAR(255) DEFAULT NULL,
     linkedin VARCHAR(255) DEFAULT NULL,
-    /* image du site de l'entreprise : nom du fichier dans public/assets/img/entreprises/ */
-    banniere VARCHAR(255) DEFAULT NULL,
+    photo VARCHAR(255) DEFAULT NULL,
     FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE demandes_verification (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    entreprise_id INT NOT NULL,
+    message VARCHAR(254) NOT NULL,
+    piece VARCHAR(255) NOT NULL,
+    statut ENUM('en_attente', 'acceptee', 'refusee') NOT NULL DEFAULT 'en_attente',
+    motif_refus VARCHAR(254) DEFAULT NULL,
+    bloque_jusqu_au DATETIME DEFAULT NULL,
+    date_demande DATETIME DEFAULT CURRENT_TIMESTAMP,
+    date_traitement DATETIME DEFAULT NULL,
+    FOREIGN KEY (entreprise_id) REFERENCES entreprise(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE favorite (
@@ -137,114 +130,115 @@ CREATE TABLE messages (
 
 /* Mot de passe de tous les comptes de test : coucou */
 INSERT INTO user (nom, prenom, pseudo, email, mot_de_passe, role) VALUES
-('smith', 'john', 'MR.Goofy', 'goofy@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('pignon', 'fabrice', 'Nova Agence', 'contact@nova-agence.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
-('bernard', 'emma', 'EmmaDraw', 'emma.bernard@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('petit', 'nathan', 'DataNat', 'nathan.petit@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('robert', 'chloe', 'ChloeSocial', 'chloe.robert@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('richard', 'hugo', 'HugoCSS', 'hugo.richard@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('durand', 'lea', 'LeaDA', 'lea.durand@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('dubois', 'tom', 'TomMotion', 'tom.dubois@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('moreau', 'ines', 'InesSecu', 'ines.moreau@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('laurent', 'louis', 'Louis3D', 'louis.laurent@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('simon', 'jade', 'JadeCM', 'jade.simon@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('lefebvre', 'yanis', 'YanisDev', 'yanis.lefebvre@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('garnier', 'claire', 'Pixel Forge', 'contact@pixelforge.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
-('roux', 'mehdi', 'Bleu Citron', 'rh@bleucitron.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
-('faure', 'sophie', 'Atelier Brume', 'contact@atelierbrume.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
-('petit', 'camille', 'CamDesign', 'camillepetit@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('moreau', 'lucas', 'LucasBack', 'lucasmoreau@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('lambert', 'sarah', 'SarahGrowth', 'sarahlambert@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('girard', 'mathis', 'MathisJS', 'mathisgirard@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('fontaine', 'lena', 'LenaUX', 'lenafontaine@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('chevalier', 'noah', 'NoahNode', 'noahchevalier@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('roussel', 'manon', 'ManonVideo', 'manonroussel@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('benali', 'adam', 'AdamData', 'adambenali@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('marchand', 'zoe', 'ZoeCM', 'zoemarchand@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('lefevre', 'enzo', 'EnzoFlutter', 'enzolefevre@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('dumont', 'clara', 'ClaraBrand', 'claradumont@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('mercier', 'theo', 'TheoGame', 'theomercier@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('roche', 'alice', 'AliceIllu', 'alice.roche@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('blanc', 'julien', 'JulienPhoto', 'julien.blanc@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('henry', 'lou', 'LouPlume', 'lou.henry@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('gauthier', 'maxime', 'MaxProjet', 'maxime.gauthier@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('perrin', 'yasmine', 'YasCloud', 'yasmine.perrin@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('morel', 'victor', 'VictorIA', 'victor.morel@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('fournier', 'nina', 'NinaSon', 'nina.fournier@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('andre', 'karim', 'KarimShop', 'karim.andre@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('legrand', 'oceane', 'OceaneObjet', 'oceane.legrand@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('guerin', 'paul', 'PaulWeb', 'paul.guerin@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('dupuis', 'ambre', 'AmbreEvent', 'ambre.dupuis@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('caron', 'hugo', 'HugoTest', 'hugo.caron@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('robin', 'lina', 'LinaInterieur', 'lina.robin@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('colin', 'samuel', 'SamDataviz', 'samuel.colin@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('barbier', 'eva', 'EvaAnim', 'eva.barbier@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('renaud', 'arthur', 'ArthurPHP', 'arthur.renaud@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('faure', 'ines', 'InesCM', 'ines.faure@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('lucas', 'marie', 'MarieFigma', 'marie.lucas@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('noel', 'bastien', 'BastienData', 'bastien.noel@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('lemoine', 'hugo', 'Studio Nébuleuse', 'hello@studionebuleuse.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
-('bernard', 'ines', 'DataPulse', 'jobs@datapulse.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
-('vidal', 'marc', 'Agence Kraft', 'contact@agencekraft.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
-('exemple', 'contact', 'Alsacréations', 'alsacreations@example.com', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
-('banquetti', 'Raphaël', 'Rafiie', 'raphael.banquetti@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
-('bequet', 'Ange', 'AngeBequet', 'ange.bequet@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant');
+('SMITH', 'John', 'MR.Goofy', 'goofy@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('PIGNON', 'Fabrice', 'Nova Agence', 'contact@nova-agence.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
+('BERNARD', 'Emma', 'EmmaDraw', 'emma.bernard@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('PETIT', 'Nathan', 'DataNat', 'nathan.petit@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('ROBERT', 'Chloe', 'ChloeSocial', 'chloe.robert@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('RICHARD', 'Hugo', 'HugoCSS', 'hugo.richard@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('DURAND', 'Lea', 'LeaDA', 'lea.durand@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('DUBOIS', 'Tom', 'TomMotion', 'tom.dubois@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('MOREAU', 'Ines', 'InesSecu', 'ines.moreau@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('LAURENT', 'Louis', 'Louis3D', 'louis.laurent@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('SIMON', 'Jade', 'JadeCM', 'jade.simon@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('LEFEBVRE', 'Yanis', 'YanisDev', 'yanis.lefebvre@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('GARNIER', 'Claire', 'Pixel Forge', 'contact@pixelforge.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
+('ROUX', 'Mehdi', 'Bleu Citron', 'rh@bleucitron.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
+('FAURE', 'Sophie', 'Atelier Brume', 'contact@atelierbrume.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
+('PETIT', 'Camille', 'CamDesign', 'camillepetit@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('MOREAU', 'Lucas', 'LucasBack', 'lucasmoreau@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('LAMBERT', 'Sarah', 'SarahGrowth', 'sarahlambert@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('GIRARD', 'Mathis', 'MathisJS', 'mathisgirard@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('FONTAINE', 'Lena', 'LenaUX', 'lenafontaine@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('CHEVALIER', 'Noah', 'NoahNode', 'noahchevalier@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('ROUSSEL', 'Manon', 'ManonVideo', 'manonroussel@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('BENALI', 'Adam', 'AdamData', 'adambenali@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('MARCHAND', 'Zoe', 'ZoeCM', 'zoemarchand@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('LEFEVRE', 'Enzo', 'EnzoFlutter', 'enzolefevre@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('DUMONT', 'Clara', 'ClaraBrand', 'claradumont@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('MERCIER', 'Theo', 'TheoGame', 'theomercier@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('ROCHE', 'Alice', 'AliceIllu', 'alice.roche@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('BLANC', 'Julien', 'JulienPhoto', 'julien.blanc@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('HENRY', 'Lou', 'LouPlume', 'lou.henry@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('GAUTHIER', 'Maxime', 'MaxProjet', 'maxime.gauthier@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('PERRIN', 'Yasmine', 'YasCloud', 'yasmine.perrin@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('MOREL', 'Victor', 'VictorIA', 'victor.morel@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('FOURNIER', 'Nina', 'NinaSon', 'nina.fournier@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('ANDRE', 'Karim', 'KarimShop', 'karim.andre@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('LEGRAND', 'Oceane', 'OceaneObjet', 'oceane.legrand@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('GUERIN', 'Paul', 'PaulWeb', 'paul.guerin@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('DUPUIS', 'Ambre', 'AmbreEvent', 'ambre.dupuis@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('CARON', 'Hugo', 'HugoTest', 'hugo.caron@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('ROBIN', 'Lina', 'LinaInterieur', 'lina.robin@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('COLIN', 'Samuel', 'SamDataviz', 'samuel.colin@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('BARBIER', 'Eva', 'EvaAnim', 'eva.barbier@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('RENAUD', 'Arthur', 'ArthurPHP', 'arthur.renaud@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('FAURE', 'Ines', 'InesCM', 'ines.faure@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('LUCAS', 'Marie', 'MarieFigma', 'marie.lucas@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('NOEL', 'Bastien', 'BastienData', 'bastien.noel@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('LEMOINE', 'Hugo', 'Studio Nébuleuse', 'hello@studionebuleuse.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
+('BERNARD', 'Ines', 'DataPulse', 'jobs@datapulse.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
+('VIDAL', 'Marc', 'Agence Kraft', 'contact@agencekraft.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
+('EXEMPLE', 'Contact', 'Alsacréations', 'alsacreations@example.com', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'entreprise'),
+('BANQUETTI', 'Raphaël', 'Rafiie', 'raphael.banquetti@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('BEQUET', 'Ange', 'AngeBequet', 'ange.bequet@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'etudiant'),
+('ADMIN', 'Admin', 'admin', 'admin@lamanu-student.fr', '$2y$10$NkrFWn8Zl8KbYk6xmhnFXel76YayIzW1yhAtuUvTOTlQRh94UD3W2', 'admin');
 
-INSERT INTO students (user_id, date_naissance, ville, formation, niveau, marketing, design, developpement, recherche, description, photo, disponible, portfolio) VALUES
-(1, '2006-03-14', 'Lyon', 'Bachelor Développement Web', 2, 0, 1, 2, 'Alternance', 'Passionné de back-end, j''aime les projets PHP bien structurés.', 'john.jpg', 1, 'https://johnportfolio.fr'),
-(3, '2007-06-02', 'Paris', 'Bachelor Design Graphique', 1, 1, 2, 0, 'Stage', 'Je crée des identités visuelles et des maquettes Figma soignées.', 'emma.jpg', 1, 'https://emmaportfolio.fr'),
-(4, '2004-09-21', 'Bordeaux', 'Mastère Data', 4, 1, 0, 2, 'Alternance', 'Je transforme les données en tableaux de bord utiles.', 'nathan.jpg', 1, 'https://nathanportfolio.fr'),
-(5, '2005-01-30', 'Lille', 'Bachelor Marketing Digital', 3, 3, 1, 0, 'Stage', 'Réseaux sociaux, SEO et création de contenu sont mon terrain de jeu.', 'chloe.jpg', 1, 'https://chloeportfolio.fr'),
-(6, '2006-07-11', 'Nantes', 'Bachelor Développement Web', 2, 0, 2, 2, 'Stage', 'Front-end et animations CSS, je soigne chaque pixel.', 'hugo.jpg', 1, 'https://hugportfolio.fr'),
-(7, '2003-11-05', 'Marseille', 'Mastère Direction Artistique', 5, 2, 3, 0, 'CDI', 'Directrice artistique en devenir, je pilote des projets de A à Z.', 'lea.jpg', 0, 'https://leaportfolio.fr'),
-(8, '2007-04-18', 'Toulouse', 'Bachelor Audiovisuel', 1, 1, 2, 0, 'Stage', 'Montage, motion design et un peu de 3D sous Blender.', 'tom.jpg', 1, 'https://tomportfolio.fr'),
-(9, '2004-02-27', 'Lyon', 'Mastère Cybersécurité', 4, 0, 0, 3, 'Alternance', 'Je sécurise les applis web et j''adore les CTF.', 'ines.jpg', 1, 'https://inesportfolio.fr'),
-(10, '2005-08-09', 'Rennes', 'Bachelor Jeu Vidéo', 3, 0, 2, 2, 'Alternance', 'Game designer et modélisateur 3D, fan de jeux indés.', 'louis.jpg', 1, 'https://louisportfolio.fr'),
-(11, '2006-10-23', 'Paris', 'Bachelor Marketing Digital', 2, 2, 1, 0, 'Alternance', 'Community manager créative, toujours à l''affût des tendances.', 'jade.jpg', 1, 'https://jadeportfolio.fr'),
-(12, '2005-12-01', 'Montpellier', 'Bachelor Développement Web', 3, 2, 1, 3, 'Alternance', 'Développeur full-stack qui aime aussi le growth hacking.', 'yanis.jpg', 1, 'https://yanisportfolio.fr'),
-(16, '2005-04-09', 'Nantes', 'Bachelor Design Graphique', 2, 1, 3, 0, 'Stage', 'Illustratrice et graphiste, je travaille surtout à distance.', NULL, 1, 'https://camilleportfolio.fr'),
-(17, '2004-07-22', 'Paris', 'Bachelor Développement Web', 3, 0, 0, 3, 'Alternance', 'Back-end avant tout : API, bases de données et Docker.', NULL, 1, NULL),
-(18, '2005-10-03', 'Lille', 'Bachelor Marketing Digital', 2, 3, 1, 0, 'Stage', 'Growth et SEO, j''aime les chiffres qui montent.', NULL, 1, NULL),
-(19, '2007-01-17', 'Toulouse', 'Bachelor Développement Web', 1, 0, 1, 2, 'Stage', 'Je découvre le front-end et JavaScript avec passion.', NULL, 1, NULL),
-(20, '2003-05-28', 'Lyon', 'Mastère Direction Artistique', 4, 1, 3, 1, 'Alternance', 'UX/UI designer, je conçois des interfaces claires.', NULL, 1, 'https://lenaportfolio.fr'),
-(21, '2003-09-12', 'Bordeaux', 'Mastère Développement Web', 4, 0, 0, 3, 'Alternance', 'Développeur JavaScript full-stack, Node et Next.js.', NULL, 1, 'https://noahportfolio.fr'),
-(22, '2005-02-14', 'Marseille', 'Bachelor Audiovisuel', 2, 1, 2, 0, 'Stage', 'Montage vidéo et motion design pour les réseaux.', NULL, 1, NULL),
-(23, '2002-11-30', 'Paris', 'Mastère Data', 5, 1, 0, 3, 'CDI', 'Data analyst, Python et SQL au quotidien.', NULL, 1, NULL),
-(24, '2007-08-05', 'Rennes', 'Bachelor Marketing Digital', 1, 2, 1, 0, 'Alternance', 'Je crée du contenu pour Instagram et TikTok.', NULL, 1, NULL),
-(25, '2004-03-21', 'Nantes', 'Bachelor Développement Web', 3, 0, 1, 2, 'Alternance', 'Applications mobiles avec Flutter, du design au code.', NULL, 1, NULL),
-(26, '2004-06-08', 'Lyon', 'Bachelor Design Graphique', 3, 2, 2, 0, 'Stage', 'Identité de marque et contenus pour le web.', NULL, 1, 'https://claraportfolio.fr'),
-(27, '2006-12-19', 'Lille', 'Bachelor Jeu Vidéo', 2, 0, 2, 2, 'Stage', 'Je crée des petits jeux en 3D sur mon temps libre.', NULL, 1, NULL),
-(28, '2005-03-11', 'Strasbourg', 'Bachelor Illustration', 2, 1, 3, 0, 'Stage', 'Illustratrice 2D, je dessine des univers pour l''édition et le web.', NULL, 1, 'https://aliceillustration.fr'),
-(29, '2004-09-02', 'Nice', 'Bachelor Photographie', 3, 1, 2, 0, 'Alternance', 'Photographe produit et portrait, je retouche tout sur Photoshop.', NULL, 1, 'https://julienphoto.fr'),
-(30, '2005-06-25', 'Tours', 'Bachelor Communication', 2, 3, 1, 0, 'Stage', 'Rédactrice web, j''écris des articles et des newsletters qui se lisent.', NULL, 1, NULL),
-(31, '2002-12-08', 'Paris', 'Mastère Chef de Projet Digital', 5, 2, 1, 1, 'CDI', 'Chef de projet digital, je fais le lien entre clients, devs et designers.', NULL, 1, NULL),
-(32, '2003-04-19', 'Grenoble', 'Mastère Cloud & DevOps', 4, 0, 0, 3, 'Alternance', 'Je déploie des applis avec Docker et j''automatise tout ce qui bouge.', NULL, 1, NULL),
-(33, '2003-02-03', 'Paris', 'Mastère Intelligence Artificielle', 5, 0, 0, 3, 'Stage', 'Machine learning et traitement du langage, Python du matin au soir.', NULL, 1, 'https://victoria-ia.fr'),
-(34, '2006-01-30', 'Lyon', 'Bachelor Son & Musique', 1, 1, 2, 0, 'Stage', 'Sound design et musique pour la vidéo et les jeux.', NULL, 1, NULL),
-(35, '2004-11-14', 'Marseille', 'Bachelor Commerce Digital', 3, 3, 0, 1, 'Alternance', 'E-commerce, fiches produits et campagnes de pub en ligne.', NULL, 1, NULL),
-(36, '2005-07-07', 'Angers', 'Bachelor Design Produit', 2, 0, 3, 1, 'Stage', 'Designer produit, je modélise et j''imprime mes prototypes en 3D.', NULL, 1, NULL),
-(37, '2006-05-16', 'Dijon', 'Bachelor Webdesign', 1, 1, 2, 1, 'Alternance', 'Je monte des sites vitrines soignés, du design à la mise en ligne.', NULL, 1, NULL),
-(38, '2004-08-29', 'Bordeaux', 'Bachelor Événementiel', 3, 3, 1, 0, 'Stage', 'J''organise des événements et je fais vivre les marques sur le terrain.', NULL, 1, NULL),
-(39, '2005-10-10', 'Toulouse', 'Bachelor Informatique', 2, 0, 0, 2, 'Alternance', 'Testeur QA, je traque les bugs avant vos utilisateurs.', NULL, 1, NULL),
-(40, '2003-03-27', 'Nice', 'Bachelor Architecture Intérieure', 4, 1, 3, 0, 'Stage', 'Je conçois des espaces et je les présente en rendus 3D.', NULL, 1, 'https://linainterieur.fr'),
-(41, '2004-01-12', 'Strasbourg', 'Bachelor Data & BI', 3, 1, 1, 2, 'Alternance', 'Tableaux de bord et data visualisation pour aider à décider.', NULL, 1, NULL),
-(42, '2005-12-04', 'Angers', 'Bachelor Animation 3D', 2, 0, 3, 1, 'Stage', 'Animatrice 3D, je donne vie aux personnages sur Blender.', NULL, 1, 'https://evaanim.fr'),
-(43, '2002-06-18', 'Lyon', 'Mastère Développement Web', 5, 0, 1, 3, 'CDI', 'Développeur PHP confirmé, Symfony et bases de données.', NULL, 1, NULL),
-(44, '2004-04-02', 'Paris', 'Bachelor Marketing Digital', 3, 3, 1, 0, 'Alternance', 'Community manager, je gère plusieurs comptes de marques.', NULL, 1, NULL),
-(45, '2007-02-20', 'Marseille', 'Bachelor Design Graphique', 1, 0, 2, 0, 'Stage', 'Je débute en UI et je maquette mes premières applis sur Figma.', NULL, 1, NULL),
-(46, '2003-09-09', 'Bordeaux', 'Mastère Data', 4, 1, 0, 3, 'Alternance', 'Data engineer, je construis des pipelines en Python et SQL.', NULL, 1, NULL),
-(51, '2004-12-10', 'Chatres', 'Developpement Data et IA', 2, 0, 1, 3, 'Stage', "J'aime les chats", NULL, 1, 'https://portfolio-two-zeta-45.vercel.app/'),
-(52, '2006-01-01', 'Chartres', 'Bachelor Développement Web', 2, 2, 1, 2, 'Stage', 'Étudiant en développement web, je crée des sites en PHP et JavaScript.', NULL, 1, 'https://codecapture.wstr.fr/Portfolio/');
+INSERT INTO students (user_id, date_naissance, ville, formation, niveau, marketing, design, developpement, recherche, description, photo, banniere, projet, disponible, portfolio) VALUES
+(1, '2006-03-14', 'Chartres', 'Développement IA et Data', 2, 0, 1, 2, 'Alternance', 'Passionné de back-end, j''aime les projets PHP bien structurés.', NULL, NULL, NULL, 1, NULL),
+(3, '2007-06-02', 'Paris', 'Design Création Numérique', 1, 1, 2, 0, 'Stage', 'Je crée des identités visuelles et des maquettes Figma soignées.', 'emmadraw-pp.webp', 'emmadraw-banniere.webp', 'emmadraw-projet.webp', 1, NULL),
+(4, '2004-09-21', 'Paris', 'Développement IA et Data', 4, 1, 0, 2, 'Alternance', 'Je transforme les données en tableaux de bord utiles.', NULL, NULL, NULL, 1, NULL),
+(5, '2005-01-30', 'Dreux', 'Marketing Digital', 3, 3, 1, 0, 'Stage', 'Réseaux sociaux, SEO et création de contenu sont mon terrain de jeu.', 'chloesocial-pp.webp', 'chloesocial-banniere.webp', 'chloesocial-projet.webp', 1, NULL),
+(6, '2006-07-11', 'Dreux', 'Développement IA et Data', 2, 0, 2, 2, 'Stage', 'Front-end et animations CSS, je soigne chaque pixel.', 'hugocss-pp.webp', 'hugocss-banniere.webp', 'hugocss-projet.webp', 1, NULL),
+(7, '2003-11-05', 'Chartres', 'Design Création Numérique', 5, 2, 3, 0, 'Alternance', 'Directrice artistique en devenir, je pilote des projets de A à Z.', NULL, NULL, NULL, 0, NULL),
+(8, '2007-04-18', 'Dreux', 'Design Création Numérique', 1, 1, 2, 0, 'Stage', 'Montage, motion design et un peu de 3D sous Blender.', 'tommotion-pp.webp', 'tommotion-banniere.webp', 'tommotion-projet.webp', 1, NULL),
+(9, '2004-02-27', 'Senonches', 'Développement IA et Data', 4, 0, 0, 3, 'Alternance', 'Je sécurise les applis web et j''adore les CTF.', 'inessecu-pp.webp', 'inessecu-banniere.webp', 'inessecu-projet.webp', 1, NULL),
+(10, '2005-08-09', 'Chartres', 'Design Création Numérique', 3, 0, 2, 2, 'Alternance', 'Game designer et modélisateur 3D, fan de jeux indés.', 'louis3d-pp.webp', 'louis3d-banniere.webp', 'louis3d-projet.webp', 1, NULL),
+(11, '2006-10-23', 'Dreux', 'Marketing Digital', 2, 2, 1, 0, 'Alternance', 'Community manager créative, toujours à l''affût des tendances.', NULL, NULL, NULL, 1, NULL),
+(12, '2005-12-01', 'Chartres', 'Développement IA et Data', 3, 2, 1, 3, 'Alternance', 'Développeur full-stack qui aime aussi le growth hacking.', NULL, NULL, NULL, 1, NULL),
+(16, '2005-04-09', 'Chartres', 'Design Création Numérique', 2, 1, 3, 0, 'Stage ou alternance', 'Illustratrice et graphiste, je travaille surtout à distance.', NULL, NULL, NULL, 1, NULL),
+(17, '2004-07-22', 'Chartres', 'Développement IA et Data', 3, 0, 0, 3, 'Alternance', 'Back-end avant tout : API, bases de données et Docker.', NULL, NULL, NULL, 1, NULL),
+(18, '2005-10-03', 'Paris', 'Marketing Digital', 2, 3, 1, 0, 'Stage', 'Growth et SEO, j''aime les chiffres qui montent.', NULL, NULL, NULL, 1, NULL),
+(19, '2007-01-17', 'Chartres', 'Développement IA et Data', 1, 0, 1, 2, 'Stage', 'Je découvre le front-end et JavaScript avec passion.', NULL, NULL, NULL, 1, NULL),
+(20, '2003-05-28', 'Chartres', 'Design Création Numérique', 4, 1, 3, 1, 'Alternance', 'UX/UI designer, je conçois des interfaces claires.', NULL, NULL, NULL, 1, NULL),
+(21, '2003-09-12', 'Chartres', 'Développement IA et Data', 4, 0, 0, 3, 'Stage ou alternance', 'Développeur JavaScript full-stack, Node et Next.js.', NULL, NULL, NULL, 1, NULL),
+(22, '2005-02-14', 'Chartres', 'Design Création Numérique', 2, 1, 2, 0, 'Stage', 'Montage vidéo et motion design pour les réseaux.', 'manonvideo-pp.webp', 'manonvideo-banniere.webp', 'manonvideo-projet.webp', 1, NULL),
+(23, '2002-11-30', 'Chartres', 'Développement IA et Data', 5, 1, 0, 3, 'Alternance', 'Data analyst, Python et SQL au quotidien.', NULL, NULL, NULL, 1, NULL),
+(24, '2007-08-05', 'Chartres', 'Marketing Digital', 1, 2, 1, 0, 'Alternance', 'Je crée du contenu pour Instagram et TikTok.', NULL, NULL, NULL, 1, NULL),
+(25, '2004-03-21', 'Dreux', 'Développement IA et Data', 3, 0, 1, 2, 'Alternance', 'Applications mobiles avec Flutter, du design au code.', 'enzoflutter-pp.webp', 'enzoflutter-banniere.webp', 'enzoflutter-projet.webp', 1, NULL),
+(26, '2004-06-08', 'Chartres', 'Design Création Numérique', 3, 2, 2, 0, 'Stage', 'Identité de marque et contenus pour le web.', 'clarabrand-pp.webp', 'clarabrand-banniere.webp', 'clarabrand-projet.webp', 1, NULL),
+(27, '2006-12-19', 'Chartres', 'Design Création Numérique', 2, 0, 2, 2, 'Stage ou alternance', 'Je crée des petits jeux en 3D sur mon temps libre.', 'theogame-pp.webp', 'theogame-banniere.webp', 'theogame-projet.webp', 1, NULL),
+(28, '2005-03-11', 'Paris', 'Design Création Numérique', 2, 1, 3, 0, 'Stage', 'Illustratrice 2D, je dessine des univers pour l''édition et le web.', 'aliceillu-pp.webp', 'aliceillu-banniere.webp', 'aliceillu-projet.webp', 1, NULL),
+(29, '2004-09-02', 'Chartres', 'Design Création Numérique', 3, 1, 2, 0, 'Alternance', 'Photographe produit et portrait, je retouche tout sur Photoshop.', 'julienphoto-pp.webp', 'julienphoto-banniere.webp', 'julienphoto-projet.webp', 1, NULL),
+(30, '2005-06-25', 'Dreux', 'Marketing Digital', 2, 3, 1, 0, 'Stage', 'Rédactrice web, j''écris des articles et des newsletters qui se lisent.', 'louplume-pp.webp', 'louplume-banniere.webp', 'louplume-projet.webp', 1, NULL),
+(31, '2002-12-08', 'Senonches', 'Marketing Digital', 5, 2, 1, 1, 'Alternance', 'Chef de projet digital, je fais le lien entre clients, devs et designers.', NULL, NULL, NULL, 1, NULL),
+(32, '2003-04-19', 'Chartres', 'Développement IA et Data', 4, 0, 0, 3, 'Alternance', 'Je déploie des applis avec Docker et j''automatise tout ce qui bouge.', 'yascloud-pp.webp', 'yascloud-banniere.webp', 'yascloud-projet.webp', 1, NULL),
+(33, '2003-02-03', 'Versailles', 'Développement IA et Data', 5, 0, 0, 3, 'Stage', 'Machine learning et traitement du langage, Python du matin au soir.', 'victoria-pp.webp', 'victoria-banniere.webp', 'victoria-projet.webp', 1, NULL),
+(34, '2006-01-30', 'Versailles', 'Design Création Numérique', 1, 1, 2, 0, 'Stage', 'Sound design et musique pour la vidéo et les jeux.', 'ninason-pp.webp', 'ninason-banniere.webp', 'ninason-projet.webp', 1, NULL),
+(35, '2004-11-14', 'Chartres', 'Marketing Digital', 3, 3, 0, 1, 'Alternance', 'E-commerce, fiches produits et campagnes de pub en ligne.', 'karimshop-pp.webp', 'karimshop-banniere.webp', 'karimshop-projet.webp', 1, NULL),
+(36, '2005-07-07', 'Paris', 'Design Création Numérique', 2, 0, 3, 1, 'Stage', 'Designer produit, je modélise et j''imprime mes prototypes en 3D.', 'oceaneobjet-pp.webp', 'oceaneobjet-banniere.webp', 'oceaneobjet-projet.webp', 1, NULL),
+(37, '2006-05-16', 'Paris', 'Design Création Numérique', 1, 1, 2, 1, 'Alternance', 'Je monte des sites vitrines soignés, du design à la mise en ligne.', NULL, NULL, NULL, 1, NULL),
+(38, '2004-08-29', 'Chartres', 'Marketing Digital', 3, 3, 1, 0, 'Stage', 'J''organise des événements et je fais vivre les marques sur le terrain.', 'ambreevent-pp.webp', 'ambreevent-banniere.webp', 'ambreevent-projet.webp', 1, NULL),
+(39, '2005-10-10', 'Dreux', 'Développement IA et Data', 2, 0, 0, 2, 'Alternance', 'Testeur QA, je traque les bugs avant vos utilisateurs.', NULL, NULL, NULL, 1, NULL),
+(40, '2003-03-27', 'Chartres', 'Design Création Numérique', 4, 1, 3, 0, 'Stage', 'Je conçois des espaces et je les présente en rendus 3D.', 'linainterieur-pp.webp', 'linainterieur-banniere.webp', 'linainterieur-projet.webp', 1, NULL),
+(41, '2004-01-12', 'Chartres', 'Développement IA et Data', 3, 1, 1, 2, 'Alternance', 'Tableaux de bord et data visualisation pour aider à décider.', 'samdataviz-pp.webp', 'samdataviz-banniere.webp', 'samdataviz-projet.webp', 1, NULL),
+(42, '2005-12-04', 'Chartres', 'Design Création Numérique', 2, 0, 3, 1, 'Stage', 'Animatrice 3D, je donne vie aux personnages sur Blender.', 'evaanim-pp.webp', 'evaanim-banniere.webp', 'evaanim-projet.webp', 1, NULL),
+(43, '2002-06-18', 'Paris', 'Développement IA et Data', 5, 0, 1, 3, 'Alternance', 'Développeur PHP confirmé, Symfony et bases de données.', NULL, NULL, NULL, 1, NULL),
+(44, '2004-04-02', 'Chartres', 'Marketing Digital', 3, 3, 1, 0, 'Alternance', 'Community manager, je gère plusieurs comptes de marques.', NULL, NULL, NULL, 1, NULL),
+(45, '2007-02-20', 'Chartres', 'Design Création Numérique', 1, 0, 2, 0, 'Stage', 'Je débute en UI et je maquette mes premières applis sur Figma.', NULL, NULL, NULL, 1, NULL),
+(46, '2003-09-09', 'Chartres', 'Développement IA et Data', 4, 1, 0, 3, 'Alternance', 'Data engineer, je construis des pipelines en Python et SQL.', NULL, NULL, NULL, 1, NULL),
+(51, '2004-12-10', 'Chartres', 'Développement IA et Data', 2, 0, 1, 3, 'Stage', "J'aime les chats", 'rafiie-pp.webp', NULL, NULL, 1, 'https://portfolio-two-zeta-45.vercel.app/'),
+(52, '2006-01-01', 'Chartres', 'Développement IA et Data', 2, 2, 1, 2, 'Stage', 'Étudiant en développement web, je crée des sites en PHP et JavaScript.', NULL, NULL, NULL, 1, 'https://codecapture.wstr.fr/Portfolio/');
 
-INSERT INTO entreprise (user_id, adresse, siret, certifie, siteinternet, linkedin, banniere) VALUES
-(2, '27 rue Oberkampf, 75011 Paris', '88123456700018', 0, 'https://pixelforge.fr', NULL, NULL),
-(13, '12 rue de la République, 69002 Lyon', '81234567800012', 1, 'https://lemanu-student.fr', 'https://www.linkedin.com/company/pixel-forge-exemple', NULL),
-(14, '45 avenue Jean Jaurès, 75019 Paris', '79876543200034', 0, 'https://bleucitron.fr', NULL, NULL),
-(15, '8 quai des Chartrons, 33000 Bordeaux', '84512378900056', 1, 'https://atelierbrume.fr', 'https://www.linkedin.com/company/atelier-brume-exemple', NULL),
-(50, '10 place du Temple Neuf, 67000 Strasbourg', '48794250000033', 1, 'https://www.alsacreations.fr', 'https://www.linkedin.com/company/alsacreations/', 'alsacreations.jpg'),
-(47, '5 rue des Arts, 67000 Strasbourg', '83456712300045', 1, 'https://studionebuleuse.fr', NULL, NULL),
-(48, '18 boulevard Haussmann, 75009 Paris', '82345671200023', 1, 'https://datapulse.fr', NULL, NULL),
-(49, '3 place Masséna, 06000 Nice', '85674321900067', 0, 'https://agencekraft.fr', NULL, NULL);
+INSERT INTO entreprise (user_id, adresse, siret, certifie, siteinternet, linkedin, photo) VALUES
+(2, '27 rue Oberkampf, 75011 Paris', '88123456700018', 0, 'https://pixelforge.fr', NULL, 'nova-agence.webp'),
+(13, '12 rue de la République, 69002 Lyon', '81234567800012', 1, 'https://lemanu-student.fr', 'https://www.linkedin.com/company/pixel-forge-exemple', 'pixel-forge.webp'),
+(14, '45 avenue Jean Jaurès, 75019 Paris', '79876543200034', 0, 'https://bleucitron.fr', NULL, 'bleu-citron.webp'),
+(15, '8 quai des Chartrons, 33000 Bordeaux', '84512378900056', 1, 'https://atelierbrume.fr', 'https://www.linkedin.com/company/atelier-brume-exemple', 'atelier-brume.webp'),
+(50, '10 place du Temple Neuf, 67000 Strasbourg', '48794250000033', 1, 'https://www.alsacreations.fr', 'https://www.linkedin.com/company/alsacreations/', 'alsacreations.webp'),
+(47, '5 rue des Arts, 67000 Strasbourg', '83456712300045', 1, 'https://studionebuleuse.fr', NULL, 'studio-nebuleuse.webp'),
+(48, '18 boulevard Haussmann, 75009 Paris', '82345671200023', 1, 'https://datapulse.fr', NULL, 'datapulse.webp'),
+(49, '3 place Masséna, 06000 Nice', '85674321900067', 0, 'https://agencekraft.fr', NULL, 'agence-kraft.webp');
 
 INSERT INTO skills (competence) VALUES
 ('PHP'), ('SQL'), ('HTML / CSS'), ('Figma'), ('Photoshop'), ('Illustrator'),
@@ -300,9 +294,45 @@ INSERT INTO attributions_skills (student_id, skill_id) VALUES
 (44, 3), (44, 10), (44, 1), (44, 17), (44, 21), (44, 22), (44, 7), (44, 2), (44, 11), (44, 9);
 
 INSERT INTO experiences (student_id, poste, entreprise, date_debut, date_fin) VALUES
-(1, 'Caissier (CDI étudiant)', 'Carrefour', '2026-09-01', NULL),
-(1, 'Stage développeur PHP', 'Nova Agence', '2026-04-01', '2026-06-01'),
-(2, 'Stage graphiste', 'Pixel Forge', '2026-05-01', '2026-07-01');
+(1, 'Alternance développeur back-end', 'Mairie de Chartres', '2024-02-01', '2024-03-01'),
+(2, 'Assistant directeur artistique', 'Data Wave', '2024-02-01', '2024-03-01'),
+(3, 'Serveur', 'Carrefour', '2026-02-01', '2026-08-01'),
+(4, 'Stage content manager', 'Imprimerie Durand', '2025-01-01', '2025-02-01'),
+(4, 'Alternance chargé de marketing digital', 'Atelier Graphik', '2025-03-01', '2025-08-01'),
+(5, 'Alternance développeur full-stack', 'Pixel Forge', '2026-09-01', '2026-11-01'),
+(7, 'Assistant directeur artistique', 'Nova Agence', '2026-04-01', '2026-09-01'),
+(7, 'Alternance webdesigner', 'Cloud Nine', '2026-08-01', '2026-10-01'),
+(8, 'Stage data analyst', 'Pixel Forge', '2026-05-01', '2026-08-01'),
+(9, 'Équipier polyvalent', 'Carrefour', '2026-07-01', NULL),
+(9, 'Stage motion designer', 'Agence Hublot', '2024-02-01', '2024-07-01'),
+(10, 'Stage chargé de communication', 'Imprimerie Durand', '2025-10-01', '2025-11-01'),
+(12, 'Stage illustrateur', 'Pixel Forge', '2024-05-01', '2024-11-01'),
+(13, 'Serveur', 'Centre aéré de Lucé', '2025-01-01', '2025-04-01'),
+(13, 'Équipier polyvalent', 'Leclerc', '2024-04-01', '2024-06-01'),
+(14, 'Assistant SEO', 'Pixel Forge', '2024-08-01', '2024-11-01'),
+(15, 'Stage développeur Python', 'Crédit Agricole', '2025-06-01', '2025-10-01'),
+(16, 'Vendeur (job d''été)', 'McDonald''s', '2024-04-01', '2024-09-01'),
+(17, 'Équipier polyvalent', 'McDonald''s', '2025-09-01', '2026-02-01'),
+(18, 'Stage illustrateur', 'Kaléido', '2026-01-01', '2026-07-01'),
+(19, 'Alternance développeur back-end', 'Agence Hublot', '2024-08-01', '2024-09-01'),
+(19, 'Vendeur (job d''été)', 'Leclerc', '2024-02-01', '2024-03-01'),
+(22, 'Équipier polyvalent', 'Decathlon', '2026-01-01', NULL),
+(22, 'Serveur', 'McDonald''s', '2026-05-01', '2026-10-01'),
+(23, 'Stage graphiste', 'Cloud Nine', '2025-08-01', '2025-09-01'),
+(24, 'Animateur centre de loisirs', 'Centre aéré de Lucé', '2025-08-01', '2025-10-01'),
+(25, 'Caissier (CDI étudiant)', 'Decathlon', '2024-09-01', '2025-02-01'),
+(25, 'Préparateur de commandes', 'Carrefour', '2026-05-01', '2026-07-01'),
+(26, 'Stage content manager', 'Kaléido', '2026-06-01', '2026-11-01'),
+(27, 'Assistant SEO', 'Crédit Agricole', '2024-04-01', '2024-07-01'),
+(30, 'Stage UI/UX designer', 'Crédit Agricole', '2026-06-01', '2026-11-01'),
+(31, 'Stage chargé de communication', 'Pixel Forge', '2024-02-01', '2024-04-01'),
+(32, 'Caissier (CDI étudiant)', 'Fnac', '2024-08-01', '2024-11-01'),
+(35, 'Stage data analyst', 'Cloud Nine', '2024-07-01', '2024-10-01'),
+(35, 'Préparateur de commandes', 'Leclerc', '2025-07-01', '2025-08-01'),
+(36, 'Vendeur (job d''été)', 'Carrefour', '2024-10-01', '2025-04-01'),
+(37, 'Stage intégrateur web', 'Mairie de Chartres', '2025-03-01', '2025-05-01'),
+(41, 'Stage UI/UX designer', 'Agence Hublot', '2024-04-01', '2024-06-01'),
+(41, 'Vendeur (job d''été)', 'Fnac', '2025-05-01', '2025-07-01');
 
 /* sens 0 = l'entreprise a l'étudiant en favori, sens 1 = l'étudiant a l'entreprise en favori */
 INSERT INTO favorite (student_id, entreprise_id, sens) VALUES

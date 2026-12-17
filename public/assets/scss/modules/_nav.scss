@@ -127,6 +127,50 @@
     }
 }
 
+// Menu du compte : une liste de lignes avec icônes (téléphone et PC)
+.nav--compte {
+    .nav-liste {
+        gap: 0;
+        padding: .5rem 0 1rem;
+    }
+
+    .nav-user {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .6rem;
+        margin-bottom: .25rem;
+        padding: .75rem .25rem 1rem;
+        font-size: 1.05rem;
+        border-bottom: 1px solid #e2e2e2;
+    }
+
+    .nav-lien {
+        justify-content: flex-start;
+        gap: .75rem;
+        width: 100%;
+        min-width: 0;
+        padding: .75rem .25rem;
+        border: none;
+        border-bottom: 1px solid #efefef;
+        border-radius: 0;
+    }
+
+    li:last-child .nav-lien {
+        border-bottom: none;
+    }
+
+    .nav-lien-accent {
+        font-weight: 600;
+        color: $couleur-rose;
+        background: none;
+
+        &:hover {
+            background: rgba($couleur-rose, .1);
+        }
+    }
+}
+
 // Éléments du bouton de compte : uniquement sur PC
 .burger-compte {
     display: none;
@@ -246,10 +290,6 @@
             padding: .6rem .75rem .75rem;
             overflow-wrap: anywhere;
             border-bottom: 1px solid #e2e2e2;
-        }
-
-        .nav-mobile {
-            display: none; // déjà dans les onglets de la barre
         }
 
         .nav-lien {

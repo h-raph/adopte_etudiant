@@ -9,7 +9,7 @@ use App\Models\Entreprise;
 use App\Models\EntrepriseRepository;
 use App\Models\Experience;
 use App\Models\ExperienceRepository;
-use App\Models\ProjetRepository;
+use App\Models\Localisation;
 use App\Models\Student;
 use App\Models\StudentRepository;
 use App\Models\User;
@@ -18,18 +18,22 @@ use Throwable;
 
 use function App\Helpers\connecter;
 use function App\Helpers\deconnecter;
-use function App\Helpers\enregistrerFichier;
+use function App\Helpers\enregistrerImage;
 use function App\Helpers\erreurFichier;
 use function App\Helpers\exigerConnexion;
 use function App\Helpers\fichierEnvoye;
 use function App\Helpers\flash;
+use function App\Helpers\formaterNom;
+use function App\Helpers\formaterPrenom;
 use function App\Helpers\redirect;
 use function App\Helpers\render;
-use function App\Helpers\supprimerFichier;
+use function App\Helpers\supprimerImage;
 use function App\Helpers\utilisateurConnecte;
 
+use const App\Helpers\IMAGE_BANNIERE;
+use const App\Helpers\IMAGE_PHOTO;
+use const App\Helpers\IMAGE_PROJET;
 use const App\Helpers\TYPES_IMAGE;
-use const App\Helpers\TYPES_PDF;
 
 /**
  * « Mon profil » : tout se modifie sur la même page.
@@ -44,6 +48,7 @@ class ProfilController
 
     private User $user;
     private Student|Entreprise $profil;
+    private ?int $compteAdmin = null;
 
     public function __construct()
     {
@@ -51,9 +56,24 @@ class ProfilController
 
         $id = utilisateurConnecte()['id'];
         $user = (new UserRepository())->findById($id);
-        $profil = $user?->isEtudiant()
-            ? (new StudentRepository())->findByUserId($id)
-            : (new EntrepriseRepository())->findByUserId($id);
+        $cible = (int) ($_GET['compte'] ?? 0);
+
+        if ($user !== null && $user->isAdmin() && $cible > 0 && $cible !== $id) {
+            $user = (new UserRepository())->findById($cible);
+            if ($user === null || $user->isAdmin()) {
+                redirect('?url=admin');
+            }
+            $id = $cible;
+            $this->compteAdmin = $cible;
+        }
+
+        $profil = $user?->isEntreprise()
+            ? (new EntrepriseRepository())->findByUserId($id)
+            : (new StudentRepository())->findByUserId($id);
+
+        if ($user !== null && $user->isAdmin() && $profil === null) {
+            redirect('?url=admin');
+        }
 
         // Compte supprimé (ou base réimportée) alors que la session est encore ouverte
         if ($user === null || $profil === null) {
@@ -87,17 +107,20 @@ class ProfilController
             'infos' => $this->enregistrerInfos($this->profil),
             'bio' => $this->enregistrerBio($this->profil),
             'competences' => $this->enregistrerCompetences($this->profil),
-            default => redirect('?url=mon-profil'),
+            default => redirect($this->urlProfil()),
         };
     }
 
     private function enregistrerInfos(Student $student): void
     {
         $saisie = $this->lire([
-            'prenom', 'nom', 'pseudo', 'email', 'date_naissance', 'ville', 'formation',
-            'niveau', 'marketing', 'design', 'developpement', 'recherche', 'portfolio',
+            'prenom', 'nom', 'pseudo', 'email', 'date_naissance', 'code_postal', 'formation',
+            'niveau', 'marketing', 'design', 'developpement', 'portfolio',
         ]);
-        $saisie['disponible'] = isset($_POST['disponible']);
+        $saisie['recherche'] = $this->lireRecherche();
+        $saisie['prenom'] = formaterPrenom($saisie['prenom']);
+        $saisie['nom'] = formaterNom($saisie['nom']);
+        $saisie['ville'] = $saisie['code_postal'] === '' ? $student->getVille() : (Localisation::villeProche($saisie['code_postal']) ?? '');
 
         $erreurs = [...$this->validerCompte($saisie, $this->user->getId()), ...$this->validerEtudiant($saisie)];
 
@@ -105,10 +128,7 @@ class ProfilController
             $erreurs[] = "Le lien du portfolio n'est pas valide (exemple : https://mon-portfolio.fr).";
         }
 
-        $nouveauCv = fichierEnvoye('cv');
-        if ($nouveauCv && ($erreur = erreurFichier('cv', TYPES_PDF)) !== null) {
-            $erreurs[] = 'CV : ' . $erreur;
-        }
+        $erreurs = [...$erreurs, ...$this->validerImages(['photo' => 'Photo de profil', 'banniere' => 'Bannière'])];
 
         if ($erreurs !== []) {
             $this->afficher('form-infos', $saisie, $erreurs);
@@ -123,20 +143,21 @@ class ProfilController
         $student->setDesign((int) $saisie['design']);
         $student->setDeveloppement((int) $saisie['developpement']);
         $student->setRecherche($saisie['recherche']);
-        $student->setDisponible($saisie['disponible']);
         $student->setPortfolio($saisie['portfolio'] === '' ? null : $saisie['portfolio']);
 
-        $ancienCv = $student->getCv();
-        if ($nouveauCv) {
-            $student->setCv(enregistrerFichier('cv', TYPES_PDF, 'cv'));
-        } elseif (isset($_POST['cv_supprimer'])) {
-            $student->setCv(null);
-        }
+
+        $anciennePhoto = $student->getPhoto();
+        $ancienneBanniere = $student->getBanniere();
+        $student->setPhoto($this->nouvelleImage('photo', 'img/etudiants', IMAGE_PHOTO, $anciennePhoto));
+        $student->setBanniere($this->nouvelleImage('banniere', 'img/etudiants', IMAGE_BANNIERE, $ancienneBanniere));
 
         $this->enregistrerCompte($saisie, fn () => (new StudentRepository())->update($student));
 
-        if ($ancienCv !== $student->getCv()) {
-            supprimerFichier($ancienCv, 'cv');
+        if ($anciennePhoto !== $student->getPhoto()) {
+            supprimerImage($anciennePhoto, 'img/etudiants');
+        }
+        if ($ancienneBanniere !== $student->getBanniere()) {
+            supprimerImage($ancienneBanniere, 'img/etudiants');
         }
 
         $this->terminer('Vos informations ont bien été modifiées.');
@@ -176,11 +197,14 @@ class ProfilController
     private function enregistrerEntreprise(Entreprise $entreprise): void
     {
         $saisie = $this->lire(['prenom', 'nom', 'pseudo', 'email', 'adresse', 'siteinternet', 'linkedin']);
+        $saisie['prenom'] = formaterPrenom($saisie['prenom']);
+        $saisie['nom'] = formaterNom($saisie['nom']);
         $erreurs = [
             ...$this->validerCompte($saisie, $this->user->getId()),
             ...$this->validerAdresse($saisie),
             ...$this->validerSite($saisie),
             ...$this->validerLinkedin($saisie),
+            ...$this->validerImages(['photo' => 'Photo de profil']),
         ];
 
         if ($erreurs !== []) {
@@ -188,11 +212,17 @@ class ProfilController
             return;
         }
 
+        $anciennePhoto = $entreprise->getPhoto();
+        $entreprise->setPhoto($this->nouvelleImage('photo', 'img/entreprises', IMAGE_PHOTO, $anciennePhoto));
         $entreprise->setAdresse($saisie['adresse']);
         $entreprise->setSiteinternet($saisie['siteinternet'] === '' ? null : $saisie['siteinternet']);
         $entreprise->setLinkedin($saisie['linkedin'] === '' ? null : $saisie['linkedin']);
 
         $this->enregistrerCompte($saisie, fn () => (new EntrepriseRepository())->update($entreprise));
+
+        if ($anciennePhoto !== $entreprise->getPhoto()) {
+            supprimerImage($anciennePhoto, 'img/entreprises');
+        }
 
         $this->terminer('Vos informations ont bien été modifiées.');
     }
@@ -252,6 +282,28 @@ class ProfilController
         $this->terminer($id > 0 ? "L'expérience a bien été modifiée." : "L'expérience a bien été ajoutée.");
     }
 
+    public function enregistrerRecherche(): void
+    {
+        $student = $this->exigerEtudiant();
+        $recherche = $_POST['recherche'] ?? '';
+
+        if (in_array($recherche, ['Stage', 'Stage ou alternance', 'Alternance'], true)) {
+            (new StudentRepository())->updateRecherche($student->getId(), $recherche);
+        }
+
+        $this->terminer('Votre recherche a bien été modifiée.');
+    }
+
+    public function enregistrerDisponible(): void
+    {
+        $student = $this->exigerEtudiant();
+        $disponible = isset($_POST['disponible']);
+
+        (new StudentRepository())->updateDisponible($student->getId(), $disponible);
+
+        $this->terminer($disponible ? 'Votre profil est de nouveau visible.' : 'Votre profil est maintenant indisponible.');
+    }
+
     public function supprimerExperience(): void
     {
         $student = $this->exigerEtudiant();
@@ -265,14 +317,7 @@ class ProfilController
     public function ajouterProjet(): void
     {
         $student = $this->exigerEtudiant();
-        $saisie = $this->lire(['titre']);
         $erreurs = [];
-
-        if ($saisie['titre'] === '') {
-            $erreurs[] = 'Le titre est obligatoire.';
-        } elseif (mb_strlen($saisie['titre']) > 150) {
-            $erreurs[] = 'Le titre ne doit pas dépasser 150 caractères.';
-        }
 
         if (!fichierEnvoye('image')) {
             $erreurs[] = 'Choisissez une image.';
@@ -281,12 +326,13 @@ class ProfilController
         }
 
         if ($erreurs !== []) {
-            $this->afficher('form-projet', $saisie, $erreurs);
+            $this->afficher('form-projet', [], $erreurs);
             return;
         }
 
-        $image = enregistrerFichier('image', TYPES_IMAGE, 'projets');
-        (new ProjetRepository())->insert($student->getId(), $saisie['titre'], $image);
+        $image = enregistrerImage('image', 'img/projets', IMAGE_PROJET);
+        supprimerImage($student->getProjet(), 'img/projets');
+        (new StudentRepository())->updateProjet($student->getId(), $image);
 
         $this->terminer('Le projet a bien été ajouté.');
     }
@@ -294,15 +340,10 @@ class ProfilController
     public function supprimerProjet(): void
     {
         $student = $this->exigerEtudiant();
-        $projets = new ProjetRepository();
-        $id = (int) ($_POST['id'] ?? 0);
 
-        // On cherche dans SES projets : impossible de supprimer l'image de quelqu'un d'autre
-        foreach ($projets->findByStudentId($student->getId()) as $projet) {
-            if ((int) $projet['id'] === $id) {
-                $projets->delete($id, $student->getId());
-                supprimerFichier($projet['image'], 'projets');
-            }
+        if ($student->getProjet() !== null) {
+            supprimerImage($student->getProjet(), 'img/projets');
+            (new StudentRepository())->updateProjet($student->getId(), null);
         }
 
         $this->terminer('Le projet a bien été supprimé.');
@@ -310,14 +351,78 @@ class ProfilController
 
     /* ---------- Outils ---------- */
 
+    public function changerImage(): void
+    {
+        $this->exigerPost();
+
+        $type = $_POST['type'] ?? '';
+        $etudiant = $this->profil instanceof Student;
+
+        if (!in_array($type, $etudiant ? ['photo', 'banniere'] : ['photo'], true) || !fichierEnvoye('image')) {
+            redirect($this->urlProfil());
+        }
+
+        $erreur = erreurFichier('image', TYPES_IMAGE);
+        if ($erreur !== null) {
+            $this->terminer($erreur);
+        }
+
+        $dossier = $etudiant ? 'img/etudiants' : 'img/entreprises';
+        $nom = enregistrerImage('image', $dossier, $type === 'photo' ? IMAGE_PHOTO : IMAGE_BANNIERE);
+
+        if ($type === 'photo') {
+            $ancienne = $this->profil->getPhoto();
+            $this->profil->setPhoto($nom);
+        } else {
+            $ancienne = $this->profil->getBanniere();
+            $this->profil->setBanniere($nom);
+        }
+
+        if ($etudiant) {
+            (new StudentRepository())->update($this->profil);
+        } else {
+            (new EntrepriseRepository())->update($this->profil);
+        }
+
+        supprimerImage($ancienne, $dossier);
+
+        $this->terminer($type === 'photo' ? 'Votre photo de profil a bien été modifiée.' : 'Votre bannière a bien été modifiée.');
+    }
+
+    private function validerImages(array $champs): array
+    {
+        $erreurs = [];
+        foreach ($champs as $champ => $libelle) {
+            if (fichierEnvoye($champ) && ($erreur = erreurFichier($champ, TYPES_IMAGE)) !== null) {
+                $erreurs[] = $libelle . ' : ' . $erreur;
+            }
+        }
+
+        return $erreurs;
+    }
+
+    private function nouvelleImage(string $champ, string $dossier, array $tailleMax, ?string $actuelle): ?string
+    {
+        if (fichierEnvoye($champ)) {
+            return enregistrerImage($champ, $dossier, $tailleMax);
+        }
+
+        return isset($_POST[$champ . '_supprimer']) ? null : $actuelle;
+    }
+
+    private function urlProfil(): string
+    {
+        return '?url=mon-profil' . ($this->compteAdmin === null ? '' : '&compte=' . $this->compteAdmin);
+    }
+
     private function exigerPost(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            redirect('?url=mon-profil');
+            redirect($this->urlProfil());
         }
 
         // Au-delà de post_max_size, PHP jette tout le formulaire : $_POST arrive vide
-        if ($_POST === [] && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+        if ($_POST === [] && $_FILES === [] && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
             $this->terminer('Le fichier est trop lourd (5 Mo maximum).');
         }
     }
@@ -326,13 +431,13 @@ class ProfilController
     {
         $this->exigerPost();
 
-        return $this->profil instanceof Student ? $this->profil : redirect('?url=mon-profil');
+        return $this->profil instanceof Student ? $this->profil : redirect($this->urlProfil());
     }
 
     private function terminer(string $message): never
     {
         flash($message);
-        redirect('?url=mon-profil');
+        redirect($this->urlProfil());
     }
 
     /** @return array<string, string> les champs demandés, sans espaces autour */
@@ -373,7 +478,9 @@ class ProfilController
             $enregistrerProfil();
         });
 
-        connecter($this->user);
+        if ($this->compteAdmin === null) {
+            connecter($this->user);
+        }
     }
 
     private function transaction(callable $action): void
@@ -396,7 +503,15 @@ class ProfilController
      */
     private function afficher(string $ouvert = '', array $saisie = [], array $erreurs = []): void
     {
-        $commun = ['titre' => 'Mon profil', 'ouvert' => $ouvert, 'saisieErreur' => $saisie, 'erreurs' => $erreurs];
+        $commun = [
+            'titre' => $this->compteAdmin === null ? 'Mon profil' : $this->user->getPseudo(),
+            'ouvert' => $ouvert,
+            'saisieErreur' => $saisie,
+            'erreurs' => $erreurs,
+            'suffixeAdmin' => $this->compteAdmin === null ? '' : '&compte=' . $this->compteAdmin,
+            'compteAdmin' => $this->compteAdmin === null ? null : $this->user,
+            'masque' => $this->user->isMasque(),
+        ];
         $compte = [
             'prenom' => $this->user->getPrenom(),
             'nom' => $this->user->getNom(),
@@ -426,7 +541,6 @@ class ProfilController
             'student' => $student,
             'competences' => $students->findCompetences($student->getId()),
             'experiences' => (new ExperienceRepository())->findByStudentId($student->getId()),
-            'projets' => (new ProjetRepository())->findByStudentId($student->getId()),
             'skills' => $students->findSkills(),
             'infos' => $compte + [
                 'date_naissance' => $student->getDateNaissance(),
@@ -438,11 +552,11 @@ class ProfilController
                 'developpement' => $student->getDeveloppement(),
                 'recherche' => $student->getRecherche(),
                 'portfolio' => $student->getPortfolio(),
-                'disponible' => $student->isDisponible(),
             ],
             'niveaux' => UserController::NIVEAUX,
             'capacites' => UserController::CAPACITES,
             'recherches' => UserController::RECHERCHES,
+            'formations' => UserController::FORMATIONS,
         ]);
     }
 }

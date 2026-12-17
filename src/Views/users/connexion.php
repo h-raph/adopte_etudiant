@@ -1,6 +1,6 @@
 <?php use function App\Helpers\asset;
 use function App\Helpers\e; ?>
-<section class="page-form page-form--etroit">
+<section class="page-form page-form--etroit page-form--pixels">
 <h2 class="title">Connexion</h2>
 
 <?php if (isset($erreur)): ?>

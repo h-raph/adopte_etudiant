@@ -1,5 +1,6 @@
 <?php use function App\Helpers\asset;
 use function App\Helpers\e;
+use function App\Helpers\estAdmin;
 use function App\Helpers\flash; ?>
 <!DOCTYPE html>
 <?php $theme = ($_COOKIE['theme'] ?? '') === 'clair' ? 'clair' : 'sombre'; ?>
@@ -14,6 +15,9 @@ use function App\Helpers\flash; ?>
     <script src="<?= asset('assets/js/menu.js') ?>" defer></script>
     <script src="<?= asset('assets/js/toast.js') ?>" defer></script>
     <script src="<?= asset('assets/js/theme.js') ?>" defer></script>
+    <?php if (estAdmin()): ?>
+        <script src="<?= asset('assets/js/admin.js') ?>" defer></script>
+    <?php endif; ?>
 </head>
 <body>
     <?php require __DIR__ . '/partials/_header.php'; ?>

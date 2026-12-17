@@ -119,3 +119,93 @@ function cheminUploads(string $dossier): string
 {
     return __DIR__ . '/../../public/assets/uploads/' . $dossier . '/';
 }
+
+function formaterPrenom(string $prenom): string
+{
+    return preg_replace_callback('/(^|[\s-])(\p{L})/u', fn (array $morceaux) => $morceaux[1] . mb_strtoupper($morceaux[2]), mb_strtolower($prenom));
+}
+
+function formaterNom(string $nom): string
+{
+    $accents = ['à' => 'a', 'á' => 'a', 'â' => 'a', 'ã' => 'a', 'ä' => 'a', 'å' => 'a', 'æ' => 'ae', 'ç' => 'c', 'è' => 'e', 'é' => 'e', 'ê' => 'e', 'ë' => 'e', 'ì' => 'i', 'í' => 'i', 'î' => 'i', 'ï' => 'i', 'ñ' => 'n', 'ò' => 'o', 'ó' => 'o', 'ô' => 'o', 'õ' => 'o', 'ö' => 'o', 'œ' => 'oe', 'ù' => 'u', 'ú' => 'u', 'û' => 'u', 'ü' => 'u', 'ý' => 'y', 'ÿ' => 'y'];
+
+    return mb_strtoupper(strtr(mb_strtolower($nom), $accents));
+}
+
+const IMAGE_PHOTO = [720, 720];
+const IMAGE_BANNIERE = [1920, 1080];
+const IMAGE_PROJET = [1080, 1920];
+
+function enregistrerImage(string $champ, string $dossier, array $tailleMax): string
+{
+    ini_set('memory_limit', '512M');
+    $fichier = $_FILES[$champ]['tmp_name'];
+    $source = imagecreatefromstring(file_get_contents($fichier));
+
+    $orientation = function_exists('exif_read_data') && mime_content_type($fichier) === 'image/jpeg' ? (@exif_read_data($fichier)['Orientation'] ?? 1) : 1;
+    $source = match ($orientation) {
+        3 => imagerotate($source, 180, 0),
+        6 => imagerotate($source, -90, 0),
+        8 => imagerotate($source, 90, 0),
+        default => $source,
+    };
+
+    $largeur = imagesx($source);
+    $hauteur = imagesy($source);
+    $ratio = min(1, $tailleMax[0] / $largeur, $tailleMax[1] / $hauteur);
+    $nouvelleLargeur = max(1, (int) round($largeur * $ratio));
+    $nouvelleHauteur = max(1, (int) round($hauteur * $ratio));
+
+    $image = imagecreatetruecolor($nouvelleLargeur, $nouvelleHauteur);
+    imagealphablending($image, false);
+    imagesavealpha($image, true);
+    imagecopyresampled($image, $source, 0, 0, 0, 0, $nouvelleLargeur, $nouvelleHauteur, $largeur, $hauteur);
+
+    $chemin = __DIR__ . '/../../public/assets/' . $dossier . '/';
+    if (!is_dir($chemin)) {
+        mkdir($chemin, 0755, true);
+    }
+
+    $nom = 'u-' . bin2hex(random_bytes(16)) . '.webp';
+    imagewebp($image, $chemin . $nom, 75);
+
+    return $nom;
+}
+
+function supprimerImage(?string $nom, string $dossier): void
+{
+    $chemin = __DIR__ . '/../../public/assets/' . $dossier . '/' . basename((string) $nom);
+
+    if ($nom !== null && str_starts_with($nom, 'u-') && is_file($chemin)) {
+        unlink($chemin);
+    }
+}
+
+const TYPES_PIECE = ['application/pdf' => 'pdf', 'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+
+function cheminPieces(): string
+{
+    return __DIR__ . '/../../storage/verifications/';
+}
+
+function enregistrerPiece(string $champ): string
+{
+    $chemin = cheminPieces();
+    if (!is_dir($chemin)) {
+        mkdir($chemin, 0755, true);
+    }
+
+    $nom = bin2hex(random_bytes(16)) . '.' . TYPES_PIECE[mime_content_type($_FILES[$champ]['tmp_name'])];
+    move_uploaded_file($_FILES[$champ]['tmp_name'], $chemin . $nom);
+
+    return $nom;
+}
+
+function supprimerPiece(string $nom): void
+{
+    $chemin = cheminPieces() . basename($nom);
+
+    if (is_file($chemin)) {
+        unlink($chemin);
+    }
+}

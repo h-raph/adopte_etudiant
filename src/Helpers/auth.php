@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Helpers;
 
+use App\Models\DemandeVerificationRepository;
 use App\Models\User;
 
 /** Enregistre l'utilisateur en session après une connexion ou une inscription réussie. */
@@ -64,6 +65,35 @@ function exigerRole(string $role): void
         flash("Cette page n'est pas accessible avec votre type de compte.");
         redirect('?url=accueil');
     }
+}
+
+function estAdmin(): bool
+{
+    return ($_SESSION['user']['role'] ?? null) === User::ROLE_ADMIN;
+}
+
+function nombreDemandes(): int
+{
+    static $nombre = null;
+
+    if (!estAdmin()) {
+        return 0;
+    }
+
+    $nombre ??= (new DemandeVerificationRepository())->countEnAttente();
+
+    return $nombre;
+}
+
+function pastilleDemandes(): string
+{
+    $nombre = nombreDemandes();
+
+    if ($nombre === 0) {
+        return '';
+    }
+
+    return '<span class="pastille" aria-label="' . $nombre . ' demande(s) en attente">' . ($nombre > 9 ? '9+' : $nombre) . '</span>';
 }
 
 /** À appeler sur les pages connexion / inscription : inutile d'y aller si on est déjà connecté. */

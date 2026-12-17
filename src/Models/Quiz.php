@@ -7,7 +7,8 @@ namespace App\Models;
 class Quiz
 {
     public const NOMBRE_QUESTIONS = 5;
-    public const NOMBRE_CHOIX = 2;
+    public const NOMBRE_CHOIX = 3;
+    public const MAX_PAR_THEME = 2;
     public const NOMBRE_RESULTATS = 3;
 
     public const QUESTION_BONUS = 'Aimez-vous les jeux de hasard ?';
@@ -15,10 +16,10 @@ class Quiz
     public const MODES = ['Présentiel', 'Télétravail'];
 
     public const THEMES = [
-        'metier' => ['titre' => 'Métier', 'quota' => 1],
-        'outils' => ['titre' => 'Outils', 'quota' => 2],
-        'profil' => ['titre' => 'Profil', 'quota' => 1],
-        'lieu' => ['titre' => 'Contrat et lieu', 'quota' => 1],
+        'metier' => ['titre' => 'Métier'],
+        'outils' => ['titre' => 'Outils'],
+        'profil' => ['titre' => 'Profil'],
+        'lieu' => ['titre' => 'Contrat et lieu'],
     ];
 
     public const EXCLUSIONS = [
@@ -26,11 +27,11 @@ class Quiz
     ];
 
     public const QUESTIONS = [
-        'dev' => ['theme' => 'metier', 'texte' => 'Cherchez-vous avant tout un développeur ?', 'critere' => 'développeur avant tout', 'type' => 'principal', 'valeur' => 'developpement'],
-        'design' => ['theme' => 'metier', 'texte' => 'Cherchez-vous avant tout un designer ?', 'critere' => 'designer avant tout', 'type' => 'principal', 'valeur' => 'design', 'si' => ['dev' => ['jsp']]],
-        'marketing' => ['theme' => 'metier', 'texte' => 'Cherchez-vous avant tout un profil marketing ?', 'critere' => 'marketing avant tout', 'type' => 'principal', 'valeur' => 'marketing', 'si' => ['dev' => ['jsp'], 'design' => ['jsp']]],
+        'dev' => ['theme' => 'metier', 'texte' => 'Cherchez-vous un étudiant en Développement IA et Data ?', 'critere' => 'en Développement IA et Data', 'type' => 'formation', 'valeur' => 'Développement IA et Data'],
+        'design' => ['theme' => 'metier', 'texte' => 'Cherchez-vous un étudiant en Design Création Numérique ?', 'critere' => 'en Design Création Numérique', 'type' => 'formation', 'valeur' => 'Design Création Numérique', 'si' => ['dev' => ['jsp']]],
+        'marketing' => ['theme' => 'metier', 'texte' => 'Cherchez-vous un étudiant en Marketing Digital ?', 'critere' => 'en Marketing Digital', 'type' => 'formation', 'valeur' => 'Marketing Digital', 'si' => ['dev' => ['jsp'], 'design' => ['jsp']]],
 
-        'adobe' => ['theme' => 'outils', 'texte' => 'Cherchez-vous quelqu\'un qui maîtrise la suite Adobe (Photoshop, Illustrator) ?', 'critere' => 'à l\'aise sur la suite Adobe', 'type' => 'skills', 'valeur' => [['Photoshop', 'Illustrator'], 1], 'branches' => ['creatif', 'design'], 'prioritaire' => true],
+        'adobe' => ['theme' => 'outils', 'texte' => 'Cherchez-vous quelqu\'un qui maîtrise la suite Adobe (Photoshop, Illustrator) ?', 'critere' => 'à l\'aise sur la suite Adobe', 'type' => 'skills', 'valeur' => [['Photoshop', 'Illustrator'], 1], 'branches' => ['creatif', 'design']],
         'figma' => ['theme' => 'outils', 'texte' => 'Cherchez-vous quelqu\'un qui maquette des sites et des applis sur Figma ?', 'critere' => 'à l\'aise sur Figma', 'type' => 'skills', 'valeur' => [['Figma'], 1], 'branches' => ['creatif', 'design', 'dev'], 'si' => ['adobe' => ['oui', 'jsp', '']]],
         'video' => ['theme' => 'outils', 'texte' => 'Cherchez-vous quelqu\'un qui fait de la vidéo ou de la 3D (Premiere Pro, Blender) ?', 'critere' => 'profil vidéo ou 3D', 'type' => 'skills', 'valeur' => [['Premiere Pro', 'Blender'], 1], 'branches' => ['creatif', 'design'], 'si' => ['adobe' => ['oui', 'jsp', '']]],
         'reseaux' => ['theme' => 'outils', 'texte' => 'Cherchez-vous quelqu\'un qui gère vos réseaux sociaux ?', 'critere' => 'à l\'aise sur les réseaux sociaux', 'type' => 'skills', 'valeur' => [['Réseaux sociaux'], 1], 'branches' => ['creatif', 'marketing'], 'si' => ['adobe' => ['non', 'jsp', '']]],
@@ -46,31 +47,44 @@ class Quiz
         'polyvalent' => ['theme' => 'profil', 'texte' => 'Cherchez-vous un profil polyvalent, efficace dans plusieurs domaines ?', 'critere' => 'polyvalent', 'type' => 'polyvalent', 'valeur' => 2],
         'specialiste' => ['theme' => 'profil', 'texte' => 'Cherchez-vous un spécialiste très pointu dans son domaine ?', 'critere' => 'spécialiste pointu', 'type' => 'specialiste', 'valeur' => 3],
         'debutant' => ['theme' => 'profil', 'texte' => 'Cherchez-vous un profil débutant, à former ?', 'critere' => 'débutant', 'type' => 'niveau_max', 'valeur' => 2],
-        'bac-3' => ['theme' => 'profil', 'texte' => 'Cherchez-vous au moins un Bac +3 ?', 'critere' => 'au moins Bac +3', 'type' => 'niveau_min', 'valeur' => 3],
+        'bac-3' => ['theme' => 'profil', 'texte' => 'Cherchez-vous un étudiant en B3 ou plus ?', 'critere' => 'en B3 ou plus', 'type' => 'niveau_min', 'valeur' => 3],
         'experience' => ['theme' => 'profil', 'texte' => 'Cherchez-vous quelqu\'un qui a déjà de l\'expérience ?', 'critere' => 'expérimenté', 'type' => 'experience', 'valeur' => null],
 
         'alternance' => ['theme' => 'lieu', 'texte' => 'Cherchez-vous un alternant ?', 'critere' => 'dispo en alternance', 'type' => 'recherche', 'valeur' => 'Alternance'],
         'stage' => ['theme' => 'lieu', 'texte' => 'Cherchez-vous un stagiaire ?', 'critere' => 'dispo en stage', 'type' => 'recherche', 'valeur' => 'Stage'],
         'teletravail' => ['theme' => 'lieu', 'texte' => 'Cherchez-vous quelqu\'un en télétravail ?', 'critere' => 'OK en télétravail', 'type' => 'mode', 'valeur' => 'Télétravail'],
         'presentiel' => ['theme' => 'lieu', 'texte' => 'Cherchez-vous quelqu\'un sur place, en présentiel ?', 'critere' => 'OK en présentiel', 'type' => 'mode', 'valeur' => 'Présentiel'],
-        'paris' => ['theme' => 'lieu', 'texte' => 'Cherchez-vous quelqu\'un basé à Paris ?', 'critere' => 'basé à Paris', 'type' => 'ville', 'valeur' => ['Paris']],
-        'lyon' => ['theme' => 'lieu', 'texte' => 'Cherchez-vous quelqu\'un basé à Lyon ?', 'critere' => 'basé à Lyon', 'type' => 'ville', 'valeur' => ['Lyon']],
-        'sud' => ['theme' => 'lieu', 'texte' => 'Cherchez-vous quelqu\'un dans le sud de la France ?', 'critere' => 'dans le sud', 'type' => 'ville', 'valeur' => ['Marseille', 'Toulouse', 'Montpellier', 'Bordeaux', 'Nice']],
     ];
+
+    private array $questions;
+
+    public function __construct(array $villes = [])
+    {
+        $this->questions = self::QUESTIONS;
+
+        foreach ($villes as $ville) {
+            $this->questions['ville-' . mb_strtolower($ville)] = ['theme' => 'lieu', 'texte' => 'Cherchez-vous quelqu\'un basé à ' . $ville . ' ?', 'critere' => 'basé à ' . $ville, 'type' => 'ville', 'valeur' => [$ville]];
+        }
+    }
+
+    public function questions(): array
+    {
+        return $this->questions;
+    }
 
     public function correspond(array $question, Student $student, array $competences, int $experiences): bool
     {
         $valeur = $question['valeur'];
 
         return match ($question['type']) {
-            'principal' => $this->niveauDomaine($student, $valeur) >= max(1, ...$this->domaines($student)),
+            'formation' => $student->getFormation() === $valeur,
             'skills' => count(array_intersect($valeur[0], $competences)) >= $valeur[1],
             'mode' => in_array($valeur, $competences, true) || array_intersect(self::MODES, $competences) === [],
             'polyvalent' => count(array_filter($this->domaines($student), fn (int $niveau) => $niveau >= 2)) >= $valeur,
             'specialiste' => max($this->domaines($student)) >= $valeur,
             'niveau_min' => $student->getNiveau() >= $valeur,
             'niveau_max' => $student->getNiveau() <= $valeur,
-            'recherche' => $student->getRecherche() === $valeur,
+            'recherche' => $student->getRecherche() === $valeur || $student->getRecherche() === 'Stage ou alternance',
             'domaine' => $this->niveauDomaine($student, $valeur[0]) >= $valeur[1],
             'ville' => in_array($student->getVille(), $valeur, true),
             'experience' => $experiences > 0,
@@ -88,18 +102,7 @@ class Quiz
         return mb_strtoupper(mb_substr($critere, 0, 1)) . mb_substr($critere, 1);
     }
 
-    public function themeCourant(array $reponses): ?string
-    {
-        foreach (self::THEMES as $theme => $infos) {
-            if ($this->nombreReponses($theme, $reponses) < $infos['quota'] && $this->questionsPosables($theme, $reponses) !== []) {
-                return $theme;
-            }
-        }
-
-        return null;
-    }
-
-    public function questionsPosables(string $theme, array $reponses): array
+    public function questionsPosables(array $reponses): array
     {
         $branche = $this->branche($reponses);
 
@@ -111,8 +114,11 @@ class Quiz
         }
 
         $ids = [];
-        foreach (self::QUESTIONS as $id => $question) {
-            if ($question['theme'] !== $theme || isset($reponses[$id]) || in_array($question['type'], $typesExclus, true)) {
+        foreach ($this->questions as $id => $question) {
+            if (isset($reponses[$id]) || in_array($question['type'], $typesExclus, true)) {
+                continue;
+            }
+            if ($this->nombreReponses($question['theme'], $reponses) >= self::MAX_PAR_THEME) {
                 continue;
             }
             if ($branche !== null && isset($question['branches']) && !in_array($branche, $question['branches'], true)) {
@@ -131,7 +137,7 @@ class Quiz
     {
         $nombre = 0;
         foreach ($reponses as $id => $reponse) {
-            if ($reponse !== 'jsp' && (self::QUESTIONS[$id]['theme'] ?? '') === $theme) {
+            if ($reponse !== 'jsp' && ($this->questions[$id]['theme'] ?? '') === $theme) {
                 $nombre++;
             }
         }

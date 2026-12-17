@@ -145,6 +145,27 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
         font-weight: 700;
     }
 
+    &__lien-nom {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        color: inherit;
+        text-decoration: none;
+        pointer-events: none;
+
+        @include a-partir-de('desktop') {
+            pointer-events: auto;
+
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+
+        &:focus-visible {
+            @include focus-visible;
+        }
+    }
+
     // Nom cliquable : mène à la page profil
     &__lien {
         display: inline-flex;
@@ -200,6 +221,39 @@ $ombre-carte: 0 4px 12px rgba($couleur-noir, .18);
         border: none;
         border-radius: var(--bouton-rayon);
         cursor: pointer;
+
+        &[aria-disabled='true'] {
+            color: color.adjust($couleur-noir, $lightness: 45%);
+            background: #d6d6d6;
+            cursor: not-allowed;
+        }
+
+        &:focus-visible {
+            @include focus-visible;
+        }
+    }
+
+    &__boutons {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        margin-top: 1rem;
+
+        .profil__contacter {
+            flex: 1;
+            margin-top: 0;
+        }
+    }
+
+    &__portfolio {
+        display: grid;
+        flex-shrink: 0;
+        place-items: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        color: var(--bouton-texte);
+        background: var(--bouton-fond);
+        border-radius: 50%;
 
         &[aria-disabled='true'] {
             color: color.adjust($couleur-noir, $lightness: 45%);
@@ -662,7 +716,7 @@ body:has(.profils--swipe) {
             }
 
             .profil__favori,
-            .profil__contacter,
+            .profil__boutons,
             .profil__details .info-bulle {
                 display: none;
             }
@@ -743,10 +797,56 @@ body:has(.profils--swipe) {
 
 .grille__case {
     position: relative;
+    transition: opacity .35s ease, transform .35s ease;
+
+    &.is-partie {
+        opacity: 0;
+        transform: scale(.95);
+        pointer-events: none;
+    }
 
     &.is-dislike .profil--mini {
         opacity: .55;
         filter: grayscale(.6);
+    }
+}
+
+.grille__dislike {
+    position: absolute;
+    top: .6rem;
+    left: .6rem;
+    margin: 0;
+    opacity: 0;
+    transition: opacity .2s ease;
+
+    .grille__case:hover &,
+    .grille__case:focus-within & {
+        opacity: 1;
+    }
+
+    @media (hover: none) {
+        opacity: 1;
+    }
+
+    button {
+        display: grid;
+        place-items: center;
+        width: 2rem;
+        height: 2rem;
+        padding: 0;
+        color: #fff;
+        background: $couleur-noir;
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+
+        &:hover {
+            background: $couleur-rose;
+        }
+
+        &:focus-visible {
+            @include focus-visible;
+        }
     }
 }
 

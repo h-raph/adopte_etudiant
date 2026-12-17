@@ -51,14 +51,21 @@ class EntrepriseRepository
     public function update(Entreprise $entreprise): void
     {
         $query = $this->pdo->prepare(
-            "UPDATE entreprise SET adresse = :adresse, siteinternet = :siteinternet, linkedin = :linkedin WHERE id = :id"
+            "UPDATE entreprise SET adresse = :adresse, siteinternet = :siteinternet, linkedin = :linkedin, photo = :photo WHERE id = :id"
         );
         $query->execute([
             'adresse' => $entreprise->getAdresse(),
             'siteinternet' => $entreprise->getSiteinternet(),
             'linkedin' => $entreprise->getLinkedin(),
+            'photo' => $entreprise->getPhoto(),
             'id' => $entreprise->getId(),
         ]);
+    }
+
+    public function updateCertifie(int $id, bool $certifie): void
+    {
+        $query = $this->pdo->prepare("UPDATE entreprise SET certifie = :certifie WHERE id = :id");
+        $query->execute(['certifie' => $certifie ? 1 : 0, 'id' => $id]);
     }
 
     public function insert(Entreprise $entreprise): int
